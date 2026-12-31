@@ -362,6 +362,9 @@
         const others = [...touches.values()];
         const beside = !e.isPrimary && others.length > 0 && !others.some((t) => t.beside) && others.every((t) => t.resting || (!t.moved && now - t.at >= RESTING_MS));
         if (beside) for (const [id, t] of touches) if (!t.resting && t.y > e.clientY + BELOW) giveWay(id, t);
+        // Two touches at once are a hand, not a grown-up holding the corner dot.
+        this.handDown = others.some((t) => now - t.at < RESTING_MS);
+        if (others.length) this.cancelAdultHold?.();
         touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, target: e.target, moved: false, beside });
         if (beside) asOnly(e);
       };
@@ -2620,7 +2623,7 @@
           held = null;
         };
         const start = source => {
-          if (held !== null || !el.isConnected) return;
+          if (held !== null || !el.isConnected || (typeof source === "number" && this.handDown)) return;
           held = source;
           const turn = ++generation;
           dot.classList.add("is-holding");
