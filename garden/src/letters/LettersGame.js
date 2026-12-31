@@ -446,6 +446,8 @@
       );
       const up = () => release(false);
       window.addEventListener("pointerup", up, { passive: true });
+      // iPhones count the end of a touch, not its start, as permission to play.
+      window.addEventListener("click", () => { try { this.sound.unlock(); } catch {} }, { capture: true, passive: true });
       window.addEventListener("pointercancel", () => release(true), { passive: true });
       // Answers acknowledge the child's action locally. No flash, impact
       // rays, neighbour displacement or stage jolt. Keep assistance bookkeeping

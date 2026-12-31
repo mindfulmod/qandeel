@@ -6,6 +6,20 @@
 (function (ns) {
   const PREF_KEY = "miftah-oasis:sound";
 
+  // iPhones file Web Audio under "ringer" sound, so the silent switch mutes it
+  // however high the volume is. A child's phone is usually on silent, so ask
+  // for the "playback" session that videos use (iOS 17+). Older iPhones need
+  // a silent looping media element to move the page to the same channel.
+  function silentLoop() {
+    const rate = 8000, n = rate / 2, bytes = new Uint8Array(44 + n), v = new DataView(bytes.buffer);
+    const text = (at, s) => { for (let i = 0; i < s.length; i += 1) bytes[at + i] = s.charCodeAt(i); };
+    text(0, "RIFF"); v.setUint32(4, 36 + n, true); text(8, "WAVEfmt "); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate, true);
+    v.setUint16(32, 1, true); v.setUint16(34, 8, true); text(36, "data"); v.setUint32(40, n, true);
+    bytes.fill(128, 44);
+    return URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+  }
+
   class SoundSystem {
     constructor() {
       this.ctx = null;
@@ -29,8 +43,35 @@
         this.master.gain.value = this.enabled ? 1 : 0;
         this.master.connect(this.ctx.destination);
       }
-      if (this.ctx.state === "suspended") this.ctx.resume();
+      // "interrupted" is Safari's own state after a call, Siri or the lock screen.
+      if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
+      this.playOnSilent();
       return true;
+    }
+
+    // Keep the game audible when the phone's silent switch is on. The game's
+    // own sound button still turns everything off.
+    playOnSilent() {
+      if (typeof navigator === "undefined") return;
+      const session = navigator.audioSession;
+      if (session) {
+        const type = this.enabled ? "playback" : "auto";
+        try { if (session.type !== type) session.type = type; } catch {}
+        return;
+      }
+      const ios = /iP(hone|ad|od)/.test(navigator.userAgent || "") || (/Mac/.test(navigator.userAgent || "") && navigator.maxTouchPoints > 1);
+      if (!ios || typeof Audio === "undefined") return;
+      try {
+        if (!this.silent) {
+          this.silent = new Audio(silentLoop());
+          this.silent.loop = true;
+          this.silent.setAttribute?.("playsinline", "");
+          // Never leave a player on the lock screen while the game is away.
+          document.addEventListener("visibilitychange", () => (document.hidden ? this.silent.pause() : this.playOnSilent()));
+        }
+        if (!this.enabled) this.silent.pause();
+        else if (this.silent.paused && !document.hidden) this.silent.play()?.catch?.(() => {});
+      } catch {}
     }
 
     toggle() {
@@ -41,6 +82,7 @@
       if (this.master) {
         this.master.gain.setTargetAtTime(this.enabled ? 1 : 0, this.ctx.currentTime, 0.05);
       }
+      this.playOnSilent();
       return this.enabled;
     }
 
