@@ -4000,7 +4000,8 @@
         then();
       });
       this.idlePoint(el, 8000, ".find-piece.is-asked:not(.is-found)");
-      setTimeout(() => { if (live()) begin(); }, 450);
+      // A quick child may answer before the first question is asked; the answer then opens the next one.
+      setTimeout(() => { if (live() && turn === 0) begin(); }, 450);
       return el;
     }
 
