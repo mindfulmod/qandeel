@@ -12,24 +12,37 @@
   // (the planted treasures stay bright — they're the point of the screen).
   const NIGHT_ISLAND = { "#7fce54": "#4e9677", "#b7e779": "#7fce54", "#4e9677": "#2f5c46", "#62cdf4": "#3a8fc4", "#ccfbef": "#96ecff" };
   const nightIsland = (svg) => ns.LettersArt?.dayPhase?.() === "night" ? svg.replace(/#[0-9a-f]{6}/gi, (h) => NIGHT_ISLAND[h.toLowerCase()] || h) : svg;
-  const landscape = () => `<svg class="decorate-land" viewBox="0 0 600 480" preserveAspectRatio="none" aria-hidden="true">
-    <ellipse cx="300" cy="432" rx="274" ry="36" fill="#2f5c46" opacity=".22"/>
-    <path d="M28 190Q28 112 160 108Q300 92 440 110Q574 118 574 192V372Q574 440 302 450Q28 440 28 376Z" fill="#a89478" stroke="#4a3620" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M48 414Q170 436 300 434Q440 432 552 410" fill="none" stroke="#70501b" stroke-width="3" stroke-linecap="round"/>
-    ${[[90, 420], [210, 434], [380, 432], [490, 418], [140, 432]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="${9 - i % 2 * 3}" ry="${6 - i % 2 * 2}" fill="#c9bda4" stroke="#70501b" stroke-width="2.4"/>`).join("")}
-    <path d="M28 190Q28 112 160 108Q300 92 440 110Q574 118 574 192V384Q500 408 440 392Q380 414 300 398Q220 416 160 394Q90 412 28 388Z" fill="#7fce54" stroke="#4a3620" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M60 170Q140 134 250 150" fill="none" stroke="#b7e779" stroke-width="12" stroke-linecap="round" opacity=".8"/>
-    <path d="M150 210Q190 200 230 212M330 196Q370 186 410 198M220 330Q260 320 300 332M380 300Q420 290 460 302" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/>
-    <path d="M574 236Q506 222 500 276Q496 312 544 330Q560 334 574 326Z" fill="#62cdf4" stroke="#4a3620" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M520 262Q540 256 562 264M516 290Q538 284 560 292" fill="none" stroke="#ccfbef" stroke-width="4" stroke-linecap="round"/>
-    <ellipse cx="530" cy="310" rx="14" ry="6" fill="#7fce54" stroke="#4e9677" stroke-width="2.4"/>
-    ${tuftD(70, 380)}${tuftD(190, 392)}${tuftD(420, 388)}${tuftD(300, 230)}${tuftD(56, 168)}${tuftD(470, 140)}
-    ${daisyD(110, 160, "#ffa798", "#ee806f")}${daisyD(420, 128, "#e6d6f0", "#b49fcf")}${daisyD(300, 360, "#ffe49a", "#c69434")}
+  // The garden patch keeps its proportions: one drawing for a tall board
+  // (phone, tablet upright), one for a wide board.
+  const landscape = () => {
+    const tall = !window.matchMedia || window.matchMedia("(orientation: portrait)").matches;
+    const W = tall ? 366 : 600, H = tall ? 430 : 480, x = (f) => Math.round(f * W), y = (f) => Math.round(f * H);
+    const top = y(.22), foot = y(.93);
+    const clump = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="#4a3620"/>`;
+    const hedge = [[.09, .24, 20], [.17, .2, 24], [.26, .21, 19], [.76, .21, 19], [.85, .2, 24], [.93, .245, 19]].map(([fx, fy, r]) => [x(fx), y(fy), r]);
+    const picket = (px) => `<rect x="${px - 6}" y="${top - 18}" width="12" height="40" rx="6" fill="#fffaf0" stroke="#4a3620" stroke-width="3"/><path d="M${px + 2.4} ${top - 10}V${top + 14}" stroke="#e5dcc8" stroke-width="2.4" stroke-linecap="round"/>`;
+    const pickets = []; for (let px = x(.08); px < x(.94); px += 21) pickets.push(px);
+    const grass = `M8 ${top + 24}Q8 ${top + 4} 30 ${top + 2}H${W - 30}Q${W - 8} ${top + 4} ${W - 8} ${top + 24}V${foot - 26}Q${W - 8} ${foot - 8} ${W - 34} ${foot - 8}Q${x(.5)} ${foot + 2} 34 ${foot - 8}Q8 ${foot - 8} 8 ${foot - 26}Z`;
+    return `<svg class="decorate-land" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <ellipse cx="${x(.5)}" cy="${foot + 12}" rx="${x(.46)}" ry="13" fill="#2f5c46" opacity=".22"/>
+    <path d="M${x(.06)} ${top - 6}H${x(.95)}M${x(.06)} ${top + 9}H${x(.95)}" stroke="#4a3620" stroke-width="10" stroke-linecap="round"/><path d="M${x(.06)} ${top - 6}H${x(.95)}M${x(.06)} ${top + 9}H${x(.95)}" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/>
+    ${pickets.map(picket).join("")}
+    ${hedge.map((h) => clump(...h)).join("")}${hedge.map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#4e9677"/>`).join("")}${hedge.map(([a, b, r]) => `<circle cx="${a - 3}" cy="${b - 3}" r="${r * .84}" fill="#7fce54"/><circle cx="${a - r * .32}" cy="${b - r * .36}" r="${r * .34}" fill="#b7e779"/>`).join("")}
+    <path d="M8 ${foot - 40}V${foot - 14}Q8 ${foot + 8} 34 ${foot + 10}Q${x(.5)} ${foot + 20} ${W - 34} ${foot + 10}Q${W - 8} ${foot + 8} ${W - 8} ${foot - 14}V${foot - 40}Z" fill="#c69434" stroke="#4a3620" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M26 ${foot + 3}Q${x(.5)} ${foot + 13} ${W - 26} ${foot + 3}" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="26 14 8 16"/>
+    <path d="${grass}" fill="#7fce54" stroke="#4a3620" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M22 ${top + 34}Q22 ${top + 15} 40 ${top + 15}H${x(.36)}" fill="none" stroke="#b7e779" stroke-width="8" stroke-linecap="round"/>
+    <path d="M${x(.36)} ${y(.29)}Q${x(.5)} ${y(.25)} ${x(.64)} ${y(.29)}Q${x(.7)} ${y(.34)} ${x(.5)} ${y(.355)}Q${x(.3)} ${y(.34)} ${x(.36)} ${y(.29)}Z" fill="#b7e779"/>
+    ${[.49, .8].map((fy) => `<rect x="${x(.035)}" y="${y(fy) - 38}" width="${x(.93)}" height="76" rx="34" fill="#b7e779"/><path d="M${x(.09)} ${y(fy) + 38}H${x(.88)}" stroke="#4e9677" stroke-width="3" stroke-linecap="round" opacity=".55"/>`).join("")}
+    ${[.14, .27, .4, .53, .66, .79, .9].map((fx, i) => `<ellipse cx="${x(fx)}" cy="${y(.645) + (i % 2 ? 4 : -3)}" rx="17" ry="9" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M${x(fx) - 9} ${y(.645) + (i % 2 ? 1 : -6)}q6-3 11-2" fill="none" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/>`).join("")}
+    ${tuftD(x(.08), y(.39))}${tuftD(x(.9), y(.39))}${tuftD(x(.34), y(.905))}${tuftD(x(.72), y(.9))}
+    ${daisyD(x(.2), y(.385), "#ffa798", "#ee806f")}${daisyD(x(.8), y(.38), "#e6d6f0", "#b49fcf")}${daisyD(x(.5), y(.9), "#ffe49a", "#c69434")}
   </svg>`;
+  };
   // 2026-10-13: an empty space is a patch of freshly dug soil waiting for
   // something — a "+" in a dashed box is a grown-up's "add" sign that a
   // three-year-old can't read.
-  const plus = '<svg class="decorate-soil" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="42" ry="20" fill="#70501b" opacity=".18"/><path d="M10 62Q12 42 50 40Q88 42 90 62Q86 80 50 82Q14 80 10 62Z" fill="#a89478" stroke="#70501b" stroke-width="3" stroke-linejoin="round"/><path d="M22 58Q34 52 46 56M54 54Q66 50 78 57M30 68Q44 64 58 68M62 70Q70 67 76 69" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="62" r="2.4" fill="#70501b"/><circle cx="66" cy="62" r="2" fill="#70501b"/><circle cx="52" cy="73" r="2" fill="#70501b"/><path d="M18 50Q20 44 23 48M80 48Q83 43 85 49" fill="none" stroke="#7fce54" stroke-width="2.4" stroke-linecap="round"/><path class="decorate-twinkle" d="M50 30Q52 37 59 39Q52 41 50 48Q48 41 41 39Q48 37 50 30Z" fill="#ffe49a" stroke="#c69434" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const plus = '<svg class="decorate-soil" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="66" rx="42" ry="20" fill="#70501b" opacity=".18"/><path d="M10 62Q12 42 50 40Q88 42 90 62Q86 80 50 82Q14 80 10 62Z" fill="#c69434" stroke="#4a3620" stroke-width="4" stroke-linejoin="round"/><path d="M22 58Q34 52 46 56M54 54Q66 50 78 57M30 68Q44 64 58 68M62 70Q70 67 76 69" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><circle cx="38" cy="62" r="2.4" fill="#70501b"/><circle cx="66" cy="62" r="2" fill="#70501b"/><circle cx="52" cy="73" r="2" fill="#70501b"/><path d="M18 50Q20 44 23 48M80 48Q83 43 85 49" fill="none" stroke="#7fce54" stroke-width="2.4" stroke-linecap="round"/><path class="decorate-twinkle" d="M50 30Q52 37 59 39Q52 41 50 48Q48 41 41 39Q48 37 50 30Z" fill="#ffe49a" stroke="#c69434" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   const removeIcon = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 34Q24 25 39 34L35 41H13Z" fill="#e5dcc8" stroke="currentColor" stroke-width="3"/><path d="M24 30V8M15 17L24 8 33 17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   // v58: keepsakes from same-theme chapters were identical (three picnic

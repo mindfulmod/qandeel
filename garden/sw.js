@@ -97,6 +97,7 @@ const SHELL = [
   "src/letters/VillageArt.js",
   "src/letters/StoryKit.js",
   "src/letters/MapLand.js",
+  "src/letters/GameScenes.js",
   "src/letters/VowelGames.js",
   "src/letters/WaterGarden.js",
   "src/letters/WaterPlayArt.js",
