@@ -571,7 +571,7 @@
             return;
           }
           const el = t.el;
-          if (comeback) setTimeout(() => { try { this.sound.play("chime"); } catch {} }, 160);
+          if (comeback) setTimeout(() => { try { this.sound.encourage?.(); } catch {} }, 160);
           if (isSvgPart(el) || moving(el)) return;
           // A gentle acknowledgement; the game owns the retained success state.
           replay(el, "is-hit", 520);

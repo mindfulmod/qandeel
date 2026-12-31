@@ -68,3 +68,17 @@ test("the phone's own voice and the reciter wait as well, unless something newer
   assert.match(game, /this\.afterNote\(turn, \(\) => r\.playWord/);
   assert.match(game, /this\.afterNote\(this\.speechTurn, \(\) => \{ try \{ speechSynthesis\.speak/);
 });
+
+test("the extra ring after a miss stays out while the letter is spoken", async () => {
+  const s = setup(), rung = [];
+  s.base.play = name => rung.push(name); s.base.tone = () => rung.push("tone");
+  s.sound.streakMelody(1); s.sound.setSpeaking(true); s.voice.play("فِي"); await tick();
+  s.ctx.currentTime += 0.16; s.sound.encourage();
+  assert.deepEqual(rung, [], "nothing rings over the letter");
+  s.sound.setSpeaking(false);
+  s.ctx.currentTime += 1; s.sound.encourage();
+  assert.ok(rung.length > 0, "a game that says nothing still rings");
+  assert.ok(s.sound.noteLeft() > 0.25, "a letter that follows the ring waits for it");
+  const game = source("LettersGame.js");
+  assert.match(game, /if \(comeback\) setTimeout\(\(\) => \{ try \{ this\.sound\.encourage\?\.\(\); \} catch \{\} \}, 160\);/);
+});

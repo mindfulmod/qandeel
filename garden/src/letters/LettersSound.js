@@ -312,6 +312,14 @@
       return this.enabled && now >= 0 ? Math.min(LONGEST_WAIT, Math.max(0, this._noteEnds - now)) : 0;
     }
 
+    // The extra ring for a right answer after a miss. The letter is the better
+    // praise: while one is spoken the ring stays out, and a later one waits.
+    encourage() {
+      if (!this.enabled || this.speaking) return;
+      this.play("chime");
+      this._holdVoice(fades(CUES.chime));
+    }
+
     _holdVoice(seconds) {
       const now = this.base.ctx?.currentTime;
       if (now >= 0) this._noteEnds = Math.max(this._noteEnds, now + seconds);
