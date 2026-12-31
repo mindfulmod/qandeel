@@ -4,7 +4,7 @@
 .lg-app .water-play .water-garden { position: relative; flex: none; width: min(calc(100cqw - 72px), calc((100cqh - 146px) * 1.125), 620px); height: auto; max-height: none; margin: 0; aspect-ratio: 360 / 320; }
 .lg-app .water-play .wg-scene { border-radius: 30px; box-shadow: 0 0 0 16px #fffaf0, 0 0 0 20px #4a3620, 0 7px 0 20px #70501b; background: #ccfbef; }
 .lg-app .water-play .water-garden::after { border: 4px solid #4a3620; border-radius: 30px; }
-.lg-app .water-play .wg-gate-tag { top: 24%; width: max(56px, 16%)!important; height: auto; padding: 3px; border: 3px solid #4a3620; border-radius: 17px; background: #fffaf0; box-shadow: 0 5px 0 #a89478, inset 0 3px 0 #fffdf7; transition: transform 220ms ease-out, background 120ms ease-out; }
+.lg-app .water-play .wg-gate-tag { top: 24%; width: max(56px, 16%)!important; height: auto; padding: 3px; border: 3px solid #4a3620; border-radius: 17px; background: #fffaf0; box-shadow: 0 5px 0 #a89478, inset 0 3px 0 #fffdf7; transition: transform var(--lg-t-quick) ease-out, background var(--lg-t-tick) ease-out; }
 .lg-app .water-play .wg-gate-tag > svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .lg-app .water-play .wg-gate-tag:disabled { opacity: 1; cursor: default; }
 .lg-app .water-play .wg-gate-tag.is-missed { background: #e5dcc8; }
@@ -13,7 +13,7 @@
 .lg-app .water-play .wg-bend { width: max(56px, 14%); height: auto; padding: 0; border: 3px dashed #70501b; background: #fffaf022; }
 .lg-app .water-play .wg-bend.is-hint { background: #ffe49a44; box-shadow: 0 0 0 4px #f3c955; }
 .lg-app .water-play .wg-tools { position: absolute; top: calc(100% + 36px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 12px; width: max-content; min-height: 58px; }
-.lg-app .water-play .wg-tools > button { position: static; display: grid; place-items: center; width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 7px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; touch-action: manipulation; transition: transform 120ms ease-out; cursor: pointer; }
+.lg-app .water-play .wg-tools > button { position: static; display: grid; place-items: center; width: 56px; height: 56px; min-width: 56px; min-height: 56px; padding: 7px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; touch-action: manipulation; transition: transform var(--lg-t-tick) ease-out; cursor: pointer; }
 .lg-app .water-play .wg-tools > button > svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .lg-app .water-play .wg-tools > :is(.wg-next,.wg-done) { background: #b7e779; box-shadow: 0 4px 0 #4e9677; }
 .lg-app .water-play .wg-tools > button[hidden] { display: none; }
@@ -38,7 +38,7 @@
 .lg-app .water-play .wg-gate-tag,
 .lg-app .water-play .wg-gate-tag.is-open {
  translate:none; transform:translate(-50%,-50%) translateY(calc(-1 * var(--wg-lift,0px)));
- transition:background 120ms ease-out,box-shadow 120ms ease-out; touch-action:none; cursor:grab;
+ transition:background var(--lg-t-tick) ease-out,box-shadow var(--lg-t-tick) ease-out; touch-action:none; cursor:grab;
 }
 .lg-app .water-play .wg-gate-tag.is-pulling { cursor:grabbing; z-index:4; box-shadow:0 6px 0 #70501b,0 10px 5px #4a362025; }
 .lg-app .water-play .wg-gate-tag.is-pressed { translate:none; }

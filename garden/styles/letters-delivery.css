@@ -11,18 +11,18 @@
 .delivery-destination:focus-visible{outline:4px solid var(--lg-focus);outline-offset:3px;border-radius:34px}
 .delivery-garden-art{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 2px rgb(74 54 32 / .13))}
 .delivery-destination.is-ready .delivery-destination-mark,.delivery-destination.is-help .delivery-destination-mark{filter:drop-shadow(0 0 9px #ffe49a)}
-.delivery-destination.is-delivered{animation:delivery-grow 650ms ease-out}
+.delivery-destination.is-delivered{animation:delivery-grow var(--lg-t-arrive) ease-out}
 .delivery-packets{display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,22px);width:100%;min-height:116px;padding:4px 12px 8px}
-.delivery-packet{display:grid;place-items:center;width:clamp(84px,20vw,118px);height:clamp(96px,22vw,128px);padding:0;border:3px solid transparent;border-radius:22px;background:#fffaf0;color:#4a3620;box-shadow:0 5px 0 #c9bda4;cursor:pointer;touch-action:none;transition:transform 130ms ease-out,opacity 130ms ease-out,border-color 130ms ease-out}
+.delivery-packet{display:grid;place-items:center;width:clamp(84px,20vw,118px);height:clamp(96px,22vw,128px);padding:0;border:3px solid transparent;border-radius:22px;background:#fffaf0;color:#4a3620;box-shadow:0 5px 0 #c9bda4;cursor:pointer;touch-action:none;transition:transform var(--lg-t-tap) ease-out,opacity var(--lg-t-tap) ease-out,border-color var(--lg-t-tap) ease-out}
 .delivery-packet-art{display:block;width:90%;height:94%;pointer-events:none}
 .delivery-packet:active,.delivery-packet.is-dragging{transform:translateY(-5px)}
 .delivery-packet.is-selected,.delivery-packet.is-help{border-color:#e8743c;background:#ffe49a}
-.delivery-packet.is-removed{opacity:.3;box-shadow:none;scale:.86;translate:0 6px;transition:opacity 460ms ease-out,scale 520ms ease-out,translate 520ms ease-out} /* v68: rests in its own colours, like .is-scaffolded */
+.delivery-packet.is-removed{opacity:.3;box-shadow:none;scale:.86;translate:0 6px;transition:opacity var(--lg-t-enter) ease-out,scale var(--lg-t-enter) ease-out,translate var(--lg-t-enter) ease-out} /* v68: rests in its own colours, like .is-scaffolded */
 @media(prefers-reduced-motion:reduce){.delivery-packet.is-removed{scale:none;translate:none}}.lg-reduce-motion .delivery-packet.is-removed{scale:none;translate:none}
 .delivery-packet:focus-visible{outline:4px solid var(--lg-focus);outline-offset:3px}
 .delivery-status{display:grid;place-items:center;min-height:34px;color:#4e9677}
 .delivery-status>svg{width:30px;height:30px}
-.delivery-pet.is-delighted{animation:delivery-pet-delight 650ms ease-out}
+.delivery-pet.is-delighted{animation:delivery-pet-delight var(--lg-t-arrive) ease-out}
 @keyframes delivery-grow{45%{transform:scale(1.045)}80%{transform:scale(.985)}}
 @keyframes delivery-pet-delight{38%{transform:translateY(-10px) rotate(-4deg)}70%{transform:rotate(3deg)}}
 
@@ -67,12 +67,12 @@
 .lg-app .delivery-destination.is-ready .delivery-destination-mark,
 .lg-app .delivery-destination.is-help .delivery-destination-mark { filter:none; }
 .lg-app .delivery-pet.is-delighted { animation:none; }
-.lg-app .delivery-pet.is-delighted > svg { animation:delivery-pet-delight 580ms ease-out; }
-.lg-app .delivery-destination.is-delivered .delivery-new-plant { transform-box:fill-box; transform-origin:50% 100%; animation:delivery-unfurl 520ms cubic-bezier(.2,.85,.3,1); }
-.lg-app .delivery-packet { transition:background 140ms ease,border-color 140ms ease; }
+.lg-app .delivery-pet.is-delighted > svg { animation:delivery-pet-delight var(--lg-t-arrive) ease-out; }
+.lg-app .delivery-destination.is-delivered .delivery-new-plant { transform-box:fill-box; transform-origin:50% 100%; animation:delivery-unfurl var(--lg-t-enter) var(--lg-out); }
+.lg-app .delivery-packet { transition:background var(--lg-t-tap) ease,border-color var(--lg-t-tap) ease; }
 .lg-app .delivery-packet.is-dragging { z-index:6; transition:none; }
 .lg-app .delivery-packet.is-planted .delivery-packet-art { opacity:.45; }
-.lg-app .delivery-packet.is-soon .delivery-packet-art { animation:delivery-invitation 380ms ease-out; }
+.lg-app .delivery-packet.is-soon .delivery-packet-art { animation:delivery-invitation var(--lg-t-move) ease-out; }
 .lg-app .delivery-route { transform:rotate(-90deg); }
 .lg-app .delivery-footer { display:flex; justify-content:center; align-items:center; gap:16px; min-height:56px; width:100%; flex:0 0 56px; }
 .lg-app .delivery-next { display:grid; place-items:center; width:64px; height:52px; border:3px solid #4a3620; border-radius:20px; background:#e8743c; color:#fffaf0; box-shadow:0 4px 0 #7a3512; cursor:pointer; touch-action:manipulation; }

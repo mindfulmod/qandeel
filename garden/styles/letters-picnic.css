@@ -60,7 +60,7 @@
 /* Apply motion to the illustration, keeping the forgiving drop area still. */
 @media(prefers-reduced-motion:no-preference) {
   .lg-app:not(.lg-reduce-motion) .lg-play[data-activity="feed"] .feed-creature > :is(svg,.lg-animal) {
-    transition:scale 140ms var(--lg-out); transform-origin:50% 85%;
+    transition:scale var(--lg-t-tap) var(--lg-out); transform-origin:50% 85%;
   }
   .lg-app:not(.lg-reduce-motion) .lg-play[data-activity="feed"] .feed-creature.is-near > :is(svg,.lg-animal) { scale:1.025; }
   /* The tray's resting animation:none must not suppress accepted delivery. */

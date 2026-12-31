@@ -31,13 +31,13 @@
 .lg-app .lk-spot .lk-was { right:-6px; top:-10px; width:44px; height:44px; opacity:1; z-index:2; }
 .lg-app .lk-spot .lk-pop { pointer-events:none; }
 .lg-app .lk-spot .lk-pop > svg { width:88%; height:88%; }
-.lg-app .lk-spot .lk-curtain { background:#c9bda4; transition:opacity 180ms ease-out; }
+.lg-app .lk-spot .lk-curtain { background:#c9bda4; transition:opacity var(--lg-t-tap) ease-out; }
 .lg-app .lk-spot .lk-row.is-dark .lk-curtain { opacity:1; }
 .lg-app .lk-spot .lk-eye {
   order:2; display:grid; place-items:center; width:100px; height:68px; min-width:48px; min-height:48px;
   padding:4px; border:3px solid #4a3620; border-radius:22px; background:#ffe49a;
   box-shadow:inset 0 3px 0 #fffdf7,0 5px 0 #c69434; opacity:1; animation:none; translate:none;
-  transition:transform 120ms ease-out,background-color 150ms ease-out;
+  transition:transform var(--lg-t-tick) ease-out,background-color var(--lg-t-tap) ease-out;
 }
 .lg-app .lk-spot .lk-eye > svg { width:86px; height:60px; }
 .lg-app .lk-spot .lk-eye.is-looking { box-shadow:inset 0 3px 0 #fffdf7,0 5px 0 #c69434,0 0 20px #f3c95555; }
@@ -86,7 +86,7 @@
 .lg-app .lk-buses .lk-bus.is-receiving { filter:none; outline:4px solid #f3c955; outline-offset:3px; background:#ffe49a; }
 .lg-app .lk-buses .lk-bus.is-going { animation:lk-depart-276 1400ms ease-in 700ms forwards; }
 .lg-app .lk-buses .lk-bus.is-going.is-hit { animation:lk-depart-276 1400ms ease-in 700ms forwards; }
-.lg-app .lk-buses .lk-rider.is-boarded { animation:lk-board-276 320ms ease-out forwards; }
+.lg-app .lk-buses .lk-rider.is-boarded { animation:lk-board-276 var(--lg-t-move) ease-out forwards; }
 @keyframes lk-board-276 { to { transform:translateY(12px) scale(.85); opacity:0; } }
 @keyframes lk-depart-276 { 0%,20% { transform:translateX(0); opacity:1; } 100% { transform:translateX(70px); opacity:0; } }
 

@@ -125,7 +125,7 @@
   cursor: pointer;
 }
 .lg-app .ws-build .ws-piece svg { display: block; width: min(66px, 18vw); height: auto; }
-.lg-app .ws.ws-build .ws-piece.is-hint { animation: ws-shadow-hint 700ms ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
+.lg-app .ws.ws-build .ws-piece.is-hint { animation: ws-shadow-hint var(--lg-t-arrive) ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
 .lg-app .ws-build .ws-piece:focus-visible,
 .lg-app .ws-gap .pz-tile:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 4px; }
 .lg-app .ws-build > .pz-progress,
@@ -238,9 +238,9 @@
   box-shadow: inset 0 3px 0 #fffdf7, 0 4px 0 #70501b;
 }
 .lg-app .ws-gap .pz-tile svg { display: block; width: min(64px, 17vw); height: auto; }
-.lg-app .ws.ws-gap .pz-tile.is-hint { animation: ws-shadow-hint 700ms ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
+.lg-app .ws.ws-gap .pz-tile.is-hint { animation: ws-shadow-hint var(--lg-t-arrive) ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
 .lg-app .ws-gap .ws-hole.is-near { background: #ffe49a; box-shadow: inset 0 0 0 3px #c69434, 0 3px 0 #70501b; }
-.lg-app .ws-gap .ws-word.is-whole .ws-whole { animation: ws-shadow-settle 420ms ease-out 1; }
+.lg-app .ws-gap .ws-word.is-whole .ws-whole { animation: ws-shadow-settle var(--lg-t-move) ease-out 1; }
 
 /* Lantern Hunt: muted night layers, a broad beam, and a separate jar footer. */
 .lg-app .sh {
@@ -297,7 +297,7 @@
   border-radius: 17px;
   background: #fffaf0;
   box-shadow: inset 0 3px 0 #fffdf7, 0 4px 0 #c9bda4;
-  transition: box-shadow 180ms ease-out, transform 180ms ease-out, background-color 180ms ease-out;
+  transition: box-shadow var(--lg-t-tap) ease-out, transform var(--lg-t-tap) ease-out, background-color var(--lg-t-tap) ease-out;
 }
 .lg-app .sh-glow svg { display: block; width: 76%; height: auto; }
 .lg-app .sh-thing.is-lit { z-index: 4; }
@@ -309,9 +309,9 @@
   z-index: 2;
   pointer-events: none;
   background: radial-gradient(circle at var(--lx, 50%) var(--ly, 50%), transparent 0, transparent var(--lr, 30%), rgb(35 37 63 / .62) calc(var(--lr, 30%) + 26px));
-  transition: background 180ms ease-out;
+  transition: background var(--lg-t-tap) ease-out;
 }
-.lg-app .sh-night.is-dawn .sh-dark { background: transparent; transition: background 700ms ease-out; }
+.lg-app .sh-night.is-dawn .sh-dark { background: transparent; transition: background var(--lg-t-arrive) ease-out; }
 .lg-app .sh-lantern-icon {
   position: absolute;
   left: var(--lx, 50%);
@@ -321,7 +321,7 @@
   transform: translate(-50%, -145%);
   pointer-events: none;
   filter: drop-shadow(0 0 6px #ffe49a);
-  transition: left 150ms ease-out, top 150ms ease-out;
+  transition: left var(--lg-t-tap) ease-out, top var(--lg-t-tap) ease-out;
 }
 .lg-app .sh-lantern-icon > svg { display: block; width: 100%; height: auto; }
 .lg-app .sh-firefly { display: none; }
@@ -377,7 +377,7 @@
   width: min(24%, 150px);
   transform: translate(-50%, -50%);
   filter: drop-shadow(0 3px 0 #c69434);
-  transition: opacity 220ms ease-out, filter 220ms ease-out;
+  transition: opacity var(--lg-t-quick) ease-out, filter var(--lg-t-quick) ease-out;
 }
 .lg-app .sh-shadow > svg {
   display: block;
@@ -386,11 +386,11 @@
   max-height: 100%;
   height: auto;
   filter: sepia(.42) saturate(.8) brightness(.48);
-  transition: filter 220ms ease-out;
+  transition: filter var(--lg-t-quick) ease-out;
 }
 .lg-app .sh-shadow.is-lit { z-index: 2; filter: drop-shadow(0 0 8px #ffe49a); }
 .lg-app .sh-shadow.is-lit > svg { filter: none; }
-.lg-app .sh-shadow.is-arriving > svg { animation: sh-shadow-arrive 520ms cubic-bezier(.2,.7,.2,1) 1; }
+.lg-app .sh-shadow.is-arriving > svg { animation: sh-shadow-arrive var(--lg-t-enter) var(--lg-out) 1; }
 .lg-app .sh-shadows > .pz-board {
   display: flex;
   flex-wrap: wrap;
@@ -415,7 +415,7 @@
 }
 .lg-app .sh-shadows .pz-tile svg { display: block; width: min(64px, 17vw); height: auto; }
 .lg-app .sh-shadows .pz-tile.is-used { opacity: .45; }
-.lg-app .sh.sh-shadows .pz-tile.is-hint { animation: ws-shadow-hint 700ms ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
+.lg-app .sh.sh-shadows .pz-tile.is-hint { animation: ws-shadow-hint var(--lg-t-arrive) ease-in-out 1; outline: 3px solid #f3c955; outline-offset: 3px; }
 .lg-app .sh-shadows .pz-tile:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 4px; }
 .lg-app .sh-shadows > .pz-progress { display: flex; justify-content: center; gap: 8px; margin: 0; }
 

@@ -1,0 +1,50 @@
+/* Letter Garden: storybook motion (2026-12-31). Loaded last, with
+   letters-storybook.css. Rules in dev/ART.md section 0:
+   - Motion points at what matters now: the voice, the piece in hand, the star
+     just won. Scenery holds still while a child is learning.
+   - One set of timings (--lg-t-*) and two springs. No new cubic-beziers.
+   - `translate` and `scale` are used here on purpose: pieces that are dragged
+     or fall own `transform`, and must keep it. */
+
+/* ---------- a page opens: guide first, then the board ---------- */
+@keyframes sb-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes sb-place { from { opacity: 0; scale: .9; } }
+.lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs) { animation: sb-rise var(--lg-t-move) var(--lg-out) backwards; }
+.lg-app.lg-app.lg-app :is(.play-stage, .practice-stage, .pet-racks, .tc-cabinet) { animation: sb-rise var(--lg-t-enter) var(--lg-out) 90ms backwards; }
+.lg-app.lg-app.lg-app .practice-garden-choices > * { animation: sb-place var(--lg-t-move) var(--lg-spring) backwards; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(2) { animation-delay: 50ms; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(3) { animation-delay: 100ms; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(4) { animation-delay: 150ms; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(n+5) { animation-delay: 200ms; }
+
+/* ---------- a reward tells its story top to bottom ---------- */
+.lg-app.lg-app.lg-app :is(.party-stage, .stars-stage) > * { animation: sb-rise var(--lg-t-enter) var(--lg-out) backwards; }
+.lg-app.lg-app.lg-app :is(.party-stage, .stars-stage) > :nth-child(2) { animation-delay: 140ms; }
+.lg-app.lg-app.lg-app :is(.party-stage, .stars-stage) > :nth-child(3) { animation-delay: 320ms; }
+.lg-app.lg-app.lg-app :is(.party-stage, .stars-stage) > :nth-child(n+4) { animation-delay: 460ms; }
+
+/* ---------- touch: a small press, a soft return ---------- */
+.lg-app.lg-app.lg-app :is(button, [role="button"]) { transition-property: transform, scale, filter, opacity, box-shadow, background-color; }
+.lg-app.lg-app.lg-app :is(button, [role="button"]):not(:disabled):active { scale: .96; }
+
+/* ---------- the pet talks when the voice talks ---------- */
+@keyframes sb-talk { from { transform: scaleY(.55); } to { transform: scaleY(1.12); } }
+.lg-app.lg-app.lg-app.lg-speaking :is(.play-pet, .play-mascot, .practice-replay, .meet-pet, .meet-again) .art-mouth > * { transform-box: fill-box; transform-origin: 50% 0; animation: sb-talk 180ms ease-in-out infinite alternate; }
+
+/* ---------- a star travels from the answer to its place ---------- */
+.sb-flight { position: fixed; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; z-index: 60; pointer-events: none; }
+.sb-flight path { fill: #f3c955; stroke: #4a3620; stroke-width: 3; stroke-linejoin: round; }
+.lg-app.lg-app.lg-app .sb-stars .is-landing path { fill: #ffe49a; }
+.lg-app.lg-app.lg-app .sb-stars .is-new { animation: sb-star var(--lg-t-arrive) var(--lg-spring) both; }
+
+/* ---------- scenery ---------- */
+@keyframes sb-drift { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
+.lg-app.lg-app.lg-app:not(:has(.lg-play, .lg-meet)) .art-storybook .art-clouds { animation: sb-drift 24s ease-in-out infinite alternate; }
+.lg-app.lg-app.lg-app .lg-year .yr-fall:nth-child(n+7) { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .art-clouds, .art-mouth > *) { animation: none; }
+  .lg-app.lg-app.lg-app :is(button, [role="button"]):not(:disabled):active { scale: none; }
+}
+.lg-app.lg-app.lg-app.lg-reduce-motion :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .art-clouds, .art-mouth > *) { animation: none; }
+.lg-app.lg-app.lg-app.lg-reduce-motion :is(button, [role="button"]):not(:disabled):active { scale: none; }

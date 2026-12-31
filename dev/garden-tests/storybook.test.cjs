@@ -82,3 +82,29 @@ test("the way forward arrives after the letter and its friend, not before", () =
   assert.ok(reveal.indexOf("friendArrives(") < reveal.indexOf(".meet-next"));
   assert.match(reveal, /hasFriend \? 4300 : 2400/);
 });
+
+test("every friend has a face, whatever kind of thing it is", () => {
+  const window = { MiftahGame: { LettersStrokes: null } };
+  const context = vm.createContext({ window });
+  vm.runInContext(read("src/letters/LettersStrokes.js"), context);
+  vm.runInContext(read("src/letters/LetterFriends.js"), context);
+  const { CHARS, art } = window.MiftahGame.LetterFriends;
+  assert.equal(CHARS.length, 28);
+  for (const char of CHARS) assert.ok((art(char).match(/class="lf-eye"/g) || []).length >= 1, `${char} has an eye`);
+});
+
+test("motion: one set of timings, scenery still during lessons, everything still on request", () => {
+  const files = fs.readdirSync(path.join(root, "styles")).filter(f => /^letters.*\.css$/.test(f));
+  const loose = files.flatMap(f => (read(`styles/${f}`).match(/(?:animation|transition)\s*:[^;}]*cubic-bezier\([^)]*\)/g) || []).filter(d => !/\(\.5, 0, \.8, \.4\)/.test(d)).map(d => `${f}: ${d}`));
+  assert.deepEqual(loose, [], "springs and easings come from the --lg-* tokens");
+  const css = read("styles/letters-storybook-motion.css");
+  assert.match(css, /:not\(:has\(\.lg-play, \.lg-meet\)\) \.art-storybook \.art-clouds/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.match(css, /\.lg-reduce-motion :is\(/);
+});
+
+test("a won star flies from the child's touch, and simply lands when motion is off", () => {
+  const stars = read("src/letters/StoryStars.js");
+  assert.match(stars, /if \(still \|\| !from \|\| !target\?\.animate\) return false;/);
+  assert.match(stars, /classList\.add\("is-landing"\); else land\(\)/);
+});

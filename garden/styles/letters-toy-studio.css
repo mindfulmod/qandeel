@@ -25,7 +25,7 @@
 .lg-app .tb-pairs .tb-card-face {
   border:3px solid #4a3620; border-radius:17px;
   box-shadow:inset 0 3px 0 #fffdf7,0 4px 0 #c9bda4;
-  transition:transform 280ms cubic-bezier(.2,.8,.2,1);
+  transition:transform var(--lg-t-quick) var(--lg-out);
 }
 .lg-app .tb-pairs .tb-card-back { background:#b7e779; }
 .lg-app .tb-pairs .tb-card-back svg { width:70%; height:70%; }
@@ -143,7 +143,7 @@
 .lg-app .tb-colour .tb-crayon {
   min-width:44px; min-height:60px; padding:4px!important; box-sizing:border-box;
   border:2.4px solid transparent; border-radius:13px; align-items:center;
-  transform:none; transition:background-color 140ms ease-out,border-color 140ms ease-out;
+  transform:none; transition:background-color var(--lg-t-tap) ease-out,border-color var(--lg-t-tap) ease-out;
 }
 .lg-app .tb-colour .tb-crayon > svg { width:27px; max-width:100%; height:54px; }
 .lg-app .tb-colour .tb-crayon.is-on { background:#fffaf0; border-color:#4a3620; box-shadow:0 3px 0 #a89478; transform:none; }
@@ -235,7 +235,7 @@
 }
 .lg-app .tb-nests :is(.tb-letter.is-dot-guide .lf-fill-dot,.tb-nest.is-dot-guide .ts-nest-dot) {
   transform-box:fill-box; transform-origin:center;
-  animation:nest-dot-compare 680ms calc(var(--dot-step,0) * 230ms) ease-in-out 1;
+  animation:nest-dot-compare var(--lg-t-arrive) calc(var(--dot-step,0) * 230ms) ease-in-out 1;
 }
 @keyframes nest-dot-compare {
   0%,100% { transform:scale(1); }

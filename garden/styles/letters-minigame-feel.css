@@ -37,14 +37,14 @@
 .lg-app .lg-play[data-activity="feed"] .feed-finish { height:148px; }
 
 @media(prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .pairs-plant-label { animation:lg-label-plant 300ms var(--lg-out) both; }
-  .lg-app:not(.lg-reduce-motion) .build-slot.is-filled:not(.is-prepared):not(.is-returning) > svg { animation:lg-piece-seat 220ms var(--lg-out) both; }
-  .lg-app:not(.lg-reduce-motion) .build-slot.is-returning > svg { animation:lg-piece-return 700ms ease-in-out both; }
-  .lg-app:not(.lg-reduce-motion) .blend-part.is-separate > svg { animation:lg-piece-seat 260ms var(--lg-out); }
-  .lg-app:not(.lg-reduce-motion) .catch-choice.is-resting > svg { animation:lg-fruit-rest 320ms ease-out both; }
-  .lg-app:not(.lg-reduce-motion) .catch-choice > svg { transition:scale 120ms var(--lg-out); }
+  .lg-app:not(.lg-reduce-motion) .pairs-plant-label { animation:lg-label-plant var(--lg-t-move) var(--lg-out) both; }
+  .lg-app:not(.lg-reduce-motion) .build-slot.is-filled:not(.is-prepared):not(.is-returning) > svg { animation:lg-piece-seat var(--lg-t-quick) var(--lg-out) both; }
+  .lg-app:not(.lg-reduce-motion) .build-slot.is-returning > svg { animation:lg-piece-return var(--lg-t-arrive) ease-in-out both; }
+  .lg-app:not(.lg-reduce-motion) .blend-part.is-separate > svg { animation:lg-piece-seat var(--lg-t-quick) var(--lg-out); }
+  .lg-app:not(.lg-reduce-motion) .catch-choice.is-resting > svg { animation:lg-fruit-rest var(--lg-t-move) ease-out both; }
+  .lg-app:not(.lg-reduce-motion) .catch-choice > svg { transition:scale var(--lg-t-tick) var(--lg-out); }
   .lg-app:not(.lg-reduce-motion) .catch-choice:active:not(.is-dragging) > svg { scale:.96; }
-  .lg-app:not(.lg-reduce-motion) .trace-paper.is-complete { animation:lg-paper-pride 320ms var(--lg-out) both; }
+  .lg-app:not(.lg-reduce-motion) .trace-paper.is-complete { animation:lg-paper-pride var(--lg-t-move) var(--lg-out) both; }
 }
 @keyframes lg-label-plant { from { opacity:0; translate:0 -12px; } to { opacity:1; translate:0 0; } }
 @keyframes lg-piece-seat { from { translate:0 -3px; opacity:.8; } to { translate:0 0; opacity:1; } }

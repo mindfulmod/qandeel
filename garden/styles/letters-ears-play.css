@@ -36,7 +36,7 @@
   display:grid; place-items:center; flex:none; width:48px; min-width:48px; height:48px; min-height:48px;
   box-sizing:border-box; padding:7px; border:4px solid var(--ea-ink); border-radius:17px;
   background:var(--ea-wood-light); box-shadow:0 4px 0 var(--ea-wood-dark);
-  touch-action:manipulation; transition:transform 120ms ease-out,background-color 120ms ease-out;
+  touch-action:manipulation; transition:transform var(--lg-t-tick) ease-out,background-color var(--lg-t-tick) ease-out;
 }
 .lg-app .ea-replay-all { position:absolute; z-index:2; right:4px; top:56px; }
 .lg-app .ea-odd .ea-prompt-prop > .ea-replay-all { top:calc(50% - 38px); right:auto; left:calc(50% - 38px); width:76px; min-width:76px; height:76px; min-height:76px; padding:15px; border-radius:24px;  }
@@ -59,16 +59,16 @@
 }
 .lg-app .ea-beats i > svg { display:block; width:100%; height:100%; }
 .lg-app .ea-beats i.is-on { background:var(--ea-leaf); box-shadow:inset 0 2px 0 var(--ea-green); }
-.lg-app .ea-beats i.is-pulse { animation:ea-seed-tap 320ms ease-out 1; }
+.lg-app .ea-beats i.is-pulse { animation:ea-seed-tap var(--lg-t-move) ease-out 1; }
 @keyframes ea-seed-tap { 50% { scale:1.18; background:var(--ea-wood-light); } }
 .lg-app .ea-drum-btn {
   display:grid; place-items:center; width:min(152px,44vw); aspect-ratio:6 / 5; min-width:96px;
   height:auto; padding:0; border:0; border-radius:24px; background:transparent;
-  touch-action:manipulation; transition:transform 120ms ease-out;
+  touch-action:manipulation; transition:transform var(--lg-t-tick) ease-out;
 }
 .lg-app .ea-drum-btn > svg { display:block; width:100%; height:100%; }
 .lg-app .ea-drum-btn:active:not(:disabled) { transform:translateY(3px) scale(.98); }
-.lg-app .ea-drum-btn.is-hint { animation:ea-drum-cue 680ms ease-in-out 2; }
+.lg-app .ea-drum-btn.is-hint { animation:ea-drum-cue var(--lg-t-arrive) ease-in-out 2; }
 @keyframes ea-drum-cue { 50% { transform:translateY(-3px); filter:drop-shadow(0 0 7px #f3c955); } }
 .lg-app .ea-progress { justify-content:center; gap:8px; margin-top:2px; }
 .lg-app .ea-progress i { width:14px; height:14px; border-radius:50%; background:var(--ea-paper-shadow); box-shadow:inset 0 0 0 2.4px #a89478; }
@@ -79,7 +79,7 @@
   display:grid; place-items:center; box-sizing:border-box; flex:none;
   width:56px; height:56px; padding:7px; border:4px solid var(--ea-ink); border-radius:19px;
   background:var(--ea-coral); box-shadow:inset 0 3px 0 #ffa798,0 4px 0 #8a3a2d;
-  cursor:pointer; touch-action:manipulation; transition:transform 120ms ease-out,box-shadow 120ms ease-out;
+  cursor:pointer; touch-action:manipulation; transition:transform var(--lg-t-tick) ease-out,box-shadow var(--lg-t-tick) ease-out;
 }
 .lg-app .ea-next[hidden] { display:none; }
 .lg-app .ea-next > svg { display:block; width:100%; height:100%; }
@@ -99,7 +99,7 @@
   position:relative; display:grid; place-items:center; isolation:isolate;
   width:min(100%,112px); aspect-ratio:1; min-width:48px; height:auto; padding:8px;
   box-sizing:border-box; border:0; border-radius:24px; background:transparent;
-  box-shadow:none; touch-action:manipulation; transition:transform 130ms ease-out,filter 130ms ease-out;
+  box-shadow:none; touch-action:manipulation; transition:transform var(--lg-t-tap) ease-out,filter var(--lg-t-tap) ease-out;
 }
 .lg-app .ea-choice-shell { position:absolute; inset:0; z-index:-1; pointer-events:none; }
 .lg-app .ea-choice-shell > svg { display:block; width:100%; height:100%; }
@@ -107,7 +107,7 @@
 .lg-app .ea-choice-picture > svg { position:relative; z-index:1; display:block; width:100%; height:100%; object-fit:contain; }
 .lg-app .ea-choice-pod > .ea-choice-replay { width:44px; min-width:44px; height:44px; min-height:44px; padding:6px; border-width:3px; border-radius:15px; }
 .lg-app .ea-choice-pod > .ea-choice.is-saying { transform:translateY(-3px); filter:drop-shadow(0 3px 0 var(--ea-wood)); }
-.lg-app .ea-choice-pod > .ea-choice.is-hint { filter:drop-shadow(0 0 7px var(--ea-wood-light)); animation:ea-pod-cue 640ms ease-in-out 2; }
+.lg-app .ea-choice-pod > .ea-choice.is-hint { filter:drop-shadow(0 0 7px var(--ea-wood-light)); animation:ea-pod-cue var(--lg-t-arrive) ease-in-out 2; }
 .lg-app .ea-choice-pod > .ea-choice.is-right { filter:drop-shadow(0 0 5px var(--ea-green)); }
 .lg-app .ea-choice-pod > .ea-choice:active:not(:disabled),
 .lg-app .ea-prompt-prop > .ea-card:active:not(:disabled) { transform:translateY(2px) scale(.98); }

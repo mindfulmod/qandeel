@@ -4,10 +4,10 @@
 .lg-app .ff-play .ff-top { flex:none; }
 .lg-app .ff-play .ff-theatre { display:block; position:relative; width:min(300px,70cqw,42cqh); aspect-ratio:6/5; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; cursor:pointer; touch-action:manipulation; }
 .lg-app .ff-play .ff-booth { display:block; width:100%; height:100%; overflow:visible; }
-.lg-app .ff-play .ff-performer { position:absolute; left:27.5%; top:24.5%; width:45%; height:54%; opacity:0; transform:translateY(8px); transition:opacity 180ms ease-out,transform 360ms cubic-bezier(.3,1.3,.5,1); pointer-events:none; }
+.lg-app .ff-play .ff-performer { position:absolute; left:27.5%; top:24.5%; width:45%; height:54%; opacity:0; transform:translateY(8px); transition:opacity var(--lg-t-tap) ease-out,transform var(--lg-t-move) var(--lg-spring); pointer-events:none; }
 .lg-app .ff-play .ff-performer > svg { width:100%; height:100%; }
 .lg-app .ff-play .ff-theatre.is-open .ff-performer { opacity:1; transform:none; }
-.lg-app .ff-play .ff-curtain-left,.lg-app .ff-play .ff-curtain-right { transition:transform 420ms cubic-bezier(.3,1.2,.5,1); transform-box:fill-box; }
+.lg-app .ff-play .ff-curtain-left,.lg-app .ff-play .ff-curtain-right { transition:transform var(--lg-t-move) var(--lg-spring); transform-box:fill-box; }
 .lg-app .ff-play .ff-curtain-left { transform-origin:left center; }
 .lg-app .ff-play .ff-curtain-right { transform-origin:right center; }
 .lg-app .ff-play .is-open .ff-curtain-left { transform:translateX(-38px) scaleX(.3); }
@@ -16,7 +16,7 @@
 .lg-app .ff-play .ff-listen-symbol svg { width:75%; height:75%; }
 .lg-app .ff-play .is-open .ff-listen-symbol { display:none; }
 .lg-app .ff-play .ff-choices { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:clamp(8px,3cqw,20px); width:min(100%,640px); flex:none; }
-.lg-app .ff-play .ff-card { display:block; position:relative; flex:none; width:min(180px,26cqw,27cqh); aspect-ratio:9/7; min-width:54px; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; transition:transform 200ms ease-out,opacity 180ms ease-out; cursor:pointer; touch-action:manipulation; }
+.lg-app .ff-play .ff-card { display:block; position:relative; flex:none; width:min(180px,26cqw,27cqh); aspect-ratio:9/7; min-width:54px; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; transition:transform var(--lg-t-tap) ease-out,opacity var(--lg-t-tap) ease-out; cursor:pointer; touch-action:manipulation; }
 .lg-app .ff-play .ff-choices[data-count="2"] .ff-card { width:min(200px,40cqw,30cqh); }
 .lg-app .ff-play .ff-perch { display:block; width:100%; height:100%; }
 .lg-app .ff-play .ff-choice-friend { position:absolute; left:20%; top:0; width:60%; height:72%; pointer-events:none; }

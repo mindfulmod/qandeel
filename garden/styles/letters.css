@@ -60,8 +60,8 @@
   --lg-t-beat: 900ms;
   --lg-out: cubic-bezier(0.23, 1, 0.32, 1);
   --lg-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --lg-spring: cubic-bezier(0.34, 1.56, 0.44, 1);
-  --lg-spring-big: cubic-bezier(0.34, 1.8, 0.5, 1);
+  --lg-spring: cubic-bezier(0.3, 1.32, 0.5, 1);
+  --lg-spring-big: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -81,7 +81,7 @@ body {
      anchoring) and that disagreement was the navy bar across the top. */
   background: var(--lg-sky-hi);
   font-family: ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif;
-  transition: background 620ms ease;
+  transition: background var(--lg-t-arrive) ease;
 }
 
 .lg-app { position: fixed; inset: 0; }
@@ -101,7 +101,7 @@ body {
   display: flex;
   flex-direction: column;
   padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
-  animation: lg-screen-in 460ms var(--lg-spring) both;
+  animation: lg-screen-in var(--lg-t-enter) var(--lg-spring) both;
 }
 
 /* Shared tactile primitives. Gameplay stays open; these surfaces are reserved
@@ -144,7 +144,7 @@ body {
   box-shadow: var(--lg-lift-sm);
   color: var(--lg-ink);
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring), box-shadow 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-tap) var(--lg-out);
 }
 
 .lg-round-btn:active { transform: translateY(4px) scale(0.97); box-shadow: 0 1px 0 var(--lg-ink); }
@@ -161,7 +161,7 @@ body {
   box-shadow: 0 6px 0 var(--lg-action-edge), 0 9px 0 var(--lg-ink);
   color: #fffdf7;
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring), box-shadow 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-tap) var(--lg-out);
 }
 
 .lg-big-btn:active { transform: translateY(6px) scale(0.98); box-shadow: 0 1px 0 var(--lg-action-edge), 0 4px 0 var(--lg-ink); }
@@ -216,7 +216,7 @@ body {
   pointer-events: none;
   background: radial-gradient(circle, #fffdf7 20%, var(--lg-gold) 55%, transparent 72%);
   border-radius: 50%;
-  animation: lg-spark 620ms var(--lg-out) forwards;
+  animation: lg-spark var(--lg-t-arrive) var(--lg-out) forwards;
 }
 
 .lg-spark.is-pink { background: radial-gradient(circle, #fffdf7 20%, var(--lg-coral) 55%, transparent 72%); }
@@ -259,7 +259,7 @@ body {
 }
 
 .map-stop:disabled, .map-stop[aria-disabled="true"] { cursor: default; }
-.map-stop-art { width: 100%; aspect-ratio: 1; display: block; transition: transform 140ms var(--lg-spring); }
+.map-stop-art { width: 100%; aspect-ratio: 1; display: block; transition: transform var(--lg-t-tap) var(--lg-spring); }
 .map-stop.is-current .map-stop-art { animation: lg-bounce 2.1s var(--lg-spring) infinite; }
 .map-stop.is-current::before {
   content: "";
@@ -309,7 +309,7 @@ body {
   z-index: 1;
 }
 
-.art-bloom { animation: lg-bloom-in 620ms var(--lg-spring) both, lg-sway 4.4s ease-in-out infinite 600ms; transform-box: fill-box; transform-origin: 50% 100%; }
+.art-bloom { animation: lg-bloom-in var(--lg-t-arrive) var(--lg-spring) both, lg-sway 4.4s ease-in-out infinite 600ms; transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes lg-bloom-in {
   from { opacity: 0; transform: scale(0.9); }
   to { opacity: 1; transform: scale(1); }
@@ -354,13 +354,13 @@ body {
   border: none;
   background: none;
   cursor: pointer;
-  animation: lg-arrive 460ms var(--lg-spring);
-  transition: transform 140ms var(--lg-spring);
+  animation: lg-arrive var(--lg-t-enter) var(--lg-spring);
+  transition: transform var(--lg-t-tap) var(--lg-spring);
 }
 
 .meet-card:active { transform: scale(0.96); }
 .meet-card .art-blob { width: clamp(220px, 62vw, 300px); height: auto; }
-.meet-card.is-born { animation: meet-born 620ms var(--lg-spring-big); }
+.meet-card.is-born { animation: meet-born var(--lg-t-arrive) var(--lg-spring-big); }
 @keyframes meet-born {
   0% { transform: scale(0.2); opacity: 0; }
   70% { transform: scale(1.08); opacity: 1; }
@@ -375,9 +375,9 @@ body {
   background: none;
   padding: 0;
   cursor: pointer;
-  animation: lg-arrive 460ms var(--lg-spring) backwards;
+  animation: lg-arrive var(--lg-t-enter) var(--lg-spring) backwards;
   animation-delay: calc(var(--pi, 0) * 90ms);
-  transition: transform 140ms var(--lg-spring), filter 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), filter var(--lg-t-tap) var(--lg-out);
 }
 .meet-piece .art-blob { width: clamp(110px, 26vw, 150px); height: auto; }
 .meet-piece:active { transform: scale(0.94); }
@@ -386,7 +386,7 @@ body {
   filter: drop-shadow(0 0 14px rgba(255, 210, 62, 0.75));
 }
 .meet-make.is-fusing .meet-piece {
-  animation: meet-fuse-in 460ms var(--lg-out) forwards;
+  animation: meet-fuse-in var(--lg-t-enter) var(--lg-out) forwards;
 }
 @keyframes meet-fuse-in {
   60% { transform: scale(1.15); opacity: 1; }
@@ -408,7 +408,7 @@ body {
   animation: meet-bud-pulse 1.8s ease-in-out infinite;
 }
 .meet-bud:active { transform: scale(0.94); }
-.meet-bud.is-popped { animation: meet-bud-pop 320ms var(--lg-out) forwards; }
+.meet-bud.is-popped { animation: meet-bud-pop var(--lg-t-move) var(--lg-out) forwards; }
 @keyframes meet-bud-pulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.06); }
@@ -432,7 +432,7 @@ body {
   border: 2px solid var(--lg-ink);
   background: var(--lg-paper-muted);
   box-shadow: none;
-  transition: transform 320ms var(--lg-spring), background 220ms var(--lg-out);
+  transition: transform var(--lg-t-move) var(--lg-spring), background var(--lg-t-quick) var(--lg-out);
 }
 .meet-dots i.is-on, .play-dots i.is-on { background: var(--lg-gold); transform: scale(1.22); }
 .play-dots i.is-done { background: var(--lg-green); }
@@ -470,7 +470,7 @@ body {
   background: #fffaf0;
   box-shadow: 0 4px 0 var(--lg-ink);
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring);
+  transition: transform var(--lg-t-tap) var(--lg-spring);
 }
 
 .play-bubble:active { transform: scale(0.96); }
@@ -546,7 +546,7 @@ body {
 
 .pop-bubble svg { width: 100%; display: block; }
 .pop-bubble.is-popped { pointer-events: none; }
-.pop-bubble.is-popped svg { animation: lg-pop 460ms var(--lg-out) forwards; }
+.pop-bubble.is-popped svg { animation: lg-pop var(--lg-t-enter) var(--lg-out) forwards; }
 
 @keyframes lg-pop {
   30% { transform: scale(1.22); opacity: 1; }
@@ -555,7 +555,7 @@ body {
 
 /* Try-again is a small wobble, not a head-shake "no": for a 4-year-old a big
    shake reads as being told off. Reduced motion drops it; the sound remains. */
-.is-shake { animation: lg-shake 420ms var(--lg-out); }
+.is-shake { animation: lg-shake var(--lg-t-move) var(--lg-out); }
 @keyframes lg-shake {
   0%, 100% { transform: translateX(0) rotate(0); }
   30% { transform: translateX(-4px) rotate(-1.5deg); }
@@ -614,8 +614,8 @@ body {
   border: none;
   background: none;
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring);
-  animation: lg-arrive 320ms var(--lg-spring) backwards;
+  transition: transform var(--lg-t-tap) var(--lg-spring);
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring) backwards;
 }
 
 .pairs-card:nth-child(2) { animation-delay: 50ms; }
@@ -627,7 +627,7 @@ body {
 .pairs-card svg { width: 100%; display: block; }
 .pairs-card:active { transform: scale(0.95); }
 .pairs-card.is-selected { transform: translateY(-5px) scale(1.08); filter: drop-shadow(0 6px 0 var(--lg-ink)); }
-.pairs-card.is-matched { animation: lg-matched 620ms var(--lg-out) forwards; pointer-events: none; }
+.pairs-card.is-matched { animation: lg-matched var(--lg-t-arrive) var(--lg-out) forwards; pointer-events: none; }
 
 @keyframes lg-matched {
   40% { transform: scale(1.18); opacity: 1; }
@@ -647,7 +647,7 @@ body {
 
 .feed-creature { width: clamp(170px, 44vw, 230px); }
 .feed-creature svg { width: 100%; display: block; }
-.feed-creature.is-chomp .art-creature-body { animation: lg-chomp 460ms var(--lg-spring); transform-origin: 50% 70%; }
+.feed-creature.is-chomp .art-creature-body { animation: lg-chomp var(--lg-t-enter) var(--lg-spring); transform-origin: 50% 70%; }
 
 @keyframes lg-chomp {
   30% { transform: scale(1.14, 0.86); }
@@ -663,8 +663,8 @@ body {
   background: none;
   cursor: pointer;
   filter: drop-shadow(0 5px 0 var(--lg-ink));
-  transition: transform 140ms var(--lg-spring);
-  animation: lg-arrive 320ms var(--lg-spring) backwards;
+  transition: transform var(--lg-t-tap) var(--lg-spring);
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring) backwards;
 }
 
 .feed-food:nth-child(2) { animation-delay: 60ms; }
@@ -677,7 +677,7 @@ body {
 .feed-food.is-flying {
   transform: translate(var(--fly-x), var(--fly-y)) scale(0.25);
   opacity: 0;
-  transition: transform 460ms var(--lg-in-out), opacity 460ms var(--lg-out);
+  transition: transform var(--lg-t-enter) var(--lg-in-out), opacity var(--lg-t-enter) var(--lg-out);
   pointer-events: none;
 }
 
@@ -706,7 +706,7 @@ body {
 .stars-star { color: rgba(140, 128, 160, 0.3); transform: scale(0.6); }
 .stars-star.is-on {
   color: var(--lg-gold);
-  animation: lg-star-land 620ms var(--lg-spring-big) forwards;
+  animation: lg-star-land var(--lg-t-arrive) var(--lg-spring-big) forwards;
 }
 .stars-star.is-on svg:not(.art-icon) path { stroke: var(--lg-gold-edge); stroke-width: 3; }
 
@@ -733,7 +733,7 @@ body {
   width: 11px;
   height: 15px;
   border-radius: 70% 0 70% 0;
-  animation: lg-confetti 1.05s var(--lg-out) forwards;
+  animation: lg-confetti var(--lg-t-beat) var(--lg-out) forwards;
 }
 
 .lg-confetti-layer i.is-round { width: 11px; height: 11px; border-radius: 50%; }
@@ -741,7 +741,7 @@ body {
 .lg-confetti-layer i.is-chip { width: 12px; height: 6px; border-radius: 2px; }
 .lg-confetti-layer i.is-seed { width: 8px; height: 11px; border-radius: 50%; }
 .lg-confetti-layer i.is-glint { width: 13px; height: 13px; border-radius: 0; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
-.lg-burst-ring { position: absolute; left: -30px; top: -10px; width: 60px; height: 20px; border: 3px solid #fffdf7; box-shadow: 0 0 0 2px #62cdf4; border-radius: 50%; animation: lg-burst-ring 700ms ease-out forwards; }
+.lg-burst-ring { position: absolute; left: -30px; top: -10px; width: 60px; height: 20px; border: 3px solid #fffdf7; box-shadow: 0 0 0 2px #62cdf4; border-radius: 50%; animation: lg-burst-ring var(--lg-t-arrive) ease-out forwards; }
 @keyframes lg-burst-ring { from { transform: scale(0.3); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 
 @keyframes lg-confetti {
@@ -790,7 +790,7 @@ body {
   border: 2px solid var(--lg-ink);
   border-radius: 50%;
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring), box-shadow 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-tap) var(--lg-out);
 }
 
 .map-daily {
@@ -898,7 +898,7 @@ body {
   color: var(--lg-gold-edge);
   font-size: 18px;
   font-weight: 900;
-  transition: transform 140ms var(--lg-spring), box-shadow 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-tap) var(--lg-out);
 }
 
 .map-pet:active, .map-album:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--lg-ink); }
@@ -948,7 +948,7 @@ body {
   60% { transform: rotate(4deg); }
 }
 
-.hatch-pet { animation: lg-arrive 620ms var(--lg-spring-big); }
+.hatch-pet { animation: lg-arrive var(--lg-t-arrive) var(--lg-spring-big); }
 /* User-space pivot: the body axis (x=0) at ground level (y=50). A percentage
    here resolves against the view-box, and because this viewBox starts at
    min-x=-70 that put the pivot at user x=70 — scaling the pet 9.8 units off
@@ -965,7 +965,7 @@ body {
   background: radial-gradient(circle at 34% 28%, hsl(var(--h) 64% 76%), hsl(var(--h) 58% 56%) 75%);
   box-shadow: 0 4px 0 hsl(var(--h) 44% 38%), 0 8px 14px -6px var(--lg-shadow);
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring), box-shadow 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-tap) var(--lg-out);
 }
 .hatch-hue:active { transform: translateY(3px); box-shadow: 0 1px 0 hsl(var(--h) 44% 38%); }
 .hatch-hue.is-picked { outline: 4px solid var(--lg-gold); outline-offset: 3px; }
@@ -986,12 +986,12 @@ body {
   font-size: 26px;
   line-height: 1;
   z-index: 2;
-  animation: lg-arrive 320ms var(--lg-spring);
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring);
 }
 
 .play-pet { flex: 0 0 auto; cursor: pointer; }
 .is-hop .art-pet-body, .play-pet.is-hop .art-pet-body {
-  animation: lg-hop 620ms var(--lg-spring-big);
+  animation: lg-hop var(--lg-t-arrive) var(--lg-spring-big);
 }
 @keyframes lg-hop {
   0% { transform: translateY(0); }
@@ -1001,7 +1001,7 @@ body {
   100% { transform: scale(1); }
 }
 
-.play-pet.is-sad .art-pet-body { animation: lg-droop 900ms var(--lg-out); }
+.play-pet.is-sad .art-pet-body { animation: lg-droop var(--lg-t-beat) var(--lg-out); }
 @keyframes lg-droop {
   0% { transform: translateY(0); }
   30% { transform: translateY(5px) scale(1.04, 0.94) rotate(2deg); }
@@ -1060,7 +1060,7 @@ body {
   background: var(--lg-paper-muted);
   box-shadow: 0 4px 0 var(--lg-ink);
   cursor: pointer;
-  transition: transform 140ms var(--lg-spring);
+  transition: transform var(--lg-t-tap) var(--lg-spring);
 }
 
 .pet-acc:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 var(--lg-ink); }
@@ -1080,7 +1080,7 @@ body {
   font-weight: 900;
 }
 
-.album-pack { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform 140ms var(--lg-spring); }
+.album-pack { position: relative; padding: 0; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform var(--lg-t-tap) var(--lg-spring); }
 .album-pack:active { transform: scale(0.95); }
 .album-pack .art-pack { animation: lg-wiggle 2s ease-in-out infinite; transform-origin: 0px 44px; }
 
@@ -1104,7 +1104,7 @@ body {
   border-radius: var(--lg-radius-sm);
   background: var(--lg-paper-muted);
 }
-.album-slot.is-new { animation: lg-sticker-land 620ms var(--lg-spring-big); }
+.album-slot.is-new { animation: lg-sticker-land var(--lg-t-arrive) var(--lg-spring-big); }
 /* Uncollected stickers: one flat paper tone over the whole motif (CSS beats the
    art's presentation attributes); line-only parts stay lines. */
 .art-sticker-ghost * { stroke: #c9bda4; }
@@ -1150,7 +1150,7 @@ body {
 }
 
 .build-slot.is-filled { border-style: solid; border-color: rgba(74, 54, 32, 0.15); }
-.build-slot svg { width: 100%; display: block; animation: lg-arrive 320ms var(--lg-spring); }
+.build-slot svg { width: 100%; display: block; animation: lg-arrive var(--lg-t-move) var(--lg-spring); }
 
 .build-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 2vw, 16px); }
 
@@ -1161,8 +1161,8 @@ body {
   background: none;
   cursor: pointer;
   filter: drop-shadow(0 6px 8px var(--lg-shadow));
-  transition: transform 140ms var(--lg-spring), opacity 200ms ease;
-  animation: lg-arrive 320ms var(--lg-spring) backwards;
+  transition: transform var(--lg-t-tap) var(--lg-spring), opacity var(--lg-t-tap) ease;
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring) backwards;
 }
 
 .build-tile:nth-child(2) { animation-delay: 50ms; }
@@ -1182,20 +1182,20 @@ body {
   inset: 0;
   display: grid;
   place-items: center;
-  animation: lg-arrive 220ms var(--lg-out);
+  animation: lg-arrive var(--lg-t-quick) var(--lg-out);
   pointer-events: none;
 }
 
 .pop-cross svg { width: 46%; }
 
-.play-bubble.is-pulse { animation: lg-prompt-pulse 900ms var(--lg-spring); }
+.play-bubble.is-pulse { animation: lg-prompt-pulse var(--lg-t-beat) var(--lg-spring); }
 @keyframes lg-prompt-pulse {
   0%, 100% { transform: scale(1); }
   30% { transform: scale(1.14); box-shadow: 0 5px 0 var(--lg-cream-edge), 0 0 24px rgba(255, 226, 122, 0.95); }
   60% { transform: scale(1.05); }
 }
 
-.pairs-card.is-demo { animation: lg-demo-glow 620ms ease 2; }
+.pairs-card.is-demo { animation: lg-demo-glow var(--lg-t-arrive) ease 2; }
 @keyframes lg-demo-glow {
   0%, 100% { transform: scale(1); filter: none; }
   50% { transform: scale(1.14); filter: drop-shadow(0 0 14px rgba(255, 214, 110, 1)); }
@@ -1211,7 +1211,7 @@ body {
 .map-checkup:active { transform: translateY(4px); box-shadow: 0 1px 0 #5e4680; }
 
 .pet-flower, .party-flower { display: grid; place-items: center; }
-.party-flower { animation: lg-arrive 620ms var(--lg-spring-big); }
+.party-flower { animation: lg-arrive var(--lg-t-arrive) var(--lg-spring-big); }
 
 @media (max-width: 520px) {
   .map-daily, .map-calendar, .map-pet, .map-album, .map-checkup {
@@ -1301,7 +1301,7 @@ body {
   .art-cloud-a, .art-cloud-b, .art-sun-glow, .art-stars > *,
   .art-fireflies circle, .art-bloom, .hatch-egg .art-egg-body,
   .album-pack .art-pack, .map-tap { animation: none; }
-  .lg-screen { animation: lg-screen-fade 220ms ease both; }
+  .lg-screen { animation: lg-screen-fade var(--lg-t-quick) ease both; }
   .lg-spark { display: none; }
   @keyframes lg-screen-fade {
     from { opacity: 0; }
@@ -1343,17 +1343,17 @@ body {
   border: 0;
   padding: 0;
   cursor: grab;
-  transition: left 460ms var(--lg-spring), top 420ms var(--lg-spring), scale 200ms var(--lg-out);
-  animation: lg-arrive 320ms var(--lg-spring) backwards;
+  transition: left var(--lg-t-enter) var(--lg-spring), top var(--lg-t-move) var(--lg-spring), scale var(--lg-t-tap) var(--lg-out);
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring) backwards;
 }
 .blend-part svg { width: 100%; display: block; pointer-events: none; }
 .blend-part.is-held { transition: none; cursor: grabbing; z-index: 3; scale: 1.08; }
 .blend-part.is-lifted { scale: 1.12; filter: drop-shadow(0 10px 14px rgba(58, 44, 72, 0.28)); }
 .blend-part.is-near { scale: 1.16; }
 .blend-part.is-fusing {
-  transition: left 320ms var(--lg-out), top 380ms var(--lg-out);
+  transition: left var(--lg-t-move) var(--lg-out), top var(--lg-t-move) var(--lg-out);
   z-index: 2;
-  animation: blend-squash 460ms var(--lg-out) 320ms both;
+  animation: blend-squash var(--lg-t-enter) var(--lg-out) 320ms both;
 }
 .blend-part.is-gone { opacity: 0; pointer-events: none; }
 @keyframes blend-squash {
@@ -1367,7 +1367,7 @@ body {
   top: 46%;
   width: clamp(110px, 32vw, 150px);
   transform: translate(-50%, -50%);
-  animation: blend-born-in 620ms var(--lg-spring-big) both;
+  animation: blend-born-in var(--lg-t-arrive) var(--lg-spring-big) both;
   pointer-events: none;
 }
 .blend-born svg { width: 100%; display: block; }
@@ -1395,7 +1395,7 @@ body {
   /* --strain: the tile stretches sideways as the child pulls, telegraphing
      that it WANTS to come apart. */
   transform: scaleX(calc(1 + var(--strain, 0) * 0.22)) scaleY(calc(1 - var(--strain, 0) * 0.1));
-  transition: transform 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-out);
 }
 .unfuse-whole.is-held { cursor: grabbing; }
 .unfuse-whole svg { width: 100%; display: block; pointer-events: none; }
@@ -1406,8 +1406,8 @@ body {
 }
 .unfuse-half { width: clamp(96px, 26vw, 128px); }
 .unfuse-half svg { width: 100%; display: block; }
-.unfuse-half.is-r { animation: unfuse-fly-r 460ms var(--lg-spring-big) both; }
-.unfuse-half.is-l { animation: unfuse-fly-l 460ms var(--lg-spring-big) both; }
+.unfuse-half.is-r { animation: unfuse-fly-r var(--lg-t-enter) var(--lg-spring-big) both; }
+.unfuse-half.is-l { animation: unfuse-fly-l var(--lg-t-enter) var(--lg-spring-big) both; }
 @keyframes unfuse-fly-r {
   0% { transform: translateX(-40px) scale(0.6); opacity: 0; }
   100% { transform: translateX(0) scale(1); opacity: 1; }
@@ -1423,7 +1423,7 @@ body {
   border: 0;
   background: none;
   cursor: pointer;
-  animation: lg-arrive 320ms var(--lg-spring) backwards;
+  animation: lg-arrive var(--lg-t-move) var(--lg-spring) backwards;
 }
 .unfuse-pick:nth-child(2) { animation-delay: 70ms; }
 .unfuse-pick:nth-child(3) { animation-delay: 140ms; }
@@ -1435,13 +1435,13 @@ body {
   top: 46%;
   width: clamp(110px, 30vw, 148px);
   transform: translate(-50%, -50%);
-  transition: width 320ms var(--lg-spring);
+  transition: width var(--lg-t-move) var(--lg-spring);
 }
 .chain-base svg { width: 100%; display: block; }
 .chain-base.is-near { scale: 1.1; }
 .chain-base.is-grown {
   width: clamp(140px, 40vw, 190px);
-  animation: blend-born-in 620ms var(--lg-spring-big);
+  animation: blend-born-in var(--lg-t-arrive) var(--lg-spring-big);
 }
 
 /* ---------- biome chapters on the journey map (specs/02) ---------- */
@@ -1495,10 +1495,10 @@ body {
   pointer-events: none !important;
   scale: 0.86;
   translate: 0 6px;
-  transition: opacity 460ms var(--lg-out), scale 520ms var(--lg-out), translate 520ms var(--lg-out);
+  transition: opacity var(--lg-t-enter) var(--lg-out), scale var(--lg-t-enter) var(--lg-out), translate var(--lg-t-enter) var(--lg-out);
 }
-@media (prefers-reduced-motion: reduce) { .is-scaffolded { scale: none; translate: none; transition: opacity 300ms linear; } }
-.lg-reduce-motion .is-scaffolded { scale: none; translate: none; transition: opacity 300ms linear; }
+@media (prefers-reduced-motion: reduce) { .is-scaffolded { scale: none; translate: none; transition: opacity var(--lg-t-move) linear; } }
+.lg-reduce-motion .is-scaffolded { scale: none; translate: none; transition: opacity var(--lg-t-move) linear; }
 
 /* ---------- ambient life (specs/02): the garden breathes even at rest ---------- */
 .lg-ambient {
@@ -1573,7 +1573,7 @@ body.lg-in-game .lg-ambient { display: none; }
   border: 2px solid rgba(74, 54, 32, 0.25);
   background: rgba(255, 250, 240, 0.5);
   cursor: pointer; padding: 0;
-  transition: transform 220ms var(--lg-out), background 0.2s ease;
+  transition: transform var(--lg-t-quick) var(--lg-out), background var(--lg-t-tap) ease;
 }
 .lg-grownup-dot::after { content: "•••"; font-size: 11px; color: rgba(74,54,32,0.5); line-height: 22px; }
 .lg-grownup-dot.is-holding { transform: scale(1.25); background: var(--lg-gold-hi); animation: gu-hold 3s linear; }
@@ -1632,7 +1632,7 @@ body.lg-in-game .lg-ambient { display: none; }
   border: var(--lg-outline);
   color: var(--lg-gold-deep); font-weight: 800; font-size: 0.95rem;
   text-align: center; line-height: 1.35;
-  animation: lg-pop 620ms var(--lg-spring-big) both;
+  animation: lg-pop var(--lg-t-arrive) var(--lg-spring-big) both;
 }
 .party-capstone svg { flex-shrink: 0; }
 
@@ -1671,8 +1671,8 @@ body.lg-in-game .lg-ambient { display: none; }
    apps at all — so on the target device the *visual* recoil is what makes a
    tap feel physical. Fired from Haptics.impact() on whatever the finger hit,
    alongside the buzz wherever a buzz is actually available. */
-.is-impact { animation: lg-impact 140ms var(--lg-out, var(--lg-out)); }
-.is-impact-soft { animation: lg-impact-soft 140ms var(--lg-out, var(--lg-out)); }
+.is-impact { animation: lg-impact var(--lg-t-tap) var(--lg-out, var(--lg-out)); }
+.is-impact-soft { animation: lg-impact-soft var(--lg-t-tap) var(--lg-out, var(--lg-out)); }
 @keyframes lg-impact {
   0% { transform: scale(1); }
   38% { transform: scale(0.9); }
@@ -1686,7 +1686,7 @@ body.lg-in-game .lg-ambient { display: none; }
 /* Reduced motion still deserves confirmation that the tap registered — keep a
    brief opacity dip instead of the scale punch. */
 @media (prefers-reduced-motion: reduce) {
-  .is-impact, .is-impact-soft { animation: lg-impact-flat 140ms var(--lg-out); }
+  .is-impact, .is-impact-soft { animation: lg-impact-flat var(--lg-t-tap) var(--lg-out); }
   @keyframes lg-impact-flat {
     0% { opacity: 1; }
     45% { opacity: 0.72; }
@@ -1697,7 +1697,7 @@ body.lg-in-game .lg-ambient { display: none; }
 /* The egg answers every tap: a sharp shudder that settles. Paired with the
    escalating cracks in Art.egg() so tap 1 and tap 2 are unmistakably
    different — the old build repainted so fast the child saw nothing. */
-.art-egg.is-wobble .art-egg-tap { animation: lg-egg-wobble 460ms var(--lg-out, var(--lg-out)); transform-origin: 0px 40px; }
+.art-egg.is-wobble .art-egg-tap { animation: lg-egg-wobble var(--lg-t-enter) var(--lg-out, var(--lg-out)); transform-origin: 0px 40px; }
 @keyframes lg-egg-wobble {
   0% { transform: rotate(0deg) scale(1); }
   18% { transform: rotate(-5deg) scale(1.04, 0.96); }
@@ -1842,7 +1842,7 @@ body.lg-in-game .lg-ambient { display: none; }
   font: inherit;
   color: inherit;
   text-align: inherit;
-  transition: transform 140ms var(--lg-out);
+  transition: transform var(--lg-t-tap) var(--lg-out);
 }
 .gu-stat.gu-stamps-link:active { transform: scale(0.97); }
 
@@ -1860,9 +1860,9 @@ body.lg-in-game .lg-ambient { display: none; }
   background: radial-gradient(circle, rgba(243, 201, 85, 0.5), rgba(243, 201, 85, 0) 68%);
   opacity: var(--traced);
   pointer-events: none;
-  transition: opacity 140ms var(--lg-out);
+  transition: opacity var(--lg-t-tap) var(--lg-out);
 }
-.meet-card.is-traced { animation: meet-traced 620ms var(--lg-spring); }
+.meet-card.is-traced { animation: meet-traced var(--lg-t-arrive) var(--lg-spring); }
 @keyframes meet-traced {
   0% { transform: scale(1); }
   45% { transform: scale(1.07); }
@@ -1884,7 +1884,7 @@ body.lg-in-game .lg-ambient { display: none; }
 .garden-boat { display: block; width: 100%; height: auto; overflow: visible; }
 .garden-reeds { position: absolute; width: clamp(76px, 12vw, 150px); right: 1%; bottom: 1%; }
 .lg-calm-garden .lg-ambient, .lg-calm-garden .lg-spark { display: none; }
-.lg-boat-chapter .lg-screen { animation: lg-screen-fade 220ms ease both; }
+.lg-boat-chapter .lg-screen { animation: lg-screen-fade var(--lg-t-quick) ease both; }
 .lg-boat-chapter .meet-stage,
 .lg-boat-chapter .stars-stage,
 .lg-boat-chapter .party-stage {
@@ -1916,7 +1916,7 @@ body.lg-in-game .lg-ambient { display: none; }
 .lg-boat-chapter .feed-food { width: min(22%, 124px); }
 .lg-boat-chapter .stars-stage { gap: 18px; padding-bottom: 70px; }
 .garden-reward { width: clamp(220px, 38vw, 370px); }
-.garden-reward .is-grown .garden-petals { animation: garden-bloom 620ms var(--lg-spring) both; transform-box: fill-box; transform-origin: center bottom; }
+.garden-reward .is-grown .garden-petals { animation: garden-bloom var(--lg-t-arrive) var(--lg-spring) both; transform-box: fill-box; transform-origin: center bottom; }
 @keyframes garden-bloom { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
 .lg-boat-chapter .stars-row { padding: 10px 22px; border-radius: 40px; background: #fffaf0; }
 .lg-boat-chapter .party-stage { gap: 8px; padding-bottom: 28px; }
@@ -2005,7 +2005,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 
 .dot-zone{position:relative}.dot-zone::before{content:attr(data-hint);position:absolute;inset:0;display:grid;place-items:center;color:#a89478;opacity:.30;pointer-events:none;letter-spacing:12px}
 .dot-zone span{position:relative;z-index:1}
-.feed-creature.is-chomp .lg-animal{animation:lg-seed-thanks 450ms ease-out}
+.feed-creature.is-chomp .lg-animal{animation:lg-seed-thanks var(--lg-t-enter) ease-out}
 @keyframes lg-seed-thanks{50%{transform:translateY(-5px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.feed-creature.is-chomp .lg-animal{animation:none}}
 .lg-reduce-motion .feed-creature.is-chomp .lg-animal{animation:none}
@@ -2094,9 +2094,9 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 /* ---------- meet sign reveal + letter trail (2026-10-01) ---------- */
 .meet-card .art-sign .sign-wipe { transform-box: fill-box; transform-origin: 100% 50%; }
 .meet-card .art-sign[data-dir="ltr"] .sign-wipe { transform-origin: 0% 50%; }
-.meet-card.is-born .art-sign .sign-wipe { animation: sign-wipe 1100ms cubic-bezier(.45,.05,.4,1) 260ms both; }
+.meet-card.is-born .art-sign .sign-wipe { animation: sign-wipe 1100ms var(--lg-in-out) 260ms both; }
 .art-sign .sign-pen { opacity: 0; }
-.meet-card.is-born .art-sign .sign-pen { animation: sign-pen 1100ms cubic-bezier(.45,.05,.4,1) 260ms both; }
+.meet-card.is-born .art-sign .sign-pen { animation: sign-pen 1100ms var(--lg-in-out) 260ms both; }
 .meet-card.is-born .art-sign[data-dir="ltr"] .sign-pen { animation-name: sign-pen-ltr; }
 @keyframes sign-wipe { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes sign-pen { 0% { opacity: 0; translate: 0 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; translate: -190px 0; } }
@@ -2152,10 +2152,10 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .art-sign .sign-strokes { opacity: 0; }
 .meet-card.is-born .art-sign:has(.sign-strokes) .sign-wipe { animation: none; }
 .meet-card.is-born .art-sign:has(.sign-strokes) .sign-pen { display: none; }
-.meet-card.is-born .art-sign:has(.sign-strokes) .sign-ink { animation: sign-ink-in 420ms ease-out calc(var(--t, 1s) + 0.35s) both; }
-.meet-card.is-born .art-sign .sign-strokes { animation: sign-strokes-out 500ms ease-in calc(var(--t, 1s) + 0.45s) both; }
-.meet-card.is-born .art-sign .sign-strokes path { stroke-dasharray: 100 100; animation: sign-stroke 420ms ease-in-out calc(var(--d) + 0.25s) both; }
-.meet-card.is-born .art-sign .sign-strokes circle { transform-box: fill-box; transform-origin: 50% 50%; animation: sign-dot 220ms cubic-bezier(.3,1.6,.5,1) calc(var(--d) + 0.25s) both; }
+.meet-card.is-born .art-sign:has(.sign-strokes) .sign-ink { animation: sign-ink-in var(--lg-t-move) ease-out calc(var(--t, 1s) + 0.35s) both; }
+.meet-card.is-born .art-sign .sign-strokes { animation: sign-strokes-out var(--lg-t-enter) ease-in calc(var(--t, 1s) + 0.45s) both; }
+.meet-card.is-born .art-sign .sign-strokes path { stroke-dasharray: 100 100; animation: sign-stroke var(--lg-t-move) ease-in-out calc(var(--d) + 0.25s) both; }
+.meet-card.is-born .art-sign .sign-strokes circle { transform-box: fill-box; transform-origin: 50% 50%; animation: sign-dot var(--lg-t-quick) var(--lg-spring) calc(var(--d) + 0.25s) both; }
 @keyframes sign-stroke { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @keyframes sign-dot { from { transform: scale(0); } to { transform: scale(1); } }
 @keyframes sign-strokes-out { 0% { opacity: 1; } 100% { opacity: 0; } }
@@ -2173,14 +2173,14 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .hunt-spot.is-found .hunt-letter { fill: #4e9677; }
 .hunt-spot.is-hint .hunt-thing { filter: drop-shadow(0 0 0 #f3c955) drop-shadow(0 0 8px #f3c955); animation: hunt-hint 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes hunt-hint { 50% { transform: scale(1.08); } }
-.hunt-spot.is-found .hunt-thing { animation: hunt-found 900ms cubic-bezier(.3,1.5,.5,1) both; }
+.hunt-spot.is-found .hunt-thing { animation: hunt-found var(--lg-t-beat) var(--lg-spring) both; }
 .hunt-spot.is-kite.is-found .hunt-thing, .hunt-spot.is-cloud.is-found .hunt-thing, .hunt-spot.is-lantern.is-found .hunt-thing { animation-name: hunt-float; }
 .hunt-spot.is-sail.is-found .hunt-thing, .hunt-spot.is-lily.is-found .hunt-thing { animation-name: hunt-bob; }
 @keyframes hunt-found { 0% { transform: none; } 40% { transform: translateY(-8%) scale(1.12); } 100% { transform: scale(1.04); } }
 @keyframes hunt-float { 0% { transform: none; } 50% { transform: translateY(-14%) rotate(-6deg); } 100% { transform: translateY(-6%); } }
 @keyframes hunt-bob { 0%, 100% { transform: none; } 30% { transform: translateY(-6%) rotate(-4deg); } 65% { transform: translateY(2%) rotate(3deg); } }
 .hunt-basket { display: flex; justify-content: center; gap: 8px; min-height: 46px; padding: 6px 10px; margin: 0 auto; border: 3px solid #4a3620; border-radius: 16px 16px 24px 24px; background: repeating-linear-gradient(90deg, #c69434 0 14px, #a89478 14px 16px); box-shadow: 0 4px 0 #70501b; min-width: 180px; }
-.hunt-found { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fffaf0; border: 2px solid #4a3620; font: 22px/1 "Amiri Quran", serif; color: #4a3620; animation: hunt-drop 420ms cubic-bezier(.3,1.5,.5,1) both; padding-bottom: 6px; box-sizing: border-box; }
+.hunt-found { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fffaf0; border: 2px solid #4a3620; font: 22px/1 "Amiri Quran", serif; color: #4a3620; animation: hunt-drop var(--lg-t-move) var(--lg-spring) both; padding-bottom: 6px; box-sizing: border-box; }
 @keyframes hunt-drop { from { transform: translateY(-30px) scale(.5); opacity: 0; } to { transform: none; opacity: 1; } }
 .lg-reduce-motion .hunt-spot .hunt-thing, .lg-reduce-motion .hunt-found { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .hunt-spot .hunt-thing, .hunt-found { animation: none !important; } }
@@ -2208,7 +2208,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .who-pets { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 520px; padding: 20px; }
 .who-pet { width: 140px; height: 150px; padding: 8px; border: 3px solid #4a3620; border-radius: 32px 32px 40px 40px; background: radial-gradient(ellipse 34% 7% at 50% 90%, #c9bda4 0 96%, transparent 100%), #fffaf0; /* 2026-10-13: a sized floor spot — unsized it painted a big grey block behind every pet and egg */ box-shadow: 0 6px 0 #70501b; cursor: pointer; display: grid; place-items: end center; }
 .who-pet > svg, .who-pet > .lg-animal { width: 100% !important; height: 100% !important; }
-.who-pet.is-picked { transform: translateY(-8px) scale(1.06); transition: transform 260ms cubic-bezier(.3,1.6,.5,1); }
+.who-pet.is-picked { transform: translateY(-8px) scale(1.06); transition: transform var(--lg-t-quick) var(--lg-spring); }
 .who-pet:focus-visible, .gu-family-pet:focus-visible, .gu-family-add:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 3px; }
 .gu-family-pets { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
 .gu-family-pet { width: 86px; height: 92px; padding: 4px; border: 2px solid #a89478; border-radius: 22px; background: #fffaf0; cursor: pointer; display: grid; place-items: end center; }
@@ -2237,13 +2237,13 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .lab-plus { font: 800 28px ui-rounded, system-ui, sans-serif; color: #70501b; }
 .lab-press { position: relative; width: min(100%, 300px); }
 .lab-machine { display: block; width: 100%; height: auto; }
-.lab-press.is-running .lab-gear { transform-box: fill-box; transform-origin: 50% 50%; animation: lab-gear 650ms ease-in-out; }
-.lab-press.is-running .lab-machine { animation: lab-hum 650ms ease-in-out; }
+.lab-press.is-running .lab-gear { transform-box: fill-box; transform-origin: 50% 50%; animation: lab-gear var(--lg-t-arrive) ease-in-out; }
+.lab-press.is-running .lab-machine { animation: lab-hum var(--lg-t-arrive) ease-in-out; }
 @keyframes lab-gear { to { rotate: 180deg; } }
 @keyframes lab-hum { 25% { transform: translateX(-2px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-1px); } }
 .lab-out { position: absolute; left: 50%; top: -14%; translate: -50% 0; width: 120px; padding: 0; overflow: visible; border: 0; background: none; font: 44px/1.5 "Amiri Quran", serif; color: #4a3620; cursor: pointer; }
 .lab-out svg { display: block; width: 120px; height: auto; }
-.lab-out.is-new { animation: lab-out 520ms cubic-bezier(.3,1.6,.5,1); }
+.lab-out.is-new { animation: lab-out var(--lg-t-enter) var(--lg-spring); }
 @keyframes lab-out { from { scale: .4; } to { scale: 1; } }
 .lab-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; direction: rtl; }
 .lab-tile { width: 48px; height: 56px; padding: 0; line-height: 2; overflow: visible; border: 2px solid #4a3620; border-radius: 12px; background: #fffaf0; box-shadow: 0 3px 0 #c9bda4; font: 28px/1.6 "Amiri Quran", serif; color: #4a3620; cursor: pointer; }
@@ -2268,7 +2268,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .garden-visitor.is-ground .visitor-walk { display: block; animation: visitor-wander 9s ease-in-out infinite; }
 .garden-visitor.is-sky .visitor-walk { display: block; animation: visitor-flutter 6s ease-in-out infinite; }
 .garden-visitor.is-water .visitor-walk { display: block; animation: visitor-bob 3.2s ease-in-out infinite alternate; }
-.garden-visitor.is-hop { animation: visitor-hop 520ms cubic-bezier(.3,1.6,.5,1); }
+.garden-visitor.is-hop { animation: visitor-hop var(--lg-t-enter) var(--lg-spring); }
 @keyframes visitor-wander { 0%, 100% { transform: translateX(0) scaleX(1); } 45% { transform: translateX(34px) scaleX(1); } 50% { transform: translateX(34px) scaleX(-1); } 95% { transform: translateX(0) scaleX(-1); } }
 @keyframes visitor-flutter { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 25% { transform: translate(18px, -10px) rotate(4deg); } 50% { transform: translate(30px, 4px) rotate(-3deg); } 75% { transform: translate(10px, 10px) rotate(3deg); } }
 @keyframes visitor-bob { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-5px) rotate(3deg); } }
@@ -2280,7 +2280,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 /* The 4:3 canvas is sized by width; on a landscape iPad that made it taller than the screen and pushed the inks and stamps out of reach. Cap the width by the height left over (v58). */
 .studio { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; width: min(100%, 620px, max(220px, calc((100dvh - 400px) * 4 / 3))); margin: 0 auto; padding-bottom: 8px; }
 .studio-canvas { width: 100%; height: auto; border: 3px solid #4a3620; border-radius: 22px; box-shadow: 0 6px 0 #4a3620; cursor: crosshair; touch-action: manipulation; }
-.studio-placed { animation: studio-stamp 260ms cubic-bezier(.3,1.6,.5,1); transform-box: fill-box; transform-origin: 50% 50%; }
+.studio-placed { animation: studio-stamp var(--lg-t-quick) var(--lg-spring); transform-box: fill-box; transform-origin: 50% 50%; }
 @keyframes studio-stamp { from { opacity: 0; } to { opacity: 1; } }
 .studio-inks { display: flex; gap: 10px; }
 .studio-ink { width: 40px; height: 40px; border-radius: 50%; border: 3px solid #fffaf0; background: var(--ink); box-shadow: 0 0 0 2px #4a3620; cursor: pointer; }
@@ -2304,9 +2304,9 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 /* ---------- v20 Garden Together ---------- */
 .together { display: grid; gap: 12px; width: min(100%, 560px); margin: 0 auto; }
 .together-pets { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 8px; }
-.together-pet { justify-self: center; width: 96px; opacity: .6; transform: scale(.85); transition: transform 260ms cubic-bezier(.3,1.5,.5,1), opacity 260ms; }
+.together-pet { justify-self: center; width: 96px; opacity: .6; transform: scale(.85); transition: transform var(--lg-t-quick) var(--lg-spring), opacity var(--lg-t-quick); }
 .together-pet.is-turn { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 0 0 #f3c955) drop-shadow(0 4px 8px #f3c95599); }
-.together-pet.is-cheer { animation: together-cheer 700ms cubic-bezier(.3,1.6,.5,1); }
+.together-pet.is-cheer { animation: together-cheer var(--lg-t-arrive) var(--lg-spring); }
 .together-pet > svg, .together-pet > .lg-animal { width: 100% !important; height: auto !important; }
 @keyframes together-cheer { 40% { translate: 0 -18px; } 100% { translate: 0 0; } }
 .together-basket { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-width: 90px; min-height: 46px; padding: 6px; border: 3px solid #4a3620; border-radius: 12px 12px 22px 22px; background: repeating-linear-gradient(90deg, #c69434 0 12px, #a89478 12px 14px); }
@@ -2314,7 +2314,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .together-board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .together-card { position: relative; aspect-ratio: 3 / 4; border: 3px solid #4a3620; border-radius: 16px; background: #4e9677; box-shadow: 0 4px 0 #2f5c46; cursor: pointer; padding: 0; overflow: hidden; }
 .together-back { position: absolute; inset: 8px; border-radius: 10px; background: radial-gradient(circle, #7fce54 0 18%, transparent 19%) 0 0 / 18px 18px, #4e9677; }
-.together-face { position: absolute; inset: 0; display: grid; place-items: center; background: #fffaf0; font: 40px/1.8 "Amiri Quran", serif; color: #4a3620; opacity: 0; transition: opacity 160ms; }
+.together-face { position: absolute; inset: 0; display: grid; place-items: center; background: #fffaf0; font: 40px/1.8 "Amiri Quran", serif; color: #4a3620; opacity: 0; transition: opacity var(--lg-t-tap); }
 .together-card.is-up .together-face, .together-card.is-matched .together-face { opacity: 1; }
 .together-card.is-matched { box-shadow: 0 4px 0 #f3c955; border-color: #70501b; }
 .together-card:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 3px; }
@@ -2338,7 +2338,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 @keyframes sprout-glow { from { filter: drop-shadow(0 0 3px #f3c955) drop-shadow(0 0 1px #ffe49a); } to { filter: drop-shadow(0 0 12px #f3c955) drop-shadow(0 0 4px #ffe49a); } }
 .lg-home-btn.is-hold { position: relative; }
 .lg-home-btn.is-hold::after { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 5px solid #f3c955; clip-path: inset(0 100% 0 0); }
-.lg-home-btn.is-hold.is-holding::after { animation: sprout-hold 800ms linear forwards; }
+.lg-home-btn.is-hold.is-holding::after { animation: sprout-hold var(--lg-t-arrive) linear forwards; }
 @keyframes sprout-hold { to { clip-path: inset(0 0 0 0); } }
 .lg-reduce-motion .is-sprout-glow { animation: none; filter: drop-shadow(0 0 8px #f3c955) drop-shadow(0 0 3px #ffe49a); }
 
@@ -2348,7 +2348,7 @@ body.lg-reduce-motion .lg-ambient, body.lg-reduce-motion .lg-spark { display: no
 .balloons { container-type: size; }
 .balloon { --sw: min(12px, 3cqw); --bw: min(96px, calc(100cqw / 3 - 2 * var(--sw) - 4px)); position: absolute; bottom: -150px; width: var(--bw); height: calc(var(--bw) * 1.4); padding: 0; border: 0; background: none; cursor: pointer; animation: balloon-rise var(--rise, 15s) linear infinite; }
 .balloon svg { display: block; width: 100%; height: 100%; }
-.balloon.is-popped { animation: balloon-pop 380ms ease-out forwards; }
+.balloon.is-popped { animation: balloon-pop var(--lg-t-move) ease-out forwards; }
 @keyframes balloon-rise { 0% { transform: translate(0, 0); } 50% { transform: translate(var(--sway, 12px), calc(-0.55 * min(72vh, 620px))); } 100% { transform: translate(0, calc(-1 * min(72vh, 620px) - 160px)); } }
 @keyframes balloon-pop { to { transform: scale(1.5); opacity: 0; } }
 .balloons.is-still .balloon { animation: none; bottom: auto; }

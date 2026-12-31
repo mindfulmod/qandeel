@@ -126,7 +126,7 @@
 .lg-app .trace-hint circle {
   stroke: #e8743c;
   stroke-width: 3px;
-  animation: trace-hint-fade 620ms ease 2;
+  animation: trace-hint-fade var(--lg-t-arrive) ease 2;
 }
 @keyframes trace-hint-fade {
   0%, 100% { opacity: 1; }
@@ -288,10 +288,10 @@
 .tg-guide-edge{fill:none;stroke:#c9bda4;stroke-width:15;stroke-linecap:round;stroke-linejoin:round}
 .tg-guide-path{fill:none;stroke:#fffdf7;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 .tg-guide-dot{fill:#fffdf7;stroke:#c9bda4;stroke-width:2.4}
-.tg-ink-path{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 90ms linear}
-.tg-ink-path.is-snap{transition:stroke-dashoffset 360ms cubic-bezier(.3,1.4,.5,1)}
+.tg-ink-path{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset var(--lg-t-tick) linear}
+.tg-ink-path.is-snap{transition:stroke-dashoffset var(--lg-t-move) var(--lg-spring)}
 .trace-guided.is-demo .tg-ink-path{transition:none;opacity:.55}
-.tg-ink-dot{fill-opacity:0;transition:fill-opacity 160ms}
+.tg-ink-dot{fill-opacity:0;transition:fill-opacity var(--lg-t-tap)}
 .tg-ink-dot.is-on{fill-opacity:1}
 .tg-ink-dot.is-demo{fill-opacity:.55}
 .tg-start{fill:#7fce54;stroke:#4a3620;stroke-width:2.4;transform-box:fill-box;transform-origin:50% 50%;animation:tg-pulse 1.1s ease-in-out infinite alternate}

@@ -4,7 +4,7 @@
 // - Shell (HTML/CSS/JS/fonts): stale-while-revalidate, ignoring ?v= cache-busters.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v430-letter-garden-storybook";
+const VERSION = "qandeel-garden-miftah-v431-letter-garden-storybook";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -123,7 +123,7 @@ const SHELL = [
   "styles/letters-friends.css",
   "styles/letters-hunt-play.css",
   "styles/letters-journey.css",
-  "styles/letters-storybook.css",
+  "styles/letters-storybook.css", "styles/letters-storybook-motion.css",
   "styles/letters-landscape.css",
   "styles/letters-learning.css",
   "styles/letters-living-book.css",
