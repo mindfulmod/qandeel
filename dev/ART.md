@@ -19,6 +19,7 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **Friends:** every letter friend has a face (`face()`, `eye()` in `LetterFriends.js`), objects included. Two bright eyes, a small smile, warm cheeks. No ink blots where a letter's loop closes.
 - **Pet:** one body per look (`PET_LOOKS` in `LettersArt.js`), with arms the rig can move.
 - **Motion:** move only what matters now: the pet's mouth while the voice speaks, the piece in hand, the star just won, which flies from the child's finger to its place. Scenery holds still during a lesson; moving decoration costs young children comprehension (https://pmc.ncbi.nlm.nih.gov/articles/PMC11651708). Pages open guide first, then board. Timings are `--lg-t-*`, easings `--lg-out`, `--lg-in-out`, `--lg-spring`; no new ones. Lives in `styles/letters-storybook-motion.css`.
+- **Safari (2026-12-31):** never size a letter from `measureText`: Safari misplaces marks under a letter and crops it. Use `LettersArt.inkBox()`, which reads painted pixels. Check toys at 390x664, the room left between Safari's bars.
 - **Where it lives:** `styles/letters-storybook.css`, loaded last, owns pages, frames, buttons and bubbles. Other sheets keep scenes and motion. Put a new game's frame there.
 
 ## 1. North star

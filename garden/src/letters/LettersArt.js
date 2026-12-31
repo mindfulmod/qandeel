@@ -156,6 +156,42 @@
     return out;
   }
 
+  // Where a text's ink really lands, in em from its centred anchor (2026-12-31).
+  // Safari's measureText misplaces the marks under a letter: a jeem with kasra
+  // came back far too short and was cropped to a sliver. So the text is painted
+  // once and its pixels are read. The metrics only stand in without a canvas.
+  const INK_EM = 64;
+  const paintedInk = new Map();
+  let inkPad = null;
+  function inkBox(text, { family = AMIRI, weight = '', direction = 'rtl' } = {}) {
+    const key = `${weight}|${family}|${direction}|${text}`;
+    const known = paintedInk.get(key);
+    if (known) return known;
+    const font = `${weight ? weight + ' ' : ''}${INK_EM}px ${family}`;
+    const dress = (ctx) => { ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = direction; };
+    dress(inkCtx);
+    const m = inkCtx.measureText(text);
+    const guess = { width: m.width / INK_EM, left: m.actualBoundingBoxLeft / INK_EM, right: m.actualBoundingBoxRight / INK_EM, up: m.actualBoundingBoxAscent / INK_EM, down: m.actualBoundingBoxDescent / INK_EM };
+    try {
+      inkPad ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const w = Math.ceil(m.width) + INK_EM * 2, h = INK_EM * 5, x0 = Math.round(w / 2), y0 = INK_EM * 3;
+      inkPad.canvas.width = w; inkPad.canvas.height = h; // also clears it
+      dress(inkPad); inkPad.fillStyle = '#000'; inkPad.fillText(text, x0, y0);
+      const { data } = inkPad.getImageData(0, 0, w, h);
+      let l = w, r = -1, t = h, b = -1;
+      for (let i = 3, n = 0; i < data.length; i += 4, n += 1) {
+        if (data[i] < 24) continue;
+        const x = n % w, y = (n - x) / w;
+        if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y;
+      }
+      if (r < 0) return guess;
+      const box = { width: guess.width, left: (x0 - l) / INK_EM, right: (r + 1 - x0) / INK_EM, up: (y0 - t) / INK_EM, down: (b + 1 - y0) / INK_EM };
+      // A box read before the font arrived belongs to another font.
+      if (!document.fonts?.check || document.fonts.check(font, text)) paintedInk.set(key, box);
+      return box;
+    } catch { return guess; }
+  }
+
   // Measure the loaded font's ink rather than its em box. SVG getBBox includes
   // Amiri's very tall font box; a raster SVG image may substitute another font.
   function fitStickerArt(root) {
@@ -173,12 +209,8 @@
       if(!el.isConnected)continue;
       const [cx,cy,w,h,maxSize]=el.dataset.fitBox.split(',').map(Number);
       const family=el.getAttribute('font-family');
-      const measure=size=>{
-        const weight=el.getAttribute('font-weight');
-        inkCtx.font=`${weight?weight+' ':''}${size}px ${family}`;inkCtx.textAlign='center';inkCtx.textBaseline='alphabetic';inkCtx.direction=el.getAttribute('direction')||'ltr';
-        const m=inkCtx.measureText(el.textContent);
-        return {left:m.actualBoundingBoxLeft,right:m.actualBoundingBoxRight,up:m.actualBoundingBoxAscent,down:m.actualBoundingBoxDescent};
-      };
+      const ink=inkBox(el.textContent,{family,weight:el.getAttribute('font-weight')||'',direction:el.getAttribute('direction')||'ltr'});
+      const measure=size=>({left:ink.left*size,right:ink.right*size,up:ink.up*size,down:ink.down*size});
       let b=measure(maxSize);const width=b.left+b.right,height=b.up+b.down;
       if(!width||!height)continue;
       const size=maxSize*Math.min(1,w/width,h/height);b=measure(size);
@@ -192,15 +224,13 @@
       if (!(size > 0)) continue;
       const label = el.textContent, latin = el.classList.contains('is-latin');
       const family = latin ? LATIN_FONT : AMIRI, direction = latin ? 'ltr' : 'rtl';
-      inkCtx.font = `${latin ? 800 : 400} ${size}px ${family}`;
-      inkCtx.textAlign = 'center'; inkCtx.textBaseline = 'alphabetic'; inkCtx.direction = direction;
-      const metrics = inkCtx.measureText(label);
+      const metrics = inkBox(label, { family, weight: latin ? 800 : 400, direction });
       // Give the ink a real frame. An HTML line box's baseline does not agree
       // with Canvas fontBoundingBox metrics for Amiri's stacked vowel marks.
-      const width = Math.max(size * 1.15, Math.min(size * 4.4, metrics.width + size * .2));
+      const width = Math.max(size * 1.15, Math.min(size * 4.4, Math.max(metrics.width, metrics.left + metrics.right) * size + size * .2));
       const inset = size * .1;
       const height = Math.max(size * 1.15, Math.min(size * 1.75,
-        metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + inset * 2));
+        (metrics.up + metrics.down) * size + inset * 2));
       let svg = el.querySelector('svg');
       if (!svg) {
         svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1638,6 +1668,6 @@
   ns.LettersArt = {
     keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
-    inkShift, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
+    inkShift, inkBox, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };
 })(window.MiftahGame || (window.MiftahGame = {}));

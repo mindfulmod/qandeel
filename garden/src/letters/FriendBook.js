@@ -60,11 +60,13 @@
         const g=(this.canvas||=document.createElement('canvas')).getContext('2d');
         g.font=`${this.wordEl.getAttribute('font-size')}px ${this.wordEl.getAttribute('font-family')}`;g.direction='rtl';g.textAlign='center';g.textBaseline='alphabetic';
         const full=g.measureText(word),rest=g.measureText(word.slice(end));
-        const width=full.actualBoundingBoxLeft+full.actualBoundingBoxRight;if(!width)return;
+        const size=parseFloat(this.wordEl.getAttribute('font-size')),b=ns.LettersArt?.inkBox?.(word,{family:this.wordEl.getAttribute('font-family')});
+        const ink=b?{left:b.left*size,right:b.right*size,up:b.up*size,down:b.down*size}:{left:full.actualBoundingBoxLeft,right:full.actualBoundingBoxRight,up:full.actualBoundingBoxAscent,down:full.actualBoundingBoxDescent};
+        const width=ink.left+ink.right;if(!width)return;
         const w=Math.min(width,Math.max(full.width-rest.width,width*.18));
-        const right=Number(this.wordEl.getAttribute('x'))+full.actualBoundingBoxRight;
+        const right=Number(this.wordEl.getAttribute('x'))+ink.right;
         const y=Number(this.wordEl.getAttribute('y'));
-        for(const [key,value] of Object.entries({x:right-w-3,y:y-full.actualBoundingBoxAscent-3,width:w+6,height:full.actualBoundingBoxAscent+full.actualBoundingBoxDescent+6,visibility:'visible'}))this.mark.setAttribute(key,String(value));
+        for(const [key,value] of Object.entries({x:right-w-3,y:y-ink.up-3,width:w+6,height:ink.up+ink.down+6,visibility:'visible'}))this.mark.setAttribute(key,String(value));
       }catch{/* The joined word remains readable if font metrics are unavailable. */}
     }
     setPlain(plain){
