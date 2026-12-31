@@ -336,6 +336,8 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) :is(.wd-pieces, .wd-cards, .vh-shelf, .pz-board) { padding-block: 8px 12px; }
   .lg-app.lg-app.lg-app .practice-stage > .ws-gap .ws-easel { width: min(100%, 30vh); margin-inline: auto; }
   .lg-app.lg-app.lg-app .practice-stage > .sh-lantern .sh-night.is-tall { width: min(100%, calc((100dvh - 326px) * .75)); }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio { gap: 8px; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio .ts-easel { width: min(100%, 25vh); }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum { padding-block: 2px; gap: 6px; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
@@ -412,3 +414,7 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 @media (prefers-reduced-motion: reduce) { .lg-app.lg-app .vg-spot .vg-spot-in { transition: none; } .lg-app.lg-app .vg-spot:active .vg-spot-in { translate: none; opacity: .85; } }
 .lg-app.lg-app.lg-reduce-motion .vg-spot .vg-spot-in { transition: none; }
 .lg-app.lg-app.lg-reduce-motion .vg-spot:active .vg-spot-in { translate: none; opacity: .85; }
+
+/* Safari rings anything a finger has pressed; only a keyboard needs the ring,
+   which letters-toybox.css draws with a stronger rule. */
+.lg-app .trace-guided:focus { outline: none; }
