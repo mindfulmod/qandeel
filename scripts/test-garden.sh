@@ -13,6 +13,8 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 cp "$here/garden/index.html" "$work/letters.html"
 cp "$here/dev/ART.md" "$work/ART.md"
 cp "$here/garden/sw.js" "$work/garden-sw.js"
+# The auto-player one old test asks for was never saved in miftah; this is ours.
+mkdir -p "$work/.qa" && cp "$here/dev/autoplay.cjs" "$work/.qa/autoplay.js"
 cp "$here"/dev/garden-tests/*.cjs "$work/src/letters/tests/"
 sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", "styles/letters-storybook-motion.css", &#' "$work/sw.js"
 cd "$work"
