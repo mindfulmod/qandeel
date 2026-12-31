@@ -59,6 +59,8 @@
   // v19 Quran Treasury: stickers whose word appears in the Quran — [surah,
   // ayah, word position, the word as written, explicit clip path (if the data
   // build stores one), surah name]. Every entry was looked up in data/surah-N.json.
+  // Clips are numbered by the word's place in the ayah. For 6:59 and 24:35 the
+  // Quran.com list points one or two clips too far (heard 2026-12-31), so no path.
   const TREASURY = {
     elephant: [105, 1, 7, "ٱلْفِيلِ", "", "الفيل"], ant: [27, 18, 6, "ٱلنَّمْلِ", "", "النمل"], hoopoe: [27, 20, 8, "ٱلْهُدْهُدَ", "", "النمل"],
     spider: [29, 41, 9, "ٱلْعَنكَبُوتِ", "", "العنكبوت"], bee: [16, 68, 4, "ٱلنَّحْلِ", "", "النحل"], crow: [5, 31, 3, "غُرَابًۭا", "", "المائدة"],
@@ -66,8 +68,8 @@
     camel: [88, 17, 4, "ٱلْإِبِلِ", "", "الغاشية"], whale: [68, 48, 7, "ٱلْحُوتِ", "", "القلم"], pomegranate: [55, 68, 4, "وَرُمَّانٌۭ", "", "الرحمن"],
     moon: [54, 1, 4, "ٱلْقَمَرُ", "", "القمر"], sun: [91, 1, 1, "وَٱلشَّمْسِ", "", "الشمس"], star: [53, 1, 1, "وَٱلنَّجْمِ", "", "النجم"],
     mountain: [78, 7, 1, "وَٱلْجِبَالَ", "", "النبإ"], dates: [19, 23, 5, "ٱلنَّخْلَةِ", "", "مريم"], grapes: [80, 28, 1, "وَعِنَبًۭا", "", "عبس"],
-    snake: [20, 20, 4, "حَيَّةٌۭ", "", "طه"], palm: [55, 11, 3, "وَٱلنَّخْلُ", "", "الرحمن"], lantern: [24, 35, 9, "مِصْبَاحٌ ۖ", "wbw/024_035_011.mp3", "النور"],
-    key: [6, 59, 2, "مَفَاتِحُ", "wbw/006_059_003.mp3", "الأنعام"], cloud: [2, 164, 36, "وَٱلسَّحَابِ", "", "البقرة"], fish: [18, 61, 6, "حُوتَهُمَا", "", "الكهف"],
+    snake: [20, 20, 4, "حَيَّةٌۭ", "", "طه"], palm: [55, 11, 3, "وَٱلنَّخْلُ", "", "الرحمن"], lantern: [24, 35, 9, "مِصْبَاحٌ ۖ", "", "النور"],
+    key: [6, 59, 2, "مَفَاتِحُ", "", "الأنعام"], cloud: [2, 164, 36, "وَٱلسَّحَابِ", "", "البقرة"], fish: [18, 61, 6, "حُوتَهُمَا", "", "الكهف"],
     boat: [18, 71, 6, "ٱلسَّفِينَةِ", "", "الكهف"],
   };
   const pad3 = (n) => String(n).padStart(3, "0");
@@ -76,7 +78,7 @@
     const e = TREASURY[id];
     if (!e) return null;
     const [s, a, w, arabic, audio, name] = e;
-    return { id: `q:${id}`, display: arabic.replace(/\s*[ۖۗۘۙۚۛ]\s*$/, ""), speak: arabic, audioPath: audio || `wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`, surah: name, ayah: a };
+    return { id: `q:${id}`, display: ns.shownWord(arabic).replace(/\s*[ۖۗۘۙۚۛ]\s*$/, ""), speak: arabic, audioPath: audio || `wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`, surah: name, ayah: a };
   };
   // v23: the world-overview button — a folded map.
   // Practice-garden group chips (UI pass 2026-10-03): wordless pictures.
@@ -1143,7 +1145,7 @@
           <div class="wt-tree lg-panel" aria-label="The word tree">
             ${shown.map((f, i) => `<div class="wt-branch${i % 2 ? " is-left" : ""}${st.grew === i ? " is-new" : ""}" data-root="${f.root}">
               <button type="button" class="wt-seed" aria-label="The ${f.root} family">${W.seedHTML(f.root)}</button>
-              <div class="wt-leaves">${f.words.slice(0, 5).map((w, k) => `<button type="button" class="wt-leaf" data-k="${k}" aria-label="Hear ${w.arabic}">${W.wordHTML(w, f.root)}</button>`).join("")}</div>
+              <div class="wt-leaves">${f.words.slice(0, 5).map((w, k) => `<button type="button" class="wt-leaf" data-k="${k}" aria-label="Hear ${ns.shownWord(w.arabic)}">${W.wordHTML(w, f.root)}</button>`).join("")}</div>
             </div>`).join("")}
             ${st.branches < fams.length ? `<div class="wt-bud" role="img" aria-label="More branches will grow"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V18" stroke="#70501b" stroke-width="4" stroke-linecap="round"/><path d="M20 22Q8 18 8 8Q20 8 20 22Z" fill="#b7e779" stroke="#4a3620" stroke-width="1.6"/><path d="M20 18Q32 12 32 4Q20 6 20 18Z" fill="#7fce54" stroke="#4a3620" stroke-width="1.6"/></svg></div>` : ""}
           </div>
@@ -1994,7 +1996,7 @@
         <div class="ayah-stage">
           <div class="ayah-title" dir="rtl" lang="ar">${surah.name}</div>
           <div class="ayah-dots" aria-hidden="true">${surah.ayahs.map((_, i) => `<i class="${i === index ? "is-on" : i < index ? "is-done" : ""}"></i>`).join("")}</div>
-          <div class="ayah-words lg-panel" dir="rtl" lang="ar">${ayah.words.map((w, i) => `<button type="button" class="ayah-word" data-word="${i}" aria-label="Hear ${w.arabic}">${w.arabic}</button>`).join("")}</div>
+          <div class="ayah-words lg-panel" dir="rtl" lang="ar">${ayah.words.map((w, i) => `<button type="button" class="ayah-word" data-word="${i}" aria-label="Hear ${ns.shownWord(w.arabic)}">${ns.shownWord(w.arabic)}</button>`).join("")}</div>
           <div class="ayah-controls">
             <button type="button" class="lg-round-btn ayah-prev" aria-label="Previous ayah" ${index === 0 ? "disabled" : ""}>${Art.icon("next", 26)}</button>
             <button type="button" class="lg-big-btn ayah-play" aria-label="Recite this ayah">${Art.icon("play", 40)}</button>

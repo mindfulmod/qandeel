@@ -4,6 +4,13 @@
 // can see and hear (Arabic display + something to speak or a real clip) —
 // and the mini-games quiz those items without a single written instruction.
 (function (ns) {
+  // The surah files (Quran.com) follow a doubled end-vowel with a small meem
+  // when it slides into the next word. Its own font draws that as slanted marks;
+  // the garden's font draws a real meem, which tells a reader to say "m". Those
+  // words are shown as Tanzil's text has them (2026-12-31). A true small meem,
+  // as in أَحَدٌۢ and مَّسَدٍۭ, is written the other way round and stays.
+  ns.shownWord = (text) => String(text ?? "").normalize("NFC").replace(/([\u064b\u064c])\u06ed|(\u064d)\u06e2/g, "$1$2");
+
   const TATWEEL = "ـ";
   const DIACRITICS = /[ً-ْٰٓ-ٟؐ-ؚۖ-ۭـ]/g;
   const skeleton = (s) =>
