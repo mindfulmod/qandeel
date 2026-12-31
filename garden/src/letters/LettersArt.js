@@ -1670,4 +1670,27 @@
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
     inkShift, inkBox, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };
+
+  /* Browsers without container units (iOS 15 and older): measure each toy's box
+     and hand its size down as --cqw and --cqh. Newer ones never run this. */
+  function boxUnits() {
+    if (typeof CSS === "undefined" || !CSS.supports || CSS.supports("width", "1cqw") || typeof ResizeObserver === "undefined" || typeof MutationObserver === "undefined") return;
+    const BOXES = ".bk-scene,.fb-friend,.lb-art,.lab-workshop,.together-playmat,.tb-pond,.balloons,.sg-scene," +
+      ["friend", "hunt", "sand", "studio", "water"].map(a => `.lg-play[data-activity="${a}"] .practice-stage`).join();
+    const known = new WeakSet();
+    const measure = (el, w, h) => { if (w && h) { el.style.setProperty("--cqw", `${w / 100}px`); el.style.setProperty("--cqh", `${h / 100}px`); } };
+    const sizes = new ResizeObserver(all => all.forEach(e => measure(e.target, e.contentRect.width, e.contentRect.height)));
+    const find = () => document.querySelectorAll(BOXES).forEach(el => {
+      if (known.has(el)) return;
+      known.add(el);
+      // Like the real thing, the box never grows with what stands in it.
+      if (!el.matches(".sg-scene,.lab-workshop")) el.style.contain = "size layout style";
+      const c = getComputedStyle(el), pad = (a, b) => (parseFloat(c[a]) || 0) + (parseFloat(c[b]) || 0);
+      measure(el, el.clientWidth - pad("paddingLeft", "paddingRight"), el.clientHeight - pad("paddingTop", "paddingBottom"));
+      sizes.observe(el);
+    });
+    new MutationObserver(find).observe(document.documentElement, { childList: true, subtree: true });
+    find();
+  }
+  boxUnits();
 })(window.MiftahGame || (window.MiftahGame = {}));

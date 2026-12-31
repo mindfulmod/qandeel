@@ -7,9 +7,9 @@
 .lg-app .fb-book button { appearance: none; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .lg-app .fb-book .fb-friend { position: relative; width: 100%; height: 100%; min-height: 72px; min-width: 0; padding: 0; border: 0; background: none; border-radius: 28px; box-shadow: none; container-type: size; }
 .lg-app .fb-book .fb-habitat { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.lg-app .fb-book .fb-habitat svg { width: min(100%, 100cqh, 320px); height: auto; max-height: 100%; }
+.lg-app .fb-book .fb-habitat svg { width: min(100%, calc(100 * var(--cqh)), 320px); height: auto; max-height: 100%; }
 .lg-app .fb-book .fb-character { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.lg-app .fb-book .fb-character svg { width: min(100%, 100cqh, 320px); height: auto; max-height: 100%; }
+.lg-app .fb-book .fb-character svg { width: min(100%, calc(100 * var(--cqh)), 320px); height: auto; max-height: 100%; }
 .lg-app .fb-book .fb-character .lf.is-plain { animation: none; transform: none; }
 .lg-app .fb-book .fb-listen { position: absolute; bottom: 4px; left: 0; display: grid; place-items: center; width: 38px; height: 38px; border: 3px solid #4a3620; border-radius: 50%; background: #ffe49a; }
 .lg-app .fb-book .fb-listen svg { width: 24px; height: 24px; }

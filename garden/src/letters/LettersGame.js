@@ -3272,6 +3272,7 @@
       // Seat the waterwheel once layout has settled (after paint and fonts).
       const settle = () => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => requestAnimationFrame(placeWheel)) : setTimeout(placeWheel, 0);
       settle(); setTimeout(() => el.isConnected && placeWheel(), 400); document.fonts?.ready?.then(() => el.isConnected && placeWheel());
+      setTimeout(() => el.isConnected && ns.LettersMapArt.restOffscreen?.(pathEl, scroll), 900);
       };
       drawTrail();
       if(typeof ResizeObserver!=='undefined'){

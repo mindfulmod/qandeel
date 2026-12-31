@@ -124,7 +124,7 @@ const SHELL = [
   "styles/letters-friends.css",
   "styles/letters-hunt-play.css",
   "styles/letters-journey.css",
-  "styles/letters-storybook.css", "styles/letters-storybook-motion.css",
+  "styles/letters-storybook.css", "styles/letters-storybook-motion.css", "styles/letters-devices.css",
   "styles/letters-landscape.css",
   "styles/letters-learning.css",
   "styles/letters-living-book.css",

@@ -26,7 +26,7 @@
 .lg-app .together-picnic .together-board { position: absolute; inset: 18px 24px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: center; justify-items: center; }
 .lg-app .together-picnic[data-pairs="3"] .together-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lg-app .together-picnic .together-card {
-  position: relative; width: min(100%, calc((100cqh - 54px) * .4), 136px); height: auto; aspect-ratio: 4 / 5;
+  position: relative; width: min(100%, calc((calc(100 * var(--cqh)) - 54px) * .4), 136px); height: auto; aspect-ratio: 4 / 5;
   min-width: 48px; min-height: 60px; padding: 0; border: 3px solid #4a3620; border-radius: 22px;
   background: #fffaf0; box-shadow: 0 5px 0 #c9bda4; overflow: visible;
   cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
@@ -61,7 +61,7 @@
   .lg-app .together-picnic { grid-template-rows: 92px minmax(0, 1fr) 60px; gap: 6px; }
   .lg-app .together-picnic .together-pet > svg, .lg-app .together-picnic .together-pet > .lg-animal { height: 78px !important; }
   .lg-app .together-picnic .together-board { inset: 14px 18px 20px; gap: 10px; }
-  .lg-app .together-picnic .together-card { width: min(100%, calc((100cqh - 44px) * .4), 136px); }
+  .lg-app .together-picnic .together-card { width: min(100%, calc((calc(100 * var(--cqh)) - 44px) * .4), 136px); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .lg-app .together-picnic { grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 58px; grid-template-areas: "pets board" "tools tools"; gap: 8px; }
@@ -70,7 +70,7 @@
   .lg-app .together-picnic .together-pet > svg, .lg-app .together-picnic .together-pet > .lg-animal { height: 76px !important; }
   .lg-app .together-picnic .together-basket { width: 120px; height: 74px; align-self: center; }
   .lg-app .together-picnic .together-board { inset: 14px 18px 20px; gap: 10px; }
-  .lg-app .together-picnic .together-card { width: min(100%, calc((100cqh - 44px) * .4), 136px); }
+  .lg-app .together-picnic .together-card { width: min(100%, calc((calc(100 * var(--cqh)) - 44px) * .4), 136px); }
 }
 @media (prefers-reduced-motion: reduce) { .lg-app .together-picnic * { animation: none !important; transition: none !important; } }
 .lg-app.lg-reduce-motion .together-picnic * { animation: none !important; transition: none !important; }

@@ -7,7 +7,7 @@
 .sand-setting { position: absolute; inset: 0; pointer-events: none; }
 .sand-setting svg { display: block; width: 100%; height: 100%; }
 .lg-app .sand .sand-tray {
-  position: relative; flex: none; width: min(calc(100cqw - 36px), calc(100cqh - 100px), 480px);
+  position: relative; flex: none; width: min(calc(calc(100 * var(--cqw)) - 36px), calc(calc(100 * var(--cqh)) - 100px), 480px);
   aspect-ratio: 1; border: 4px solid #4a3620; border-radius: 38px; background: #c69434;
   box-shadow: inset 0 6px 0 #ffe49a, inset 0 -7px 0 #a89478, 0 7px 0 #70501b;
 }
@@ -48,7 +48,7 @@
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .lg-app .lg-play[data-activity="sand"] .sand { flex-direction: row; padding: 10px 12px 18px; gap: 28px; }
-  .lg-app .lg-play[data-activity="sand"] .sand-tray { width: min(calc(100cqh - 36px), calc(100cqw - 130px), 480px); }
+  .lg-app .lg-play[data-activity="sand"] .sand-tray { width: min(calc(calc(100 * var(--cqh)) - 36px), calc(calc(100 * var(--cqw)) - 130px), 480px); }
   .lg-app .lg-play[data-activity="sand"] .sand-tools { flex-direction: column; gap: 12px; }
   .lg-app .sand .sand-tools button { width: 56px; height: 56px; }
   .sand-setting { opacity: .65; }

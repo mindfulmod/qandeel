@@ -18,9 +18,9 @@
 .lg-app .tb-pond-stones { top:2%; right:8%; width:clamp(64px,14vw,96px); }
 .lg-app :is(.tb-pond-reeds,.tb-pond-stones,.tb-landing) svg { display:block; width:100%; height:auto; }
 .lg-app .tb-fishing .tb-fish {
-  --fh:min(clamp(72px,20vw,94px),calc(59cqh / var(--n,2)));
+  --fh:min(clamp(72px,20vw,94px),calc(calc(59 * var(--cqh)) / var(--n,2)));
   --fw:calc(var(--fh) * 1.72);
-  top:calc(18cqh + var(--row,0) * 59cqh / var(--n,2));
+  top:calc(calc(18 * var(--cqh)) + var(--row,0) * calc(59 * var(--cqh)) / var(--n,2));
   min-width:0; min-height:0; background:none; border:0; box-shadow:none;
   filter:drop-shadow(0 4px 1px #3a8fc433); touch-action:manipulation;
 }

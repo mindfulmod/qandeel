@@ -1,0 +1,78 @@
+/* Tablets, small phones, slow and old ones (2026-12-31). Loaded after every
+   other sheet, because it gives way where a screen has no room. */
+/* A shrunk toy is narrower than its stage; it stays in the middle. */
+.lg-app.lg-app.lg-app .practice-stage > .pz { margin-inline: auto; }
+/* With no way home yet, the sound button still keeps its corner. */
+.lg-app.lg-app.lg-app .lg-grow > .lg-topbar { align-self: stretch; width: auto; justify-content: flex-end; }
+/* A tablet on its side: 1024 by about 700. The stage is wide but only some
+   430px tall, so toys give up height or stand side by side. */
+@media (orientation: landscape) and (min-width: 900px) and (min-height: 600px) and (max-height: 800px) {
+  .lg-app.lg-app .pet-diorama { width: min(100%, 66vh); }
+  .lg-app.lg-app.lg-app .lg-costume-house .practice-garden-choices:not(:has(> :nth-child(4))) { grid-template-columns: repeat(3, minmax(0, 182px)); justify-content: center; }
+  .lg-app.lg-app.lg-app .practice-stage > .ch { --sb-tile: 17.4vh; gap: 2vh; padding-block: 0 6px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ch :is(.ch-friend, .ch-pic) { width: 11.6vh; height: 11.6vh; }
+  .lg-app.lg-app.lg-app .practice-stage > .ch .ch-lesson-prop { width: min(100%, 52vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .ch .ch-train-prop { width: min(100%, 66vh); }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) { width: 100%; grid-template-columns: 236px minmax(0, 1fr); column-gap: 20px; align-items: center; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) .ea-prompt-prop { grid-area: 1 / 1; width: 100%; height: 190px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-same .ea-prompt-prop > .ea-card { width: 140px; height: 140px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) .ea-choices { grid-area: 1 / 2; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) :is(.ea-reference, .ea-tools) { grid-column: 1 / -1; }
+}
+/* A short phone, or one whose browser bars take a fifth of it. */
+@media (orientation: portrait) and (max-height: 620px) and (max-width: 600px) {
+  .lg-app.lg-app.lg-app .practice-stage > :is(.pz-echo, .ch) { --sb-tile: min(30vw, 16.4vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .pz-echo { gap: 8px; padding-block: 4px; }
+  .lg-app.lg-app.lg-app .practice-stage > .pz-echo .pz-singers { width: min(100%, 44vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .pz-echo .pz-slots { padding-block: 3px; }
+  .lg-app.lg-app.lg-app .practice-stage > .pz-echo .pz-board { padding-block: 6px 10px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ch { gap: 10px; padding-block: 0 4px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ch :is(.ch-friend, .ch-pic) { width: 72px; height: 72px; padding: 5px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) { gap: 6px; padding-block: 4px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) .ea-prompt-prop { width: 200px; height: 112px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-same .ea-prompt-prop > .ea-card { width: 88px; height: 88px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-odd .ea-prompt-prop > .ea-replay-all { width: 64px; min-width: 64px; height: 64px; min-height: 64px; top: calc(50% - 32px); left: calc(50% - 32px); padding: 12px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ea-same, .ea-odd) .ea-reference { padding-block: 3px; min-height: 0; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-same .ea-choice-pod > .ea-choice { width: 86px; }
+  /* The pages and the two buttons share the top row. */
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio { grid-template-columns: auto auto; justify-content: space-between; align-items: center; gap: 8px; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio > :is(.ts-easel, .tb-crayons) { grid-column: 1 / -1; justify-self: center; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio > .cf-pages { grid-area: 1 / 1; gap: 8px; padding: 5px 7px; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio > .cf-pages .cf-page { width: 46px; height: 46px; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio > .tb-colour-tools { grid-area: 1 / 2; gap: 8px; }
+}
+/* Small answer tiles keep room under letters with a tail. */
+@media (orientation: portrait) and (max-height: 620px) and (max-width: 600px), (orientation: landscape) and (max-height: 500px) {
+  .lg-app.lg-app.lg-app .practice-stage > .ch .ch-choice-tray button { font-size: calc(var(--sb-tile) * .36); }
+}
+/* A phone on its side: the picture and the word on the left, the answers on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ch-disguise, .ch-train) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ch-disguise, .ch-train) > * { grid-column: 1; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.ch-disguise, .ch-train) > .ch-choice-tray { grid-area: 1 / 2 / span 2 / auto; flex-wrap: nowrap; gap: 16px; }
+  /* The rail: pet, bubble and helping hand end above the stars. */
+  .lg-app.lg-app.lg-app .lg-play :is(.play-prompt, .practice-heading) { bottom: 84px; gap: 4px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-heading > .art-pet { width: 56px !important; height: 60px !important; }
+  .lg-app.lg-app.lg-app .lg-play .practice-replay { min-height: 58px; height: 58px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-replay:not([hidden]) { display: grid; place-items: center; padding: 2px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-replay > .practice-glyph { width: 72px; height: 48px; }
+  .lg-app.lg-app.lg-app .lg-screen.lg-play:has(.garden-paths) > .practice-heading { top: 58px; right: auto; left: 10px; width: 92px; height: auto; }
+  .lg-app.lg-app.lg-app .practice-stage .wd-listen-scene .wd-ear { top: 12%; }
+  .lg-app.lg-app.lg-app .practice-stage .wd-listen-scene .wd-reference { font-size: 28px; }
+}
+@media (orientation: landscape) and (max-height: 320px) {
+  .lg-app.lg-app.lg-app .lg-play .practice-heading > .art-pet { width: 44px !important; height: 47px !important; }
+}
+/* A bed is never out of reach behind a visiting animal, and the small wand on the shelf gets a finger's width. */
+.lg-app.lg-app .decorate-board > .decorate-slot { z-index: 3; }
+.lg-app.lg-app .pet-room .room-wand { min-width: 44px; }
+.lg-app.lg-app .pet-room .pet-color-rack { margin-inline: auto; }
+/* Map friends off the screen hold still and are not drawn (LettersMapArt.restOffscreen). */
+.lg-app.lg-app.lg-app .map-path .is-away, .lg-app.lg-app.lg-app .map-path .is-away * { animation-play-state: paused !important; visibility: hidden !important; }
+/* Paint pots stand on paper, not on the grass behind them. */
+.lg-app.lg-app .pet-room .pet-color-rack { background: var(--sb-cream); }
+/* Sizes taken from the toy's own box: --cqw and --cqh are one hundredth of it.
+   Phones and tablets that stop at iOS 15 have no such unit, and there the
+   market stood empty; LettersArt.boxUnits measures the boxes for them. */
+:root { --cqw: 1vw; --cqh: .7vh; }
+@supports (width: 1cqw) { :root { --cqw: 1cqw; --cqh: 1cqh; } }

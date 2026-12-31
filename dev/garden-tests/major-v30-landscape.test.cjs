@@ -42,8 +42,9 @@ test("Landscape phones: a side rail for controls, every activity gets the full h
   const html = fs.readFileSync(path.join(root, "letters.html"), "utf8");
   // Loaded after every other Letter Garden stylesheet so it wins.
   const links = [...html.matchAll(/href="(styles\/letters[^"?]+)/g)].map(m => m[1]);
-  // Only the storybook layer, which owns every frame and button, comes later.
-  assert.deepEqual(links.slice(-3), ["styles/letters-landscape.css", "styles/letters-storybook.css", "styles/letters-storybook-motion.css"]);
+  // Only the storybook layer, which owns every frame and button, and the
+  // sizes for tablets and small phones come later.
+  assert.deepEqual(links.slice(-4), ["styles/letters-landscape.css", "styles/letters-storybook.css", "styles/letters-storybook-motion.css", "styles/letters-devices.css"]);
   const window = { MiftahGame: {} };
   const context = vm.createContext({ window, Math });
   for (const file of ["HuntPlayArt.js", "LetterHunt.js"]) vm.runInContext(source(file), context);

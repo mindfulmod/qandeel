@@ -90,8 +90,8 @@
 .lg-app .bk-scene {
   container-type:size; width:100%; max-width:660px; height:clamp(230px,calc(108px + var(--market-rows) * 118px),410px); max-height:47vh; aspect-ratio:auto;
   border-radius:26px; background:#fffaf0; box-shadow:inset 0 -12px 0 #e5dcc8,0 0 0 3px #a89478,0 7px 0 #c9bda4,0 13px 0 #4a362020;
-  --shelf-top:72px; --shelf-bottom:24px; --row-height:calc((100cqh - var(--shelf-top) - var(--shelf-bottom)) / var(--market-rows));
-  --good-size:min(78px,calc(var(--row-height) - 12px),calc(100cqw / 3 - 22px));
+  --shelf-top:72px; --shelf-bottom:24px; --row-height:calc((calc(100 * var(--cqh)) - var(--shelf-top) - var(--shelf-bottom)) / var(--market-rows));
+  --good-size:min(78px,calc(var(--row-height) - 12px),calc(calc(100 * var(--cqw)) / 3 - 22px));
 }
 .lg-app .bk-stalls { display:flex; pointer-events:none; }
 .lg-app .bk-stall { position:relative; width:33.333%; height:100%; }

@@ -5,6 +5,23 @@
     <!-- Letter Garden moved to qandeel.app (2026-10-03). Only the old GitHub Pages address redirects; local dev and the synced copy are unaffected. -->
     <script>if (location.hostname === "mindfulmod.github.io") location.replace("https://qandeel.app/garden/");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <script>
+      // The smallest phones (the first iPhone SE, old Androids) have no room
+      // for a whole toy. The page is laid out as on a common phone, 390 wide
+      // upright or 740 on its side, and the browser shrinks it to fit.
+      (function () {
+        var meta = document.querySelector('meta[name="viewport"]'), usual = meta.content;
+        var small = Math.min(screen.width, screen.height), long = Math.max(screen.width, screen.height);
+        if (small > 360 || long >= 740) return;
+        var upright = window.matchMedia('(orientation: portrait)');
+        var fit = function () {
+          var width = upright.matches ? (small < 350 ? 390 : 0) : 740;
+          meta.content = width ? 'width=' + width + ', viewport-fit=cover, user-scalable=no' : usual;
+        };
+        fit();
+        if (upright.addEventListener) upright.addEventListener('change', fit); else upright.addListener(fit);
+      })();
+    </script>
     <title>Letter Garden · حديقة الحروف · Qandeel</title>
     <meta name="description" content="حديقة الحروف — a wordless game that teaches children the Arabic letters, sounds and Noorani Qaida rules through play." />
     <meta name="theme-color" content="#7cc9f2" />
@@ -31,7 +48,7 @@
     <link rel="stylesheet" href="styles/letters-picnic.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-pond.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-water.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friends.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-friends.css?v=20261231-v433" />
     <link rel="stylesheet" href="styles/letters-toybox.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-materials.css?v=20261026-v323" />
     <link rel="stylesheet" href="styles/letters-adventure.css?v=20261231-v431" />
@@ -40,8 +57,8 @@
     <link rel="stylesheet" href="styles/letters-action-cues.css?v=20261025-v319" />
     <link rel="stylesheet" href="styles/letters-toy-scenes.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-sticker-cleanup.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-waterside.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-book-play.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-waterside.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-book-play.css?v=20261231-v433" />
     <link rel="stylesheet" href="styles/letters-puzzle-play.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-workshop-shadow.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-word-wardrobe.css?v=20261231-v431" />
@@ -51,20 +68,21 @@
     <link rel="stylesheet" href="styles/letters-ears-play.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-practice-finish.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-toy-chest.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-sand-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-studio-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-water-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-hunt-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friend-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-balloon-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-sound-lab.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-together-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friend-book.css?v=20261023-v288" />
-    <link rel="stylesheet" href="styles/letters-living-book.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-sand-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-studio-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-water-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-hunt-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-friend-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-balloon-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-sound-lab.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-together-play.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-friend-book.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-living-book.css?v=20261231-v433" />
     <link rel="stylesheet" href="styles/letters-attention.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-landscape.css?v=20261018-v174" />
     <link rel="stylesheet" href="styles/letters-storybook.css?v=20261231-v432e" />
     <link rel="stylesheet" href="styles/letters-storybook-motion.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-devices.css?v=20261231-v433" />
   </head>
   <body>
     <!-- v58: the loading flower is in the page itself, so a slow first visit
@@ -84,7 +102,7 @@
     <script src="src/letters/LettersPetRig.js?v=20261231-v431"></script>
     <script src="src/letters/LettersAnimalArt.js?v=20261028-v359"></script>
     <script src="src/letters/DetailKit.js?v=20261028-v360"></script>
-    <script src="src/letters/LettersArt.js?v=20261231-v432d"></script>
+    <script src="src/letters/LettersArt.js?v=20261231-v433"></script>
     <script src="src/letters/LettersDecorations.js?v=20261029-v364"></script>
     <script src="src/letters/LettersState.js?v=20261029-v364"></script>
     <script src="src/letters/LettersBoot.js?v=20261009-v58"></script>
@@ -146,7 +164,7 @@
     <script src="src/letters/LettersGardenArt.js?v=20261028-v359"></script>
     <script src="src/letters/LettersJourney.js?v=20261026-v327"></script>
     <script src="src/letters/LettersRoomArt.js?v=20261231-v430"></script>
-    <script src="src/letters/LettersMapArt.js?v=20261019-v250"></script>
+    <script src="src/letters/LettersMapArt.js?v=20261231-v433"></script>
     <script src="src/letters/LettersActivityArt.js?v=20261028-v359"></script>
     <script src="src/letters/DecoratingGarden.js?v=20261029-v365"></script>
     <script src="src/letters/LetterVoiceClips.js?v=marin-teacher-1b2fdbca8e"></script>
