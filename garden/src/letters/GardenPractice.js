@@ -277,7 +277,11 @@
       canvas.onpointerdown=e=>{if(!active()||this.reviewing||this.pointer!==null||e.button>0||e.isPrimary===false)return;const pos=point(e);if(!pos)return;this.pointer=e.pointerId;canvas.setPointerCapture?.(e.pointerId);const [x,y]=pos;this.strokes.push({color:this.inkColor,points:[pos,[Math.min(800,x+.1),Math.min(500,y+.1)]]});paint(this.strokes.at(-1));sync();};
       canvas.onpointermove=e=>{if(!active()||this.reviewing||e.pointerId!==this.pointer||e.isPrimary===false)return;const pos=point(e);if(!pos)return;const stroke=this.strokes.at(-1),previous=stroke.points.at(-1);stroke.points.push(pos);g.beginPath();g.moveTo(...previous);g.lineTo(...pos);g.stroke();};
       const release=e=>{if(e&&!active())return;if(e&&e.pointerId!==undefined&&e.pointerId!==this.pointer)return;const id=this.pointer;this.pointer=null;if(id!==null&&canvas.hasPointerCapture?.(id))canvas.releasePointerCapture?.(id);};
-      canvas.onpointerup=release;canvas.onpointercancel=release;canvas.onlostpointercapture=release;this.release=release;
+      canvas.onpointerup=release;canvas.onpointercancel=e=>{
+        // A hand that only rested here leaves no mark.
+        const rested=e?.pointerId===this.pointer&&this.strokes.at(-1)?.points.length===2;
+        release(e);if(rested&&active()&&!this.reviewing){this.strokes.pop();redraw();}
+      };canvas.onlostpointercapture=release;this.release=release;
       this.paletteButtons=DrawingPalette.wire(this.ctx.stage,{active:()=>active()&&!this.reviewing,release,onChange:color=>{this.inkColor=color;}});
       let previousGuide=false;
       const review=on=>{

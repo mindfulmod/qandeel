@@ -340,18 +340,29 @@
     initRestingHand() {
       const page = globalThis.document;
       if (typeof page?.addEventListener !== "function" || typeof page.elementFromPoint !== "function") return;
-      const RESTING_MS = 300, STILL = 16, TAP_MS = 900;
+      const RESTING_MS = 300, STILL = 16, TAP_MS = 900, BELOW = 40;
       const touches = new Map();
       let made = null;
       const asOnly = (e) => { try { Object.defineProperty(e, "isPrimary", { value: true, configurable: true }); } catch {} };
+      // A hand that lands on the drawing before the finger does was taken for the
+      // pen, and the finger could not write. Once a finger comes down above it,
+      // the hand gives the page back, and stays a hand however it slides.
+      const giveWay = (id, t) => {
+        t.resting = true;
+        if (!t.target?.isConnected) return;
+        const cancel = new PointerEvent("pointercancel", { bubbles: true, pointerId: id, pointerType: "touch", clientX: t.x, clientY: t.y });
+        cancel.fromRestingHand = true;
+        t.target.dispatchEvent(cancel);
+      };
       const down = (e) => {
         if (e.pointerType !== "touch") return;
         // A primary touch means no other one is left, even if its end was lost.
         if (e.isPrimary) touches.clear();
         const now = Date.now();
         const others = [...touches.values()];
-        const beside = !e.isPrimary && others.length > 0 && others.filter((t) => !t.beside).every((t) => !t.moved && now - t.at >= RESTING_MS) && !others.some((t) => t.beside);
-        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, moved: false, beside });
+        const beside = !e.isPrimary && others.length > 0 && !others.some((t) => t.beside) && others.every((t) => t.resting || (!t.moved && now - t.at >= RESTING_MS));
+        if (beside) for (const [id, t] of touches) if (!t.resting && t.y > e.clientY + BELOW) giveWay(id, t);
+        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, target: e.target, moved: false, beside });
         if (beside) asOnly(e);
       };
       const move = (e) => {
@@ -362,8 +373,10 @@
       };
       const up = (e) => {
         const t = touches.get(e.pointerId);
-        if (!t) return;
+        if (!t || e.fromRestingHand) return;
         touches.delete(e.pointerId);
+        // What came down below a finger while it wrote is the hand holding it.
+        for (const o of touches.values()) if (t.moved && o.at >= t.at && o.y > t.y + BELOW) { o.resting = true; o.beside = false; }
         if (!t.beside) return;
         asOnly(e);
         if (e.type !== "pointerup" || t.moved || Date.now() - t.at > TAP_MS) return;
