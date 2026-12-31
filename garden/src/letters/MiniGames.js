@@ -1654,9 +1654,16 @@
 
     cancelStroke(e) {
       if (e && e.pointerId !== this.activePointer) return;
-      const id = this.activePointer;
+      const id = this.activePointer, before = this.beforeStroke;
       this.activePointer = null;
       this.drawing = false;
+      this.beforeStroke = null;
+      // A hand that only rested here leaves no mark, and counts for nothing.
+      if (before && e?.type === "pointercancel" && (e.fromRestingHand || !before.moved)) {
+        this.g.putImageData(before.picture, 0, 0);
+        this.paint = before.paint;
+        if (this.clearBtn) this.clearBtn.disabled = before.clean;
+      }
       this.ctx?.pet?.settle();
       if (id != null && this.canvas?.hasPointerCapture?.(id)) this.canvas.releasePointerCapture(id);
     }
@@ -1667,6 +1674,8 @@
       this.drawing = true;
       this.last = this.pos(e);
       if (!this.last) { this.drawing = false; this.activePointer = null; return; }
+      const picture = this.g.getImageData?.(0, 0, this.canvas.width, this.canvas.height);
+      this.beforeStroke = picture ? { picture, paint: new Set(this.paint), clean: !!this.clearBtn?.disabled, moved: false } : null;
       if (this.clearBtn) this.clearBtn.disabled = false;
       this.canvas.setPointerCapture?.(e.pointerId);
       this.ctx.petReact?.("thinking");
@@ -1696,6 +1705,7 @@
       if (!this.drawing || !this.alive || this.advancing || e.pointerId !== this.activePointer) return;
       const point = this.pos(e);
       if (!point) return;
+      if (this.beforeStroke) this.beforeStroke.moved = true;
       this.penClient = { x: e.clientX, y: e.clientY };
       const [x, y] = point;
       this.g.beginPath();

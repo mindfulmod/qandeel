@@ -279,7 +279,7 @@
       const release=e=>{if(e&&!active())return;if(e&&e.pointerId!==undefined&&e.pointerId!==this.pointer)return;const id=this.pointer;this.pointer=null;if(id!==null&&canvas.hasPointerCapture?.(id))canvas.releasePointerCapture?.(id);};
       canvas.onpointerup=release;canvas.onpointercancel=e=>{
         // A hand that only rested here leaves no mark.
-        const rested=e?.pointerId===this.pointer&&this.strokes.at(-1)?.points.length===2;
+        const rested=e?.pointerId===this.pointer&&(e.fromRestingHand||this.strokes.at(-1)?.points.length===2);
         release(e);if(rested&&active()&&!this.reviewing){this.strokes.pop();redraw();}
       };canvas.onlostpointercapture=release;this.release=release;
       this.paletteButtons=DrawingPalette.wire(this.ctx.stage,{active:()=>active()&&!this.reviewing,release,onChange:color=>{this.inkColor=color;}});
