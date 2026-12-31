@@ -9,3 +9,7 @@ test("the pet repeats the question, and the hand points at an answer that is alr
   assert.match(game, /if \(currentTarget\) sayWithPose\(currentTarget\); else this\.petRecite\(null\);/);
   assert.match(game, /idle \? null : \[\.\.\.stage\.querySelectorAll\("\.is-sprout-glow, \.is-helpful"\)\]/);
 });
+
+test("the growing-up moment shows a still child the way on", () => {
+  assert.match(game, /this\.idlePoint\?\.\(el, 8000, "\.grow-go"\)/);
+});

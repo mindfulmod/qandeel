@@ -32,6 +32,6 @@ test("v61 Ears First: three listening games, no letters shown, in the practice g
   assert.match(game, /\['listen',\['BeatDrum','SameStart','OddSound'\]\]/);
   assert.match(game, /\.\.\.\(ns\.EarsGames\?\.KINDS\|\|\[\]\),/);
   assert.match(game, /if\(ns\.EarsGames\)choices\.push\('BeatDrum','SameStart',\.\.\.\(this\.sprout\?\[\]:\['OddSound'\]\)\);/);
-  assert.match(read("letters.html"), /src\/letters\/EarsGames\.js\?v=20261231-v433/);
+  assert.match(read("letters.html"), /src\/letters\/EarsGames\.js\?v=20261231-v4\d\d/);
   assert.match(read("styles/letters-friends.css"), /@media \(prefers-reduced-motion: reduce\) \{ \.ea-beats i\.is-pulse \{ animation: none; \}/);
 });

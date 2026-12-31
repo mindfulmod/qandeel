@@ -261,7 +261,8 @@
 
     showLoading() {
       this.root.classList.toggle('lg-reduce-motion',!!this.reduceMotion);
-      this.root.innerHTML=`${Art.backdrop()}<div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower">${(Art.artIcon||Art.icon)('flower',80)}</div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+      document.querySelectorAll('.lg-guide-hand').forEach(hand=>hand.remove());
+      this.root.innerHTML=`${(Art.storybook||Art.backdrop)()}<div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower">${(Art.artIcon||Art.icon)('flower',80)}</div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
     }
 
     // Every tappable thing gives way under the finger. One delegated listener
@@ -5789,7 +5790,11 @@
       };
       if (still) reveal();
       else { setTimeout(() => { if (el.isConnected) this.sound.play("hatch"); }, 1500); setTimeout(reveal, 1900); }
-      newPet.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
+      // Small children tap the pet and wait: a still child, or one who keeps
+      // tapping it, is shown the way on (2026-12-31).
+      this.idlePoint?.(el, 8000, ".grow-go");
+      let pats = 0;
+      newPet.addEventListener("click", () => { if (++pats % 4 === 0 && !go.hidden) this.feel?.point?.(go); rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
       go.addEventListener("click", () => { this.sound.play("page"); this.renderHome(); });
       el.querySelector(".grow-garden").addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderDecoratingGarden(); });
     }

@@ -24,14 +24,14 @@
     </script>
     <title>Letter Garden · حديقة الحروف · Qandeel</title>
     <meta name="description" content="حديقة الحروف — a wordless game that teaches children the Arabic letters, sounds and Noorani Qaida rules through play." />
-    <meta name="theme-color" content="#7cc9f2" />
+    <meta name="theme-color" content="#96ecff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta property="og:title" content="Letter Garden · Qandeel" />
     <meta property="og:description" content="A wordless letters game for kids: hatch a pet, learn every Arabic letter and sound, and read real Quran words." />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <!-- The loading flower's own look, so it is on screen before the styles arrive. -->
-    <style>html,body{height:100%;margin:0;overflow:hidden}body{background:#62cdf4}.lg-app{position:fixed;inset:0}.lg-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%}</style>
+    <style>html,body{height:100%;margin:0;overflow:hidden}body{background:#96ecff}.lg-app{position:fixed;inset:0}.lg-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%}</style>
   </head>
   <body>
     <!-- v58: the loading flower is in the page itself, so a slow first visit
@@ -45,7 +45,7 @@
          "later" style waits with its own rel and a "later" script with its own type;
          the start script at the end of the page turns both on, in this order. -->
     <link href="vendor/fonts/fonts.css" rel="stylesheet" />
-    <link rel="stylesheet" href="styles/letters.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters.css?v=20261231-v434" />
     <link rel="stylesheet" href="styles/letters-animals.css?v=20261231-v431" />
     <link rel="stylesheet" href="styles/letters-art-pass.css?v=20261231-v431" />
     <link rel="later" data-later href="styles/letters-map-world.css?v=20261231-v431" />
@@ -107,7 +107,7 @@
     <script src="src/letters/LettersSound.js?v=20261009-v58"></script>
     <script src="src/core/Haptics.js?v=20261009-v58"></script>
     <script src="src/systems/ProgressionSystem.js"></script>
-    <script src="src/letters/LettersPetRig.js?v=20261231-v431"></script>
+    <script src="src/letters/LettersPetRig.js?v=20261231-v434"></script>
     <script src="src/letters/LettersAnimalArt.js?v=20261028-v359"></script>
     <script src="src/letters/DetailKit.js?v=20261028-v360"></script>
     <script src="src/letters/LettersArt.js?v=20261231-v433"></script>
@@ -130,7 +130,7 @@
     <script type="text/later" src="src/letters/SoundLabArt.js?v=20261023-v286"></script>
     <script type="text/later" src="src/letters/SoundLab.js?v=20261030-shadda-context"></script>
     <script type="text/later" src="src/letters/LetterStudioArt.js?v=20261023-v282"></script>
-    <script type="text/later" src="src/letters/LetterStudio.js?v=20261029-v364"></script>
+    <script type="text/later" src="src/letters/LetterStudio.js?v=20261231-v432d"></script>
     <script type="text/later" src="src/letters/TogetherPlayArt.js?v=20261023-v287"></script>
     <script type="text/later" src="src/letters/GardenTogether.js?v=20261028-v362"></script>
     <script type="text/later" src="src/letters/BalloonPlayArt.js?v=20261026-v344"></script>
@@ -138,7 +138,7 @@
     <script type="text/later" src="src/letters/FriendPlayArt.js?v=20261023-v285"></script>
     <script type="text/later" src="src/letters/FriendFind.js?v=20261028-v362"></script>
     <script type="text/later" src="src/letters/FriendBookArt.js?v=20261023-v288"></script>
-    <script type="text/later" src="src/letters/FriendBook.js?v=20261023-v288"></script>
+    <script type="text/later" src="src/letters/FriendBook.js?v=20261231-v432d"></script>
     <script type="text/later" src="src/letters/PictureWords.js?v=20261009-v58"></script>
     <script type="text/later" src="src/letters/BookPlayArt.js?v=20261026-v351"></script>
     <script type="text/later" src="src/letters/BookGames.js?v=20261028-v361"></script>
@@ -190,7 +190,7 @@
     <script type="text/later" src="src/letters/EarsGames.js?v=20261231-v434"></script>
     <script type="text/later" src="src/letters/FormPlayArt.js?v=20261021-v277"></script>
     <script type="text/later" src="src/letters/CostumeHouse.js?v=20261028-v361"></script>
-    <script type="text/later" src="src/letters/WordTree.js?v=20261021-v277"></script>
+    <script type="text/later" src="src/letters/WordTree.js?v=20261231-v433"></script>
     <script type="text/later" src="src/letters/VillageArt.js?v=20261028-v360"></script>
     <script>
       // Up to v262 the offline copy ignored ?v=, so it could hand this page its old
