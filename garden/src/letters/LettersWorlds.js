@@ -86,6 +86,20 @@
       });
     }
 
+    // Every different spelling in the short surahs that is readable now. The
+    // word chapters keep one spelling of each skeleton; this keeps them all.
+    readableWords(minLen, maxLen, done = []) {
+      const taught = new Set(done), seen = new Set(), out = [];
+      for (const surah of this.surahs?.values() || []) for (const ayah of surah.ayahs) for (const w of ayah.words) {
+        if (seen.has(w.arabic)) continue;
+        seen.add(w.arabic);
+        const tags = this.wordTags(w.arabic);
+        if (tags.valid && tags.wordLength >= minLen && tags.wordLength <= maxLen && tags.prerequisiteWorldIds.every((id) => taught.has(id)))
+          out.push({ id: w.arabic, display: w.arabic, speak: "", audioPath: w.audioPath });
+      }
+      return out;
+    }
+
     wordTags(arabic) {
       const normalized = (arabic || "").normalize("NFC");
       const knownLetters = new Set(this.letters.map((l) => l.char));

@@ -1850,6 +1850,13 @@
     // the child can genuinely decode now — the same honesty filter the word
     // chapters use (every letter and mark taught by a finished chapter). Read
     // it first, then tap to hear Mishary Alafasy recite that very word.
+    // Twin Crown's other card: real words made only of letters and signs a
+    // chapter teaches, and none that opens with its neighbour's doubling.
+    crownWords() {
+      return (this.worlds?.readableWords?.(2, 5, this.progress?.done || []) || [])
+        .filter((w) => !/[ٱأإآءئؤىةٰٓـ]/u.test(w.display) && !/^.[\u064b-\u0650]?\u0651/u.test(w.display.normalize("NFC")));
+    }
+
     shelfWords() {
       const pool = this.worlds?.wordPool?.(2, 5, this.progress?.done || []) || [];
       return pool.slice(0, 30);
@@ -5122,6 +5129,7 @@
         marks:kind==='SoundLab'||kind==='HatShop'||kind==='SandTable'?this.taughtMarks():undefined,
         // Word-stage games (v36–v37) draw on the decodable Quran word shelf.
         words:ns.WordGames?.KINDS?.includes(kind)?this.shelfWords():undefined,
+        realWords:kind==='TwinCrown'?this.crownWords():undefined,
         petA:kind==='GardenTogether'?this.petSVG(96):undefined,
         starter:kind==='LetterBalloons'?(ns.LETTERS_DATA?.packs?.[0]?.letters||[]).map(l=>({id:l.char,display:l.char,speak:l.arName})):undefined,
         petB:kind==='GardenTogether'&&this.partnerPet?Art.pet({hue:this.partnerPet.hue??200,species:this.partnerPet.species||'blob',stage:1,worn:this.partnerPet.worn||[],size:96}):undefined,

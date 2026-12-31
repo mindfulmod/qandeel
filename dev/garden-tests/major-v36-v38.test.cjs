@@ -18,15 +18,10 @@ function load(files) {
 }
 const game = source("LettersGame.js");
 
-test("v36 Twin Crown: crowns come off or go on only where they can sit", () => {
+test("v36 Twin Crown: no word is altered, and the chapters keep their stops", () => {
   const ns = load(["WordGames.js"]);
-  const twin = ns.GardenPractice.TwinCrown.prototype.twin;
-  assert.equal(twin("رَبَّ"), "رَبَ");
-  assert.equal(twin("أَحَدٌ"), "أَحَّدٌ".normalize("NFC"));
-  assert.equal(twin("لَآ"), "لَّآ".normalize("NFC"), "never on the alif");
+  assert.equal(ns.GardenPractice.TwinCrown.prototype.twin, undefined, "no word is ever altered to make a wrong answer");
   assert.deepEqual([...ns.WordGames.clusters("رَبَّ")], ["رَ", "بَّ"]);
-  const src = source("WordGames.js");
-  assert.match(src, /const without = shuffle\(pool\.filter\(\(w\) => !w\.display\.includes\(SHADDA\) && w\.audioPath && this\.twin\(w\.display\)\)\);/, "uncrowned answers are real recited words");
   assert.match(game, /shaddah: "TwinCrown", "shaddah-mix": "TwinCrown", "words-2": "ListenFind", decode: "WordGap", "decode-4": "ListenFind",/);
 });
 

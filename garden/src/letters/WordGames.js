@@ -4,7 +4,6 @@
   const ALL_MARKS = /[ً-ٰٟۖ-ۭ]/gu;
   const SHADDA = "ّ";
   const NONJOIN = new Set(["ا", "أ", "إ", "آ", "ٱ", "د", "ذ", "ر", "ز", "و", "ؤ", "ة", "ء", "ى"]);
-  const NOCROWN = new Set(["ا", "أ", "إ", "آ", "ٱ", "ى", "ة", "ء"]);
   const F = () => ns.LetterFriends;
   const norm = (value) => String(value ?? "").normalize("NFC");
   const shuffle = (list) => {
@@ -262,9 +261,21 @@
     constructor(ctx) {
       super(ctx, "wd-crown", "Twin crown");
       this.pool = localPool(ctx, (w) => strip(w.display).length >= 2);
-      const pool = this.pool;
-      const withS = shuffle(pool.filter((w) => norm(w.display).includes(SHADDA) && this.twin(w.display)));
-      const without = shuffle(pool.filter((w) => !w.display.includes(SHADDA) && w.audioPath && this.twin(w.display)));
+      const pool = this.pool, seen = new Set();
+      this.real = [...(ctx.realWords || []), ...pool].filter((w) => {
+        const key = displayKey(w);
+        if (!w?.audioPath || !eligible(w, ctx) || seen.has(key)) return false;
+        seen.add(key); return true;
+      });
+      this.shown = new Set();
+      // Words whose nearest rival shares the crowned letter come first.
+      const fair = (list) => {
+        const near = shuffle(list).map((w) => ({ w, rival: this.rivals(w.display)[0] })).filter((entry) => entry.rival);
+        const close = near.filter((entry) => this.sameLetter(entry.w.display, entry.rival.display));
+        return [...close, ...near.filter((entry) => !close.includes(entry))].map((entry) => entry.w);
+      };
+      const withS = fair(pool.filter((w) => norm(w.display).includes(SHADDA)));
+      const without = fair(pool.filter((w) => !norm(w.display).includes(SHADDA) && w.audioPath));
       const mixed = [];
       for (let i = 0; i < 4; i += 1) {
         const w = (i % 2 ? without : withS)[Math.floor(i / 2)] || withS[i] || without[i];
@@ -277,28 +288,44 @@
       this.choiceCeiling = this.supportLevel > 0 ? 3 : 2;
       this.next();
     }
-    twin(word) {
-      const canonical = norm(word);
-      if (canonical.includes(SHADDA)) return norm(canonical.replace(SHADDA, ""));
-      const cl = clusters(canonical);
-      let k = -1;
-      for (let j = cl.length - 1; j >= 0; j -= 1) if (!NOCROWN.has(cl[j][0]) && /[َُِ]/u.test(cl[j])) { k = j; break; }
-      if (k < 0) return null;
-      cl[k] = norm(cl[k][0] + SHADDA + cl[k].slice(1));
-      const twin = norm(cl.join(""));
-      return twin === canonical ? null : twin;
+    // The other card is always a real, recited word, never the target with a
+    // mark added or taken away (2026-12-31). It carries the same letter
+    // without its crown when the surahs have one, so the crown stays the
+    // thing to look for.
+    // Whether the crowned letter also stands bare in the other word.
+    sameLetter(a, b) {
+      const [crown, plain] = norm(a).includes(SHADDA) ? [a, b] : [b, a];
+      const base = clusters(crown).find((c) => c.includes(SHADDA))?.[0];
+      return clusters(plain).some((c) => c[0] === base);
+    }
+    rivals(word) {
+      const own = clusters(word), crowned = norm(word).includes(SHADDA);
+      const doubled = (list) => list.find((c) => c.includes(SHADDA))?.[0];
+      const bare = (c) => norm(c.replace(SHADDA, ""));
+      const score = (item) => {
+        const other = clusters(item.display), base = doubled(crowned ? own : other);
+        const mine = (crowned ? own : other).find((c) => c.includes(SHADDA)), plain = crowned ? other : own;
+        return (plain.some((c) => c[0] === base) ? 4 : 0) + (mine && plain.includes(bare(mine)) ? 2 : 0)
+          - Math.abs(own.length - other.length) + (strip(word) === strip(item.display) ? 3 : 0);
+      };
+      // Allah's name is read here, but is never the card marked wrong.
+      return this.real.filter((item) => norm(item.display).includes(SHADDA) !== crowned && !/[ٱل]لله$/u.test(strip(item.display)) && strip(item.display) !== "لله" && Math.abs(clusters(item.display).length - own.length) <= 2)
+        .map((item) => ({ item, s: score(item) })).sort((a, b) => b.s - a.s).map((entry) => entry.item);
     }
     next() {
       if (this.round >= this.queue.length) return this.finish();
       const t = this.queue[this.round];
       const token = this.beginRound(t);
       this.roundProfile = profile(this.ctx, t, "syllable");
-      const other = this.twin(t.display);
-      if (!other || norm(other) === norm(t.display)) { this.round += 1; return this.next(); }
+      const all = this.rivals(t.display), alike = all.filter((item) => this.sameLetter(t.display, item.display));
+      const near = (alike.length ? alike : all).slice(0, 3);
+      const alternate = near.find((item) => !this.shown.has(item.id)) || near[0];
+      if (!alternate) { this.round += 1; return this.next(); }
+      const other = alternate.display;
+      this.shown.add(alternate.id);
       this.choiceCeiling = 2; // Crown/no-crown is always a two-choice contrast.
       this.offered = shuffle([norm(t.display), norm(other)]);
-      const alternate = this.pool.find((item) => displayKey(item) === norm(other));
-      this.choiceRecords = this.offered.map((display) => ({ display, id: display === norm(t.display) ? t.id : alternate?.id }));
+      this.choiceRecords = this.offered.map((display) => ({ display, id: display === norm(t.display) ? t.id : alternate.id }));
       const crownWord = norm(t.display).includes(SHADDA) ? norm(t.display) : norm(other);
       this.previewBase = clusters(crownWord).find((cluster) => cluster.includes(SHADDA))?.[0] || null;
       const previewFriend = this.previewBase && F()?.FRIENDS?.[this.previewBase]
