@@ -224,6 +224,7 @@
       this.initAmbient();
       this.initTouchFeedback();
       this.initReach();
+      this.initRestingHand();
       this.initPlaytest();
       this.initRescue();
       this.showLoading();
@@ -269,7 +270,8 @@
       const NEVER = ".lg-topbar, .lg-grownup-dot, canvas, .trace-guided, .studio-canvas, .gu-scroll, input, select, textarea, [aria-disabled=true], .drawing-choice";
       if (typeof this.root?.addEventListener !== "function") return;
       this.root.addEventListener("click", (e) => {
-        if (!e.isTrusted || e.detail === 0 || !e.target?.closest) return;
+        if (e.besideRestingHand) { /* a real finger, see initRestingHand */ }
+        else if (!e.isTrusted || e.detail === 0 || !e.target?.closest) return;
         if (e.target.closest(AIM) || e.target.closest(NEVER)) return;
         const scope = e.target.closest("dialog") || this.root;
         const reach = this.sprout ? 52 : this.gentle ? 44 : 32;
@@ -314,6 +316,66 @@
     // so a grown-up watching a child can see afterwards where it got hard.
     // `?playtest=report` shows the summary. Off unless asked for; nothing is
     // sent anywhere.
+    // Small children rest a wrist or a holding thumb on the glass. The browser
+    // then sends no click for any other finger, and calls it "not primary", so
+    // every button, piece and pen was dead until the hand lifted (2026-12-31).
+    // A finger that lands beside a touch which has been lying still is treated
+    // as the only one: it may drag and draw, and its tap becomes a click.
+    // Two fingers landing together are left alone, as before.
+    initRestingHand() {
+      const page = globalThis.document;
+      if (typeof page?.addEventListener !== "function" || typeof page.elementFromPoint !== "function") return;
+      const RESTING_MS = 300, STILL = 16, TAP_MS = 900;
+      const touches = new Map();
+      let made = null;
+      const asOnly = (e) => { try { Object.defineProperty(e, "isPrimary", { value: true, configurable: true }); } catch {} };
+      const down = (e) => {
+        if (e.pointerType !== "touch") return;
+        // A primary touch means no other one is left, even if its end was lost.
+        if (e.isPrimary) touches.clear();
+        const now = Date.now();
+        const others = [...touches.values()];
+        const beside = !e.isPrimary && others.length > 0 && others.filter((t) => !t.beside).every((t) => !t.moved && now - t.at >= RESTING_MS) && !others.some((t) => t.beside);
+        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, moved: false, beside });
+        if (beside) asOnly(e);
+      };
+      const move = (e) => {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > STILL) t.moved = true;
+        if (t.beside) asOnly(e);
+      };
+      const up = (e) => {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        touches.delete(e.pointerId);
+        if (!t.beside) return;
+        asOnly(e);
+        if (e.type !== "pointerup" || t.moved || Date.now() - t.at > TAP_MS) return;
+        const { clientX, clientY } = e;
+        const target = page.elementFromPoint(clientX, clientY);
+        if (!target || !this.root.contains(target)) return;
+        const tap = made = { x: clientX, y: clientY, at: Date.now(), sent: false };
+        setTimeout(() => {
+          if (made !== tap || !target.isConnected) return;
+          tap.sent = true;
+          const click = new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: 1, clientX, clientY });
+          click.besideRestingHand = true;
+          target.dispatchEvent(click);
+        }, 0);
+      };
+      page.addEventListener("pointerdown", down, true);
+      page.addEventListener("pointermove", move, true);
+      page.addEventListener("pointerup", up, true);
+      page.addEventListener("pointercancel", up, true);
+      // Should a browser send its own click after all, the child gets one, not two.
+      page.addEventListener("click", (e) => {
+        if (!e.isTrusted || !made || Date.now() - made.at > 400 || Math.hypot(e.clientX - made.x, e.clientY - made.y) > STILL) return;
+        if (made.sent) { e.preventDefault(); e.stopImmediatePropagation(); }
+        made = null;
+      }, true);
+    }
+
     initPlaytest() {
       let mode = null;
       try { mode = new URLSearchParams(location.search).get("playtest"); } catch {}
