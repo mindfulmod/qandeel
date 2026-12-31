@@ -184,9 +184,10 @@
       if (step === "body") this.root.querySelector(".ws-built-body").innerHTML = bodyOf(c).map((d) => `<path class="ws-in" d="${d}" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" data-ribbon/>`).join("");
       else this.root.querySelector(".ws-built-dots").innerHTML = dotsOf(c).map(([x, y]) => `<circle class="ws-in" cx="${x}" cy="${y}" r="7" fill="${INK}"/>`).join("");
     }
+    want() { return this.step === "body" ? bodyKey(this.target) : dotKey(this.target); }
     pick(i, btn, phase = this.phaseId) {
       if (!this.alive || phase !== this.phaseId || this.busy || !this.choices?.[i] || !btn || btn.disabled) return false;
-      const want = this.step === "body" ? bodyKey(this.target) : dotKey(this.target);
+      const want = this.want();
       const right = this.choices[i].key === want;
       if (!right) {
         this.missed = true;

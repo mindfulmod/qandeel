@@ -53,7 +53,7 @@
     ${dais()}${leaves(54,318,.45)}${leaves(546,318,-.45)}
   `);}
   // The hatch island; the woven nest itself is drawn with the egg (LettersArt.egg).
-  function nest(){return svg(`<path d="M17 332Q110 254 299 283Q469 263 584 332Q518 405 296 409Q82 405 17 332Z" fill="#b7e779"/><path d="M31 354Q292 415 572 353Q505 417 297 420Q101 416 31 354Z" fill="#4e9677"/>${leaves(100,203,1.2)}${leaves(500,203,-1.2)}`);}
+  function nest(){return svg(`<path d="M17 332Q110 254 299 283Q469 263 584 332Q518 405 296 409Q82 405 17 332Z" fill="#7fce54"/><path d="M31 354Q292 415 572 353Q505 417 297 420Q101 416 31 354Z" fill="#4e9677"/>${leaves(100,203,1.2)}${leaves(500,203,-1.2)}`);}
   function lesson(){return svg(`
     <path d="M50 352V180Q49 26 300 22Q551 26 550 180V352Z" fill="#ccfbef" opacity=".52"/>
     <path d="M65 349V182Q65 50 300 46Q535 50 535 182V349" fill="none" stroke="#e5dcc8" stroke-width="8"/>

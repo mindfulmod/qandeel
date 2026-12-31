@@ -125,8 +125,12 @@
     const body = paths.map((d) => `<path class="lf-ink" d="${d}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" data-ribbon/>`).join("")
       + paths.map((d) => `<path class="lf-fill" d="${d}" fill="none" stroke="${f.fill}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" data-ribbon/>`).join("")
       + dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.4" fill="${INK}"/><circle class="lf-fill-dot" cx="${x}" cy="${y}" r="3.6" fill="${f.dot || f.fill}"/>`).join("");
+    // One letter shape (2026-12-31): the bare letter is the Quran's own script,
+    // the same as on the meeting sign. The thick body is only ever a friend.
+    const shift = ns.LettersArt?.inkShift?.(char, 74) || { dx: 0, dy: 24 };
+    const type = `<text class="lf-type" data-fit-box="50,50,88,84,78" x="${(50 + shift.dx).toFixed(1)}" y="${(50 + shift.dy).toFixed(1)}" text-anchor="middle" font-family="'Amiri Quran', serif" font-size="74" fill="${INK}" direction="rtl">${char}</text>`;
     const cls = mode === "full" ? "" : ` is-${mode}`;
-    return `<svg class="lf${cls}" data-friend="${char}" viewBox="-6 -6 112 112" width="${size}" height="${size}" ${label ? `role="img" aria-label="${f.en}"` : 'aria-hidden="true"'}><g class="lf-dress lf-back">${f.back || ""}</g><g class="lf-body">${body}</g><g class="lf-dress lf-front">${f.front || ""}</g></svg>`;
+    return `<svg class="lf${cls}" data-friend="${char}" viewBox="-6 -6 112 112" width="${size}" height="${size}" ${label ? `role="img" aria-label="${f.en}"` : 'aria-hidden="true"'}><g class="lf-dress lf-back">${f.back || ""}</g><g class="lf-body">${body}</g><g class="lf-dress lf-front">${f.front || ""}</g>${type}</svg>`;
   }
 
   // How much of the friend a letter still needs, from the Brain's friend skill:

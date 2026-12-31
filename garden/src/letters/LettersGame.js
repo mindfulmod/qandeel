@@ -2257,8 +2257,9 @@
       const weather = Art.weatherFor ? Art.weatherFor() : "clear";
       this.root.dataset.weather = weather;
       this.sound?.setRain?.(weather === "drizzle" && !!this.landBed);
-      this.root.innerHTML = `${garden || pond ? ns.LettersGardenArt.backdrop(stage) : Art.backdrop(undefined, activityLand)}<div class="lg-screen ${className}">${Art.weatherLayer ? Art.weatherLayer(weather) : ""}${Art.seasonLayer ? Art.seasonLayer(this.season()) : ""}${Art.yearLayer ? Art.yearLayer(Art.yearSeason(new Date(), this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south")) : ""}${inner}</div>`;
+      this.root.innerHTML = `${garden || pond ? (Art.storybook || ns.LettersGardenArt.backdrop)(activityLand) : (Art.storybook || Art.backdrop)(activityLand)}<div class="lg-screen ${className}">${Art.weatherLayer ? Art.weatherLayer(weather) : ""}${Art.seasonLayer ? Art.seasonLayer(this.season()) : ""}${Art.yearLayer ? Art.yearLayer(Art.yearSeason(new Date(), this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south")) : ""}${inner}</div>`;
       const screenEl = this.root.querySelector(".lg-screen");
+      ns.StoryStars?.mount(screenEl);
       // Encouragement pass (v57): every child gets idle help, not only gentle
       // mode — a quiet child is often a stuck child. Gentle: 8s, twice; else 14s, once.
       if (className === "lg-play") this.watchIdlePrompt(screenEl, this.gentle || this.sprout ? 8000 : 14000, this.gentle || this.sprout ? 2 : 1);
@@ -3881,9 +3882,12 @@
         cardEl.hidden = false;
         cardEl.classList.add("is-born");
         el.querySelector(".meet-hear").hidden = false;
-        el.querySelector(".meet-next").hidden = false;
         sayWithMe();
         friendArrives(2300);
+        // One thing at a time: hear the letter, meet its friend, and only then
+        // the way forward. The arrow used to arrive first and ask to be pressed.
+        const hasFriend = !!ns.LetterFriends?.FRIENDS?.[card.display];
+        setTimeout(() => { const next = el.querySelector(".meet-next"); if (el.isConnected && next) { next.hidden = false; next.classList.add("is-arriving"); } }, hasFriend ? 4300 : 2400);
       };
       // Letter Friends (v26): after the letter speaks, its friend arrives —
       // wearing the letter as its body — calls once and says its name.
@@ -4006,7 +4010,7 @@
         setTimeout(() => { if (el.isConnected) speakCard(); }, 500);
       } else {
         const bud = el.querySelector(".meet-bud");
-        if (s.meetIndex === 0 && !this.progress.done.length) this.teachAction(el, { source: bud, type: "tap", automatic: true });
+        if (s.meetIndex === 0 && this.progress.done.length < 3) this.teachAction(el, { source: bud, type: "tap", automatic: true });
         bud.addEventListener("click", () => {
           if (bud.disabled || !el.isConnected) return;
           bud.disabled = true;
@@ -4406,6 +4410,9 @@
       catch (error) { console.error("Letter Garden: game failed to start", gameName, error); this.game = null; return this.renderMissingItems(); }
       this.rescue = { stage, go: () => this.renderMissingItems() };
       this.unmountActivityArt=ns.LettersActivityArt?.mount(stage,gameName);
+      const shownGame=this.game;
+      ns.FirstShow?.start({kind:gameName,game:shownGame,stage,control:el.querySelector('.lg-action-help'),automatic:ctx.firstActionDemo,
+        teach:options=>this.teachAction(el,options),alive:()=>el.isConnected&&this.game===shownGame});
     }
 
     finishGame(slips) {
@@ -4859,13 +4866,13 @@
       const s=this.session;
       if(!s?.world || !(s.items||s.world.items()).length)return back?.();
       const actionHelpLabel = { LetterFishing: 'Show me how to catch a fish', DotNests: 'Show me how to find a nest',
-        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to lift a water gate' }[kind];
+        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to lift a water gate' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
       const practiceHelp = actionHelpLabel ? `<button class="lg-action-help" type="button" aria-label="${actionHelpLabel}" hidden>${ns.LettersActionCue?.hand || ''}</button>` : '';
       const firstActionVisit = !!actionHelpLabel && (() => {
         const tried = this.loadJSON(TRIED_KEY, []);
         return !Array.isArray(tried) || !tried.includes(kind);
       })();
-      const el=this.screen('lg-play',`${this.topBar()}${options.chrome||''}<div class="practice-heading">${kind==='Feed'?'':this.petSVG(76)}<button class="practice-replay" type="button" aria-label="Hear the letter again"></button>${practiceHelp}</div><div class="practice-stage"></div>`);
+      const el=this.screen('lg-play',`${this.topBar()}${options.chrome||''}<div class="practice-heading">${kind==='Feed'?'':this.petSVG(76)}<button class="practice-replay" type="button" aria-label="Hear the letter again"></button>${practiceHelp}${kind==='Feed'||kind==='Workshop'?'<span class="play-dots" hidden></span>':''}</div><div class="practice-stage"></div>`);
       if(options.chrome)el.classList.add('ga-playing');
       el.dataset.activity=kind==='Feed'?'feed':kind==='Workshop'?'build':kind==='LetterDelivery'?'delivery':kind==='DotGarden'?'dots':kind==='WaterGarden'?'water':kind==='LetterHunt'?'hunt':kind==='SoundLab'?'lab':kind==='LetterStudio'?'studio':kind==='GardenTogether'?'together':kind==='LetterBalloons'?'balloons':kind==='FriendFind'?'friend':kind==='FriendBook'?'friend-book':ns.BookGames?.KINDS?.includes(kind)?`book-${kind.toLowerCase()}`:kind==='SandTable'?'sand':kind==='LivingBook'?'living-book':ns.PuzzleGames?.KINDS?.includes(kind)||ns.ShadowGames?.KINDS?.includes(kind)||ns.WorkshopGames?.KINDS?.includes(kind)?`puzzle-${kind.toLowerCase()}`:kind==='HatShop'?'hats':ns.WordGames?.KINDS?.includes(kind)?`word-${kind.toLowerCase()}`:ns.ToyBoxGames?.KINDS?.includes(kind)||ns.LookGames?.KINDS?.includes(kind)?`toy-${kind.toLowerCase()}`:'practice';
       if(kind==='LetterDelivery'||kind==='GardenTogether'||kind==='FriendBook'||kind==='LivingBook')el.querySelector('.practice-heading').hidden=true;
@@ -4902,14 +4909,18 @@
         } : {}),
         strength:ns.LettersStrength,supportedItemIds:[],
         reducedMotion:()=>this.prefersReducedMotion(),petArt:()=>this.petSVG(140,'open'),
+        setRoundProgress:(current,total)=>{const dots=el.querySelector('.practice-heading .play-dots');if(dots)dots.innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<current-1?'is-done':i===current-1?'is-on':''}"></i>`).join('');},
         petHue:this.pet?.hue ?? 200,
         canListen:()=>this.canSpeak(),
         onFreePlay:()=>{replay.hidden=true;},
         prompt:item=>{current=item;
           if(kind==='LetterStudio')replay.hidden=!item;
           learning?.beginPrompt(item,{activity:kind,skill:ns.LettersLearning?.skillFor(item,kind==='Workshop'?'build':kind)});
-          if(kind==='Workshop' && item)replay.innerHTML=`<svg viewBox="0 0 120 80" aria-hidden="true"><text x="60" y="40" text-anchor="middle" font-family="Amiri Quran, serif" font-size="42" fill="#4a3620" data-fit-box="60,40,94,52,42">${item.display}</text></svg>`;
-          else if(item)replay.textContent=item.display;else replay.innerHTML=Art.icon('speaker',32);
+          // The letter is drawn to fit, never typed: Amiri's tall line box used to
+          // push ع and م out through the bottom of the bubble.
+          if(item){const long=[...item.display.replace(/[\u064b-\u0652\u0670]/g,'')].length,size=long<=1?62:long<=3?50:36,ink=Art.inkShift?.(item.display,size)||{dx:0,dy:size/3};
+            replay.innerHTML=`<svg class="practice-glyph" viewBox="0 0 120 80" aria-hidden="true"><text x="${(60+ink.dx).toFixed(1)}" y="${(40+ink.dy).toFixed(1)}" text-anchor="middle" font-family="Amiri Quran, serif" font-size="${size}" fill="#4a3620" direction="rtl" data-fit-box="60,40,112,72,${size}">${item.display}</text></svg><span class="play-bubble-icon">${Art.icon?.('speaker',22)||''}</span>`;}
+          else replay.innerHTML=Art.icon('speaker',32);
         },
         say:item=>{if(kind!=='Workshop')current=item;return this.sayForLearning(item);},
         reportOutcome:outcome=>{if(!el.isConnected||practiceFinished||practiceCancelled)return null;if((kind==='Feed'||kind==='Workshop')&&outcome.correct===true){this.actionCue?.destroy();this.actionCue=null;}if(kind!=='Feed'&&kind!=='Burst')friend?.react?.(outcome);const accepted=learning?.report(outcome);if(accepted){if((accepted.correct===false||accepted.assisted)&&!ctx.supportedItemIds.includes(accepted.itemId))ctx.supportedItemIds.push(accepted.itemId);options.onOutcome?.(accepted);}return accepted;},
@@ -4971,6 +4982,8 @@
       else this.game=new ns.GardenPractice[kind](ctx);
       }catch(error){console.error('Letter Garden: toy failed to start',kind,error);this.game=null;return (back||(()=>this.renderPracticeGarden()))();}
       practiceGame=this.game;
+      ns.FirstShow?.start({kind,game:this.game,stage:ctx.stage,control:el.querySelector('.lg-action-help'),automatic:firstActionVisit,
+        teach:options=>this.teachAction(el,options),onShow:()=>learning?.assist?.(),alive:()=>el.isConnected&&!practiceFinished&&!practiceCancelled&&this.game===practiceGame});
       this.rescue={stage:ctx.stage,go:()=>ctx.cancel()};
       if(kind==='Workshop'||kind==='Feed')this.unmountActivityArt=ns.LettersActivityArt?.mount(ctx.stage,kind==='Feed'?'feed':'build');
       else if(['toytable','storybook','naturetable','tailor'].includes(ns.LettersActivityArt?.familyFor(kind))){ctx.stage.dataset.toyFamily=ns.LettersActivityArt.familyFor(kind);this.unmountActivityArt=ns.LettersActivityArt.mount(ctx.stage,kind);}

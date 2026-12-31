@@ -143,7 +143,7 @@
   // em box (ط rides high, م hangs low), so the tile measures each string's
   // real ink (Art.inkShift, canvas TextMetrics) and places the baseline so
   // the visible glyph — not the em box — sits dead centre.
-  function glyphText(display, { fill = "#23253f", maxSize = 44, fitWidth = 72, fitHeight = 62, scaleByLength = true } = {}) {
+  function glyphText(display, { fill = "#4a3620", maxSize = 44, fitWidth = 72, fitHeight = 62, scaleByLength = true } = {}) {
     const latin = !isArabic(display);
     const len = [...display.replace(DIACRITICS, "")].length;
     const size = latin
@@ -186,15 +186,17 @@
   // v58: maxSize 42 → 54. At 42 a single letter filled about a third of its
   // tile (≈22–24px on a small phone); above 42 the glyph is fitted to the
   // tile's face, so long words still never spill.
-  function workshopTile(display, material = "wood", maxSize = 54) {
+  // Storybook (2026-12-31): every letter card is the same picture frame, paper in
+  // honey wood. A leaf in the corner marks the cards that belong to a garden bed.
+  function workshopTile(display, material = "wood", maxSize = 60) {
     const leaf = material === "leaf";
     return `<svg viewBox="-52 -54 104 110" aria-hidden="true">
-      <path d="M-45-31Q-45-47-29-47H31Q45-47 45-31V31Q45 47 29 47H-29Q-45 47-45 31Z" fill="${leaf?'#4e9677':'#a89478'}" stroke="#4a3620" stroke-width="3"/>
-      <rect x="-40" y="-43" width="80" height="84" rx="16" fill="${leaf?'#b7e779':'#e5dcc8'}"/>
-      <rect x="-35" y="-35" width="70" height="70" rx="13" fill="#fffaf0"/>
-      <path d="M-28-39H26" stroke="#fffdf7" stroke-width="3" stroke-linecap="round"/>
-      ${glyphText(display,{maxSize,scaleByLength:maxSize<=42,fitWidth:maxSize>42?62:72,fitHeight:maxSize>42?56:62})}
-      ${leaf?'<path d="M30 43Q18 36 24 34Q32 32 34 41Q40 31 43 35Q44 40 34 44" fill="#2f5c46"/>':'<path d="M-28 44H24" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/>'}
+      <rect x="-48" y="-44" width="96" height="98" rx="20" fill="#4a3620"/>
+      <rect x="-48" y="-51" width="96" height="98" rx="20" fill="#c69434" stroke="#4a3620" stroke-width="3"/>
+      <path d="M-34-47.5H34" stroke="#ffe49a" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-40" y="-43" width="80" height="82" rx="13" fill="#fffdf7" stroke="#4a3620" stroke-width="2.4"/>
+      <g transform="translate(0 -2)">${glyphText(display,{maxSize,scaleByLength:maxSize<=42,fitWidth:70,fitHeight:maxSize>42?68:62})}</g>
+      ${leaf?'<path d="M30 46Q18 39 24 37Q32 35 34 44Q40 34 43 38Q44 43 34 47" fill="#4e9677" stroke="#4a3620" stroke-width="1.6"/>':''}
     </svg>`;
   }
 

@@ -462,32 +462,21 @@
   // left for Arabic — with a little reed pen travelling the edge.
   function letterSign({ hue = 150, label = "", latin = false, size = 230 } = {}) {
     const id = gradId();
-    const p = sprigPalette(hue);
     const len = [...(label || "").replace(/[ً-ْٰٓ-ٟؐ-ؚۖ-ۭ]/g, "")].length;
-    const fontSize = latin ? Math.min(70, 400 / Math.max(4, len)) : len <= 1 ? 118 : len <= 3 ? 88 : len <= 5 ? 64 : 42;
+    const fontSize = latin ? Math.min(70, 400 / Math.max(4, len)) : len <= 1 ? 158 : len <= 3 ? 116 : len <= 5 ? 78 : 50;
     const s = inkShift(label || "", fontSize, latin);
-    const cx = 125, cy = 130;
+    const cx = 125, cy = 128;
     return `
-    <svg class="art-blob art-sign" data-dir="${latin ? "ltr" : "rtl"}" viewBox="0 0 250 280" width="${size}" height="${size * 1.12}" aria-hidden="true">
-      <defs><clipPath id="${id}"><rect class="sign-wipe" x="24" y="40" width="202" height="196"/></clipPath></defs>
-      <ellipse cx="125" cy="270" rx="86" ry="8" fill="${SHADOW}"/>
-      <!-- 2026-10-18 (construction detail): a real easel — splayed front
-           legs, a back leg, a crossbar, and a chalk tray under the board. -->
-      <path d="M125 30L125 262" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M125 30L125 262" stroke="#70501b" stroke-width="10" stroke-linecap="round"/>
-      <path d="M100 20L62 266M150 20L188 266" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M100 20L62 266M150 20L188 266" stroke="#c69434" stroke-width="10" stroke-linecap="round"/>
-      <path d="M98 26L64 250M152 26L186 250" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-      <path d="M76 252H174" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M76 252H174" stroke="#c69434" stroke-width="4" stroke-linecap="round"/>
-      <rect x="12" y="38" width="226" height="196" rx="28" fill="${p.clothDark}"/>
-      <rect x="12" y="30" width="226" height="196" rx="28" fill="#fffdf7" stroke="${INK}" stroke-width="6"/>
-      <rect x="28" y="46" width="194" height="164" rx="18" fill="#fffaf0"/>
-      <path d="M44 196H206" stroke="${p.body}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M40 54H150" stroke="#fffdf7" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
-      <g transform="translate(125 26)">${sproutArt(1.35, p.leaf, p.leafDark)}</g>
-      <rect x="26" y="218" width="198" height="14" rx="7" fill="#c69434" stroke="${INK}" stroke-width="3"/><path d="M36 222H120" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/>
-      <rect x="150" y="210" width="26" height="9" rx="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="2.4"/><rect x="182" y="210" width="20" height="9" rx="4.5" fill="${p.body}" stroke="${INK}" stroke-width="2.4"/>
-      <rect x="52" y="206" width="30" height="13" rx="4" fill="#ee806f" stroke="${INK}" stroke-width="2.4"/><rect x="52" y="206" width="12" height="13" rx="4" fill="#fffaf0" stroke="${INK}" stroke-width="2.4"/>
+    <svg class="art-blob art-sign" data-dir="${latin ? "ltr" : "rtl"}" viewBox="0 0 250 268" width="${size}" height="${size * 1.072}" aria-hidden="true">
+      <!-- Storybook (2026-12-31): the letter's own picture frame, paper in
+           honey wood. The letter is the only thing on it. -->
+      <defs><clipPath id="${id}"><rect class="sign-wipe" x="22" y="22" width="206" height="212"/></clipPath></defs>
+      <rect x="4" y="16" width="242" height="248" rx="38" fill="${INK}"/>
+      <rect x="4" y="4" width="242" height="248" rx="38" fill="#c69434" stroke="${INK}" stroke-width="4"/>
+      <path d="M34 10H216" stroke="#ffe49a" stroke-width="4" stroke-linecap="round"/>
+      <rect x="17" y="18" width="216" height="220" rx="26" fill="#fffdf7" stroke="${INK}" stroke-width="3"/>
       <g clip-path="url(#${id})">
-        <text class="sign-ink" data-fit-box="${cx},${cy},176,128,${fontSize}" x="${(cx + s.dx).toFixed(1)}" y="${(cy + s.dy).toFixed(1)}" text-anchor="middle"
+        <text class="sign-ink" data-fit-box="${cx},${cy},184,178,${fontSize}" x="${(cx + s.dx).toFixed(1)}" y="${(cy + s.dy).toFixed(1)}" text-anchor="middle"
           font-family="${latin ? LATIN_FONT : AMIRI}" font-size="${fontSize}" fill="${INK}" ${latin ? "" : `direction="rtl"`}>${label}</text>
       </g>
       ${(() => {
@@ -504,7 +493,7 @@
             ? `<circle cx="${st.dot[0]}" cy="${st.dot[1]}" r="4.6" fill="${INK}" style="--d:${delay.toFixed(2)}s"/>`
             : `<path d="${st.d}" pathLength="100" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="--d:${delay.toFixed(2)}s"/>`;
         }).join("");
-        return `<g class="sign-strokes" style="--t:${t.toFixed(2)}s" transform="translate(57 62) scale(1.36)">${parts}</g>`;
+        return `<g class="sign-strokes" style="--t:${t.toFixed(2)}s" transform="translate(33 36) scale(1.84)">${parts}</g>`;
       })()}
       <g class="sign-pen" transform="translate(${latin ? 30 : 220} 120)">
         <path d="M0 0L10-34L16-32L6 2Z" fill="#c69434" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -660,12 +649,14 @@
 
   const PHASES = {
     morning: { hi: "#ffe49a", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
-    day: { hi: "#62cdf4", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
+    day: { hi: "#96ecff", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
     sunset: { hi: "#ffa798", lo: "#e5dcc8", far: "#b7e779", mid: "#7fce54", near: "#4e9677", accent: "#ee806f" },
     night: { hi: "#34375f", lo: "#6064a0", far: "#4e9677", mid: "#2f5c46", near: "#2f5c46", accent: "#f3c955" },
   };
 
-  function dayPhase(hour = new Date().getHours()) {
+  // 2026-12-31 (storybook): the garden is one sunny book at any hour. Following
+  // the clock turned every page dark and muddy at bedtime, when children play.
+  function dayPhase(hour = 12) {
     if (hour >= 5 && hour < 10) return "morning";
     if (hour >= 10 && hour < 16) return "day";
     if (hour >= 16 && hour < 19) return "sunset";
@@ -928,6 +919,23 @@
     if (kind === "autumn") return `<div class="lg-year" data-year="autumn" aria-hidden="true">${fall(7, (i) => `<svg viewBox="-10 -8 20 16"><path d="M-8 0Q0-8 8 0Q0 8-8 0Z" fill="${["#e8743c", "#f3c955", "#c25a49"][i % 3]}" stroke="#70501b" stroke-width="1.6"/><path d="M-6 0H6" stroke="#70501b" stroke-width="1.6"/></svg>`)}</div>`;
     if (kind === "winter") return `<div class="lg-year" data-year="winter" aria-hidden="true">${fall(12, () => `<svg viewBox="-6 -6 12 12"><circle r="4" fill="#fffdf7" stroke="#ccfbef" stroke-width="1.6"/></svg>`)}</div>`;
     return "";
+  }
+
+  // The storybook page behind every learning screen and menu: open sky, two
+  // clouds and three quiet hills. Nothing here can be tapped, counted or read,
+  // so the letter is always the most detailed thing on the page.
+  function storybook(biome = "meadow") {
+    const id = gradId();
+    const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 40Q-8 40 -8 26Q-6 12 12 14Q18 -4 38 0Q54 4 56 16Q74 12 78 26Q80 40 64 40Z" fill="#fffaf0"/></g>`;
+    return `
+    <svg class="art-backdrop art-storybook" data-biome="${BIOMES.includes(biome) ? biome : "meadow"}" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#96ecff"/><stop offset="0.72" stop-color="#ccfbef"/></linearGradient></defs>
+      <rect x="-400" y="0" width="1600" height="600" fill="url(#${id})"/>
+      <g class="art-clouds">${cloud(150, 92, 1)}${cloud(270, 176, .6)}${cloud(628, 118, 1.05)}</g>
+      <path d="M-400 420Q-120 330 170 362Q400 388 560 350Q760 312 1200 380V600H-400Z" fill="#b7e779"/>
+      <path d="M-400 470Q-60 400 210 446Q470 490 800 428Q1000 400 1200 452V600H-400Z" fill="#7fce54" opacity=".55"/>
+      <path d="M-400 548Q0 486 330 528Q620 562 1200 500V600H-400Z" fill="#7fce54"/>
+    </svg>`;
   }
 
   function backdrop(phase = dayPhase(), biome = "meadow") {
@@ -1562,7 +1570,7 @@
   }
 
   ns.LettersArt = {
-    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
+    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
     inkShift, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };
