@@ -451,3 +451,7 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 /* The loading seeds read as seeds, and the who-is-playing pets fill their card. */
 .lg-app.lg-app .loading-seeds i { width: 14px; height: 14px; border: 2.4px solid var(--sb-ink); background: #f3c955; }
 .lg-app.lg-app .who-pet > .art-pet { transform: scale(1.22); }
+.lg-app.lg-app .studio-canvas { clip-path: inset(0 round 12px); }
+/* A letter's breathing friend stays inside its own circle. In Safari it cut
+   the tip off the tail of jeem behind it, on most first showings. */
+.lg-app.lg-app .meet-friend { contain: paint; }
