@@ -303,3 +303,13 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .lg-party .party-actions { gap: 10px; }
   .lg-app.lg-app.lg-app .lg-party .party-actions .party-next { min-width: 76px; width: 76px; min-height: 68px; height: 68px; }
 }
+
+/* ---------- quick find: two letters just met, "which one did you hear?" ---------- */
+.lg-app.lg-app.lg-app .lg-meet .find-row { display: flex; justify-content: center; align-items: center; gap: 18px; width: 100%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(88vw, 520px); aspect-ratio: auto; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece { flex: 0 1 50%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 200ms ease-out, transform 140ms ease-out; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece > svg { display: block; width: 100%; height: auto; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece:active { transform: scale(.96); }
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { opacity: .45; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-found { filter: drop-shadow(0 0 14px #f3c955); }
+@media (max-height: 520px) and (orientation: landscape) { .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(56vw, 120vh); } }

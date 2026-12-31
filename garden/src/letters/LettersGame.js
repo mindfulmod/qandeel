@@ -3812,6 +3812,105 @@
       }, reduced ? 0 : 700);
     }
 
+    meetTrail(s) {
+      return s.world.meet.map((m, i) => i < s.meetIndex
+            // Letters already met ride along as little seed tags; later ones stay unopened seeds.
+            ? `<i class="is-met">${(() => { const lat = !/[؀-ۿ]/.test(m.display), fs = lat ? 16 : 24, sh = Art.inkShift ? Art.inkShift(m.display, fs, lat) : { dx: 0, dy: 0 };
+                return `<svg viewBox="0 0 36 30" width="36" height="30" aria-hidden="true"><text x="${(18 + sh.dx).toFixed(1)}" y="${(15 + sh.dy).toFixed(1)}" text-anchor="middle" font-family="${lat ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${fs}" fill="#4a3620" ${lat ? "" : 'direction="rtl"'}>${m.display}</text></svg>`; })()}</i>`
+            : `<i class="${i === s.meetIndex ? "is-on" : ""}"></i>`).join("");
+    }
+
+    // Quick find (2026-12-31): two letters met, then "which one did you hear?"
+    // before any more arrive. A child used to sit through every new letter of a
+    // chapter before doing anything with one. Recalling a letter straight after
+    // meeting it helps it stay, and small groups are easier to hold.
+    // It is part of the introduction, never a test: no stars, no saved verdict
+    // (an answer seconds after hearing the letter says nothing about memory),
+    // and one miss is enough to show the way.
+    quickFindPair(s) {
+      const n = s.meetIndex, meet = s.world.meet;
+      if (s.world.kind !== "letters" || this.progress.done.includes(s.world.id)) return null;
+      if (n < 2 || (n % 2 && n < meet.length)) return null;
+      const pair = meet.slice(n - 2, n);
+      // It is asked by ear. With the sound off there is no question to answer.
+      return pair.every((card) => this.canSpeak(card)) ? pair : null;
+    }
+
+    renderQuickFind(pair, then) {
+      const s = this.session;
+      const mixed = (list) => (Math.random() < 0.5 ? list.slice() : list.slice().reverse());
+      const shown = mixed(pair), asks = mixed(pair);
+      const el = this.screen(
+        "lg-meet",
+        `${this.topBar()}
+        <div class="meet-stage lg-panel"><div class="meet-display"><div class="find-row" dir="rtl">
+          ${shown.map((c) => `<button type="button" class="find-piece" aria-label="${c.display}">${(Art.letterSign || Art.blobCard)({ hue: s.world.hue, label: c.display, latin: false })}</button>`).join("")}</div></div>
+          ${this.journeyRoute()}
+          <div class="meet-dots meet-trail" aria-hidden="true">${this.meetTrail(s)}</div>
+          <div class="meet-nav">
+            <button type="button" class="lg-round-btn meet-hear adventure-companion" aria-label="Hear the letter again">${this.petSVG(66)}<span>${Art.icon("speaker", 20)}</span></button>
+            <button type="button" class="lg-big-btn meet-next" aria-label="Continue" hidden>${Art.icon("next", 40)}</button>
+          </div>
+        </div>`,
+      );
+      this.wireTopBar(el);
+      const pieces = [...el.querySelectorAll(".find-piece")];
+      const companion = this.sceneRig(el.querySelector(".adventure-companion"));
+      const live = () => el.isConnected && this.session === s;
+      let turn = 0, settled = false;
+      const answer = () => pieces[shown.indexOf(asks[turn])];
+      const showWay = () => { if (live() && !settled && answer()) this.feel?.point?.(answer()); };
+      const ask = () => {
+        if (!live() || !asks[turn]) return;
+        const asked = turn;
+        // A question that could not be heard is shown instead.
+        this.sayForLearning(asks[turn]).then((heard) => { if (!heard && turn === asked && !this.canSpeak(asks[asked])) showWay(); });
+      };
+      this.onLearningSoundChange = () => { if (!this.sound.enabled) showWay(); };
+      const begin = () => {
+        settled = false;
+        pieces.forEach((piece) => { piece.classList.remove("is-found", "is-resting"); piece.classList.toggle("is-asked", piece === answer()); });
+        ask();
+      };
+      pieces.forEach((piece, i) => piece.addEventListener("click", () => {
+        if (!live()) return;
+        // Between questions, and once both are found, a letter is a toy that speaks.
+        if (settled) { if (turn >= asks.length) this.say(shown[i]); return; }
+        if (piece.classList.contains("is-resting")) return ask();
+        companion?.inspect(piece, 900);
+        if (piece !== answer()) {
+          // No miss sound: nothing here is being marked.
+          piece.classList.add("is-resting");
+          ask();
+          showWay();
+          return;
+        }
+        settled = true;
+        this.sound.play("correct");
+        piece.classList.add("is-found");
+        companion?.cheer?.();
+        this.confettiAt(piece);
+        this.say(asks[turn]);
+        turn += 1;
+        if (turn < asks.length) return void setTimeout(() => { if (live()) begin(); }, 1700);
+        const next = el.querySelector(".meet-next");
+        next.hidden = false;
+        next.classList.add("is-arriving");
+      }));
+      el.querySelector(".meet-hear").addEventListener("click", () => {
+        if (settled) return void this.say(asks[Math.min(turn, asks.length) - 1]);
+        ask();
+      });
+      el.querySelector(".meet-next").addEventListener("click", () => {
+        if (!live()) return;
+        this.sound.play("page");
+        then();
+      });
+      this.idlePoint(el, 8000, ".find-piece.is-asked:not(.is-found)");
+      setTimeout(() => { if (live()) begin(); }, 450);
+      return el;
+    }
+
     renderMeet() {
       const s = this.session;
       const card = s.world.meet[s.meetIndex];
@@ -3841,11 +3940,7 @@
           ${opener}
           <button type="button" class="meet-card" aria-label="Listen to ${card.display}" ${hidden}>${bigCard}</button></div>
           ${this.journeyRoute()}
-          <div class="meet-dots meet-trail" aria-hidden="true">${s.world.meet.map((m, i) => i < s.meetIndex
-            // Letters already met ride along as little seed tags; later ones stay unopened seeds.
-            ? `<i class="is-met">${(() => { const lat = !/[؀-ۿ]/.test(m.display), fs = lat ? 16 : 24, sh = Art.inkShift ? Art.inkShift(m.display, fs, lat) : { dx: 0, dy: 0 };
-                return `<svg viewBox="0 0 36 30" width="36" height="30" aria-hidden="true"><text x="${(18 + sh.dx).toFixed(1)}" y="${(15 + sh.dy).toFixed(1)}" text-anchor="middle" font-family="${lat ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${fs}" fill="#4a3620" ${lat ? "" : 'direction="rtl"'}>${m.display}</text></svg>`; })()}</i>`
-            : `<i class="${i === s.meetIndex ? "is-on" : ""}"></i>`).join("")}</div>
+          <div class="meet-dots meet-trail" aria-hidden="true">${this.meetTrail(s)}</div>
           <div class="meet-nav">
             <button type="button" class="lg-round-btn meet-hear adventure-companion" aria-label="Hear the letter again" ${hidden}>${this.petSVG(66)}<span>${Art.icon('speaker',20)}</span></button>
             <button type="button" class="lg-big-btn meet-next" aria-label="Continue" ${hidden}>${Art.icon("next", 40)}</button>
@@ -3966,8 +4061,10 @@
         // not re-teaching.
         if (isReplay) return this.startGame();
         s.meetIndex += 1;
-        if (s.meetIndex >= s.world.meet.length) this.startGame();
-        else this.renderMeet();
+        const go = () => (s.meetIndex >= s.world.meet.length ? this.startGame() : this.renderMeet());
+        const pair = this.quickFindPair(s);
+        if (pair) this.renderQuickFind(pair, go);
+        else go();
       });
 
       if (isReplay) {

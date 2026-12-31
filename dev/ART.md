@@ -16,6 +16,7 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **Asking:** the pet and its speech bubble, then the small hand that shows the move again.
 - **First show:** every game shows its move once before asking (`FirstShow.js` or the game's own cue).
 - **Meeting a letter:** tap the seed, hear the letter and watch it being written, meet its friend, and only then the arrow.
+- **Quick find:** after every two new letters, the two signs stand side by side and one is spoken. No stars, no miss sound; one miss rests the wrong sign and the hand shows the right one.
 - **Where it lives:** `styles/letters-storybook.css`, loaded last, owns pages, frames, buttons and bubbles. Other sheets keep scenes and motion. Put a new game's frame there.
 
 ## 1. North star
