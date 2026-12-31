@@ -87,6 +87,23 @@
     cricket: [T(0, 4200, {dur: 0.03, gain: 0.008}), T(0.06, 4200, {dur: 0.03, gain: 0.008}), T(0.12, 4200, {dur: 0.03, gain: 0.007})],
   };
 
+  // The letter speaks alone (2026-12-31). The answer's note used to start with
+  // the voice and could cover the breath that opens فِي, حِي or شِي. These say
+  // how long each answer sound can be heard, in seconds: until its gain falls
+  // to HUSH, far under the softest letter. Tones fade as in SoundSystem.tone().
+  const HUSH = 0.002, END = 0.0006, LONGEST_WAIT = 0.3;
+  const fades = (steps) => Math.max(0, ...steps.map(([kind, at, a, b]) => {
+    const { dur = 0.18, gain = 0.16 } = (kind === "tone" ? b : a) || {};
+    return gain <= HUSH ? 0 : at + 0.012 + (dur - 0.012) * Math.log(HUSH / gain) / Math.log(END / gain);
+  }));
+  const ANSWER_NOTES = {
+    streak: fades([T(0, 0, {dur: 0.18, gain: 0.12}), T(0, 0, {dur: 0.1, gain: 0.04})]),
+    correct: fades([T(0, 0, {dur: 0.16, gain: 0.12}), T(0, 0, {dur: 0.1, gain: 0.045})]),
+    wrong: fades(CUES.softwrong),
+  };
+  // What the scene is made of answers together with the note.
+  const ANSWER_MATERIALS = new Set(["ripple", "dock", "thud", "clink"]);
+
   class LettersSound {
     constructor(base, options = {}) {
       this.base = base || new ns.SoundSystem();
@@ -98,6 +115,7 @@
       this._duckTimer = null;
       this._rewardTimer = null;
       this._lastCueAt = new Map();
+      this._noteEnds = 0;
       this._now = options.now || (() => (typeof performance !== "undefined" ? performance.now() : Date.now()));
       this._setTimeout = options.setTimeout || ((fn, ms) => setTimeout(fn, ms));
       this._clearTimeout = options.clearTimeout || ((id) => clearTimeout(id));
@@ -152,6 +170,9 @@
         return;
       }
       this._unlockBeforeCue();
+      const answer = ANSWER_NOTES[name === "softwrong" ? "wrong" : name];
+      if (answer) this._holdVoice(answer);
+      else if (ANSWER_MATERIALS.has(name) && this.noteLeft() > 0.08) this._holdVoice(fades(CUES[name]));
       // "wrong" has always meant the soft miss here (v57: the curious "hm?").
       if (name === "wrong") { this._steps(CUES.softwrong); return; }
       if (CUES[name]) { this._steps(CUES[name]); return; }
@@ -281,7 +302,19 @@
     streakMelody(streak) {
       if (!this.enabled) return;
       this._unlockBeforeCue();
+      this._holdVoice(ANSWER_NOTES.streak);
       this.base.streakMelody?.(streak);
+    }
+
+    // Seconds until the answer's note has faded; the voice waits this long.
+    noteLeft() {
+      const now = this.base.ctx?.currentTime;
+      return this.enabled && now >= 0 ? Math.min(LONGEST_WAIT, Math.max(0, this._noteEnds - now)) : 0;
+    }
+
+    _holdVoice(seconds) {
+      const now = this.base.ctx?.currentTime;
+      if (now >= 0) this._noteEnds = Math.max(this._noteEnds, now + seconds);
     }
 
     _unlockBeforeCue() {

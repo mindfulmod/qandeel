@@ -194,7 +194,7 @@
       // requests keep device speech. No voice-generation service runs in game.
       this.speechTurn = 0;
       this.voice = ns.LettersVoice ? new ns.LettersVoice({
-        clips: ns.LETTER_VOICE_CLIPS || {}, getContext: () => this.sound.base?.ctx,
+        clips: ns.LETTER_VOICE_CLIPS || {}, getContext: () => this.sound.base?.ctx, waitFor: () => this.sound.noteLeft?.() || 0,
       }) : null;
       // Prime the async voice list now so the FIRST spoken prompt already
       // has the premium Arabic voices to choose from (getVoices() returns []
@@ -2196,7 +2196,7 @@
       r.el.onerror = fallback;
       // A clip that never starts (blocked, slow network) hands over quickly.
       setTimeout(() => { if (!started) fallback(); }, 2500);
-      r.playWord(item.audioPath);
+      this.afterNote(turn, () => r.playWord(item.audioPath));
       return job;
     }
 
@@ -2268,9 +2268,16 @@
         u.onstart = event => job.onstart?.(event);
         u.onend = event => job.onend?.(event);
         u.onerror = event => job.onerror?.(event);
-        speechSynthesis.speak(u);
+        this.afterNote(this.speechTurn, () => { try { speechSynthesis.speak(u); } catch (error) { job.onerror?.(error); } });
         return true;
       } catch { return false; }
+    }
+
+    // Let the answer's note fade first, unless something newer has spoken since.
+    afterNote(turn, speak) {
+      const wait = this.sound.noteLeft?.() || 0;
+      if (!(wait > 0)) return speak();
+      setTimeout(() => { if (turn === this.speechTurn) speak(); }, wait * 1000);
     }
 
     // A learning prompt is usable only after its utterance actually completes.

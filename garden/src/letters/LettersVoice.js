@@ -32,12 +32,13 @@
   }
 
   class LettersVoice {
-    constructor({ clips = {}, getContext, fetch: fetcher, timeoutMs = 3000, gapMs = 90, names = ns.LETTERS_DATA?.packs?.flatMap(pack => pack.letters.map(letter => letter.arName)) } = {}) {
+    constructor({ clips = {}, getContext, fetch: fetcher, timeoutMs = 3000, gapMs = 90, waitFor, names = ns.LETTERS_DATA?.packs?.flatMap(pack => pack.letters.map(letter => letter.arName)) } = {}) {
       this.clips = clips || {};
       this.getContext = getContext || (() => null);
       this.fetch = fetcher || ((...args) => fetch(...args));
       this.timeoutMs = timeoutMs;
       this.gapMs = gapMs;
+      this.waitFor = waitFor || (() => 0); // seconds before the first clip may sound
       this.names = new Set(Array.from(names || [], name => this.key(name)).filter(Boolean));
       this.available = Object.keys(this.clips).length > 0;
       this.buffers = new Map();
@@ -132,7 +133,8 @@
                 this.active = { timer, generation };
               };
               this.active = { source, gain, generation };
-              source.start();
+              const wait = index === 0 && ctx.currentTime >= 0 ? this.waitFor() : 0;
+              if (wait > 0) source.start(ctx.currentTime + wait); else source.start();
               if (!started) {
                 started = true;
                 job.onstart?.();
