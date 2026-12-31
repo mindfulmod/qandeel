@@ -37,17 +37,17 @@
     const edge = (y, k) => `M-20 ${y.toFixed(0)}Q${(w * 0.26).toFixed(0)} ${(y - 24 * k).toFixed(0)} ${(w * 0.55).toFixed(0)} ${y.toFixed(0)}T${w + 20} ${(y - 4).toFixed(0)}`;
     const mass = (y, k, c, o = 1) => `<path d="${edge(y, k)}V${h + 20}H-20Z" fill="${c}" opacity="${o}"/>`;
     const lit = (y, k, o = 0.75) => `<path d="${edge(y, k)}" fill="none" stroke="#b7e779" stroke-width="4" opacity="${night ? 0.25 : o}"/>`;
-    let out = `<path class="map-ground-plane" d="M0 0H${w}V${h}H0Z" fill="#7fce54"/>`;
-    const wash = (biome) => { const t = LAND[biome]; return t ? `<path d="M0 0H${w}V${h}H0Z" fill="${t[0]}" opacity="${t[1]}"/>` : ""; };
+    let out = `<path class="map-ground-plane" d="M0 0H${w}V${h}H0Z" fill="${night ? "#4e9677" : "#7fce54"}"/>`;
+    const wash = (biome) => { const t = LAND[biome]; return t ? `<path d="M0 0H${w}V${h}H0Z" fill="${t[0]}" opacity="${night ? t[1] * 0.4 : t[1]}"/>` : ""; };
     out += wash(s[0]?.biome);
     s.forEach((stop, i) => {
       const y = stop.y - gap / 2, prev = s[i - 1], k = i % 2 ? 1 : -1, t = LAND[stop.biome];
-      if (prev && prev.biome !== stop.biome) out += `<g class="map-land-band" data-land="${stop.biome}">${mass(y, k, "#7fce54")}${t ? mass(y, k, ...t) : ""}${lit(y, k, 0.9)}</g>`;
+      if (prev && prev.biome !== stop.biome) out += `<g class="map-land-band" data-land="${stop.biome}">${mass(y, k, night ? "#4e9677" : "#7fce54")}${t ? mass(y, k, t[0], night ? t[1] * 0.4 : t[1]) : ""}${lit(y, k, 0.9)}</g>`;
       // One quiet hill per stop, inside its own land.
       const y2 = stop.y + gap * 0.1, y3 = stop.y + gap * 0.5;
       out += `<path d="${edge(y2, -k)}V${y3.toFixed(0)}Q${(w * 0.5).toFixed(0)} ${(y3 - 20).toFixed(0)} -20 ${y3.toFixed(0)}Z" fill="#b7e779" opacity="${stop.biome === "night" || night ? 0.12 : 0.3}"/>`;
     });
-    if (night) out += `<path d="M0 0H${w}V${h}H0Z" fill="#34375f" opacity=".5"/>`;
+    if (night) out += `<path d="M0 0H${w}V${h}H0Z" fill="#34375f" opacity=".3"/>`;
     // Plants keep to the edge of the page, clear of the path, stops and toys.
     s.forEach((stop, i) => {
       const set = PLANTS[stop.biome] || PLANTS.meadow;

@@ -25,7 +25,9 @@
 
 /* ---------- touch: a small press, a soft return ---------- */
 .lg-app.lg-app.lg-app :is(button, [role="button"]) { transition-property: transform, scale, filter, opacity, box-shadow, background-color; }
-.lg-app.lg-app.lg-app :is(button, [role="button"]):not(:disabled):active { scale: .96; }
+/* Not for shapes inside a picture: they would shrink towards the picture's
+   corner, so a pressed village building jumped up and left. */
+.lg-app.lg-app.lg-app :is(button, [role="button"]:not(g)):not(:disabled):active { scale: .96; }
 
 /* ---------- the pet talks when the voice talks ---------- */
 @keyframes sb-talk { from { transform: scaleY(.55); } to { transform: scaleY(1.12); } }

@@ -26,6 +26,8 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **Where it lives:** `styles/letters-storybook.css`, loaded last, owns pages, frames, buttons and bubbles. Other sheets keep scenes and motion. Put a new game's frame there.
 - **Other devices (2026-12-31):** `styles/letters-devices.css` comes after the storybook sheet and makes toys fit tablets and small phones. Check 390x553, 360x560, 844x340 and 1024x698. Write `calc(20 * var(--cqw))`, never `20cqw`: iOS 15 lacks that unit, so `LettersArt.boxUnits` measures the boxes and needs every new container in its list.
 
+**Buildings and world (2026-12-31).** A building is made of real parts (footing, wall, frame, roof, door, trim), lit from the top left, with one shaded right side, and grass, stones or flowers where it meets the ground. Wood is honey (`#c69434`, lit `#f3c955`), never grey; grey is for stone. Anything that stands gets ground under it. One paved path leads to the lessons on the map. The shared strokes, leaves and flowers are in `StoryKit.js`, the drawings in `MapLand.js` and `GameScenes.js`; they load after the older files and replace them, and share the helpers in `VillageKit`. In a picture, press feedback moves a shape (`translate`), because scaling pulls it to the picture's corner.
+
 ## 1. North star
 - Visual foundation: **Toca Life World**. Owner direction also requests **Animal Crossing** cues: welcoming places, tactile materials, purposeful props and gentle environmental responses. Preserve Letter Garden’s existing cast and native paper-diorama style.
 - One-sentence look: *warm storybook paper diorama where the cast carries all the
