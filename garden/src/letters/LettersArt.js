@@ -924,24 +924,35 @@
     if (h.month === 12 && h.day >= 10 && h.day <= 13) return "eid-adha";
     return null;
   }
+  // An Eid gift waits about a week for a child who was away. The names are
+  // season()'s, because the once-a-year tag is made from them.
+  function giftSeason(date = new Date()) {
+    const h = hijri(date);
+    if (h?.month === 10 && h.day <= 10) return "eid-fitr";
+    if (h?.month === 12 && h.day >= 10 && h.day <= 20) return "eid-adha";
+    return null;
+  }
+  // A whole garland, pinned at both ends, that fits between the buttons. Drawn
+  // in three lengths; styles/letters-devices.css shows the one with room.
   function seasonLayer(kind, phase = dayPhase()) {
     if (!kind) return "";
-    const night = phase === "night";
-    if (kind === "ramadan") {
-      const lamps = [80, 190, 300, 410, 520, 630, 740].map((x, i) => {
-        const y = 40 + Math.sin((x / 800) * Math.PI) * 34;
-        const c = ["#f3c955", "#ee806f", "#62cdf4", "#b49fcf"][i % 4];
-        return `<g transform="translate(${x} ${y})"><g class="season-lamp"><path d="M0 0V10" stroke="#70501b" stroke-width="2.4"/>${night ? `<circle cy="26" r="20" fill="#ffe49a" opacity=".35"/>` : ""}<path d="M-8 10H8L11 16V34L6 40H-6L-11 34V16Z" fill="${c}" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-4 18V32M4 18V32" stroke="#fffaf0" stroke-width="1.6" opacity=".8"/><path d="M-5 40L0 46L5 40" fill="#c69434" stroke="#4a3620" stroke-width="1.6"/></g></g>`;
+    const ink = "#4a3620", ramadan = kind === "ramadan";
+    const lamp = (x, y, i) => {
+      const c = ["#ee806f", "#62cdf4", "#f3c955", "#b49fcf"][i % 4];
+      return `<g transform="translate(${x} ${y})"><g class="season-lamp"><path d="M0 0V8" stroke="${ink}" stroke-width="2.4"/>${phase === "night" ? `<circle cy="24" r="20" fill="#ffe49a" opacity=".35"/>` : ""}<path d="M-9 14Q-8 7 0 7Q8 7 9 14Z" fill="#c69434" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10 14H10L13 25L9 35H-9L-13 25Z" fill="${c}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/><path d="M-4 16L-5 25L-4 33M4 16L5 25L4 33" fill="none" stroke="#fffaf0" stroke-width="1.6" opacity=".8"/><path d="M-10 35H10L7 41H-7Z" fill="#c69434" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/></g></g>`;
+    };
+    const flag = (x, y, i) => `<path d="M${x - 15} ${y - 1}H${x + 15}L${x} ${y + 27}Z" fill="${["#ee806f", "#f3c955", "#7fce54", "#62cdf4", "#b49fcf"][i % 5]}" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const crescent = (x, y) => `<g transform="translate(${x} ${y + 21})"><path d="M0-20V-14" stroke="${ink}" stroke-width="2.4"/><path d="M5-14A16 16 0 1 0 12 10A12 12 0 1 1 5-14Z" fill="#ffe49a" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/><path transform="translate(8 -1)" d="M0-7L2-2.5L7-2L3 1L4.5 6L0 3L-4.5 6L-3 1L-7-2L-2-2.5Z" fill="#f3c955" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/></g>`;
+    const garland = (n) => {
+      const w = n * 64 + 20, count = ramadan ? n : n * 2 - 1, end = 10, dip = 16;
+      const hang = Array.from({ length: count }, (_, i) => {
+        const t = (i + 0.5) / count, x = Math.round(end + t * (w - 2 * end)), y = Math.round(9 + 4 * t * (1 - t) * dip);
+        return ramadan ? lamp(x, y, i) : i === (count - 1) / 2 ? crescent(x, y) : flag(x, y, i);
       }).join("");
-      return `<div class="lg-season" data-season="ramadan" aria-hidden="true"><svg viewBox="0 0 800 120" preserveAspectRatio="xMidYMin slice"><path d="M-10 30Q400 110 810 30" fill="none" stroke="#70501b" stroke-width="3"/>${lamps}</svg></div>`;
-    }
-    const flags = Array.from({ length: 13 }, (_, i) => {
-      const x = 20 + i * 62, y = 28 + Math.sin((x / 800) * Math.PI) * 30;
-      const c = ["#ee806f", "#f3c955", "#7fce54", "#62cdf4", "#b49fcf"][i % 5];
-      return `<path d="M${x - 20} ${y}L${x + 20} ${y + 2}L${x} ${y + 34}Z" fill="${c}" stroke="#4a3620" stroke-width="1.6" stroke-linejoin="round"/>`;
-    }).join("");
-    const crescent = `<g transform="translate(700 74)"><path d="M10-20A22 22 0 1 0 14 18A16 16 0 1 1 10-20Z" fill="#ffe49a" stroke="#70501b" stroke-width="2.4"/><path d="M22-14L24-8L30-8L25-4L27 2L22-2L17 2L19-4L14-8L20-8Z" fill="#ffe49a" stroke="#70501b" stroke-width="1.6"/></g>`;
-    return `<div class="lg-season" data-season="${kind}" aria-hidden="true"><svg viewBox="0 0 800 120" preserveAspectRatio="xMidYMin slice"><path d="M-10 26Q400 90 810 26" fill="none" stroke="#70501b" stroke-width="2.4"/>${flags}${crescent}</svg></div>`;
+      const pin = (x) => `<circle cx="${x}" cy="9" r="5" fill="#f3c955" stroke="${ink}" stroke-width="2.4"/>`;
+      return `<svg class="season-${n}" viewBox="0 0 ${w} 72" preserveAspectRatio="xMidYMin meet"><path d="M${end} 9Q${w / 2} ${9 + dip * 2} ${w - end} 9" fill="none" stroke="#70501b" stroke-width="3"/>${hang}${pin(end)}${pin(w - end)}</svg>`;
+    };
+    return `<div class="lg-season" data-season="${kind}" aria-hidden="true">${[3, 5, 7].map(garland).join("")}</div>`;
   }
 
   // Seasons of the Year (v21, 2026-10-02): spring blossoms, autumn leaves,
@@ -1666,7 +1677,7 @@
   }
 
   ns.LettersArt = {
-    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
+    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, giftSeason, season, seasonLayer, dayPhase, PHASES, mapStop,
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
     inkShift, inkBox, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };

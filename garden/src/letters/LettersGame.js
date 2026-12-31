@@ -2867,15 +2867,16 @@
     }
 
     // Moon Calendar (v10): today's season, and its once-a-year Eid gift — the
-    // crescent pin, added to the wardrobe with a little show on the map.
+    // crescent pin, added to the wardrobe with a little show on the map. It
+    // waits about a week after Eid, with the same show.
     season() {
       if (this._seasonDay !== todayStr()) { this._seasonDay = todayStr(); this._season = Art.season ? Art.season() : null; }
       return this._season;
     }
 
     giveSeasonGift(el, rig) {
-      const kind = this.season();
-      if (!kind || !kind.startsWith("eid") || !this.pet) return;
+      const kind = Art.giftSeason?.();
+      if (!kind || !this.pet) return;
       const year = Art.hijri?.()?.year;
       const tag = `${year}-${kind}`;
       const given = this.loadJSON("quran-trainer:letters:season-gifts", []);
