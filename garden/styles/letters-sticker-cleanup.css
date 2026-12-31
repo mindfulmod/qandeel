@@ -15,7 +15,7 @@
   box-shadow: 0 4px 0 #c69434;
   cursor: pointer;
   touch-action: manipulation;
-  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
+  transition: transform var(--lg-t-tap) ease, box-shadow var(--lg-t-tap) ease, background var(--lg-t-tap) ease;
 }
 .lg-app .ss-board .ss-bin svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .lg-app .ss-board .ss-bin:active { transform: translateY(2px) scale(.98); box-shadow: 0 2px 0 #c69434; }

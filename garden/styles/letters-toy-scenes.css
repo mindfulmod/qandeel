@@ -32,7 +32,7 @@
 .lg-app :is(.ws-piece,.pz-tile,.tb-piece,.bk-friend,.bk-piece,.wd-card,.wd-piece,.vh-choice,.tb-nest) {
   background:linear-gradient(145deg,#fffdf7,#fffaf0 76%,#e5dcc8);
   box-shadow:inset 0 3px 0 #fffdf7,0 5px 0 #a89478,0 0 0 3px #4a3620;
-  transition:box-shadow 130ms ease-out,scale 130ms ease-out,background-color 130ms ease-out;
+  transition:box-shadow var(--lg-t-tap) ease-out,scale var(--lg-t-tap) ease-out,background-color var(--lg-t-tap) ease-out;
 }
 .lg-app :is(.ws-piece,.pz-tile,.tb-piece,.bk-friend,.bk-piece,.wd-card,.wd-piece,.vh-choice,.tb-nest):active {
   scale:.97; box-shadow:inset 0 2px 0 #fffdf7,0 2px 0 #a89478,0 0 0 3px #4a3620;
@@ -81,7 +81,7 @@
 .lg-app .practice-stage[data-toy-family] :is(.is-hint,.tb-slot.is-wanted,.ws-hole) { animation-iteration-count:2; }
 @media(prefers-reduced-motion:no-preference) {
   .lg-app:not(.lg-reduce-motion) :is(.tb-slot.is-placed,.ws-in,.vh-friend.is-dressed .vh-on) { animation-duration:280ms; }
-  .lg-app:not(.lg-reduce-motion) .practice-stage[data-toy-family] :is(.wd-card.is-right,.tb-nest.is-home) { animation:toy-settle 280ms ease-out; }
+  .lg-app:not(.lg-reduce-motion) .practice-stage[data-toy-family] :is(.wd-card.is-right,.tb-nest.is-home) { animation:toy-settle var(--lg-t-quick) ease-out; }
 }
 @keyframes toy-settle { 0% { scale:.96; } 55% { scale:1.025; } 100% { scale:1; } }
 .lg-reduce-motion .practice-stage[data-toy-family] *,

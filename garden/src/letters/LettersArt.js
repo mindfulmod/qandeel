@@ -287,8 +287,8 @@
   // Returns the lid as a FILL plus a separate crease stroke. Stroking the whole
   // closed shape outlines the chord too, which on a round eye reads as goggles
   // rather than an eyelid — so only the crease carries ink.
-  const lidParts = (cx, kind) => {
-    const { rx, ry } = EYE;
+  const lidParts = (cx, kind, E = EYE) => {
+    const { rx, ry } = E;
     const build = (y, bulge, sweep) => ({
       fill: `M${cx - rx} ${y} A${rx} ${ry} 0 0 ${sweep} ${cx + rx} ${y} Q${cx} ${y + bulge} ${cx - rx} ${y} Z`,
       crease: `M${cx + rx} ${y} Q${cx} ${y + bulge} ${cx - rx} ${y}`,
@@ -315,24 +315,32 @@
     small: `<ellipse cx="0" cy="15" rx="2.6" ry="2.6" fill="#8a3a2d" stroke="${INK}" stroke-width="1.6"/>`,
   };
 
-  const face = (x, y, s, mood = "happy", bodyFill = "#b7e779", showMouth = true) => {
+  // `look` tunes the same expressions for a hero body: `cx` spreads the eyes,
+  // `r` is the pupil, `toe` how far pupils turn in, `ring: false` draws solid
+  // eyes without a white, `mouth` scales the mouth.
+  const face = (x, y, s, mood = "happy", bodyFill = "#b7e779", showMouth = true, look = {}) => {
     const st = FACE_STATES[FACE_ALIAS[mood] || mood] || FACE_STATES.neutral;
-    const E = EYE;
+    const E = { ...EYE, ...look };
+    const spread = E.cx - EYE.cx, drop = look.drop || 0;
     const eye = (sign) => {
       const cx = sign * E.cx;
       const tilt = sign * 3; // outward tilt, ART.md §6
-      const px = cx - sign * 4.4 + st.pd[0]; // -sign = inward: eye contact
-      const py = 2.6 + st.pd[1];
-      const pr = 4.9 * st.ps;
+      const px = cx - sign * (look.toe ?? 4.4) + st.pd[0]; // -sign = inward: eye contact
+      const py = (look.toe == null ? 2.6 : 1.2) + st.pd[1];
+      const pr = (look.r || 4.9) * st.ps;
+      if (look.ring === false) {
+        const lid = st.lid ? `<path d="M${cx - 7} 1Q${cx} 8 ${cx + 7} 1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` : "";
+        return lid || `<g data-rig="gaze"><ellipse class="art-pupil" cx="${cx + st.pd[0] * 0.5}" cy="${st.pd[1] * 0.5}" rx="${(6.6 * st.ps).toFixed(2)}" ry="${(8.6 * st.ps).toFixed(2)}" fill="${INK}"/><circle cx="${cx - 2 + st.pd[0] * 0.5}" cy="${-3 + st.pd[1] * 0.5}" r="2.7" fill="#fffdf7"/><circle cx="${cx + 2.4 + st.pd[0] * 0.5}" cy="${3.4 + st.pd[1] * 0.5}" r="1.3" fill="#fffdf7" opacity=".85"/></g>`;
+      }
       return `
         <g transform="rotate(${tilt} ${cx} 0)">
           <ellipse cx="${cx}" cy="0" rx="${E.rx}" ry="${E.ry}" fill="#fffdf7" stroke="${INK}" stroke-width="2.4"/>
           <g data-rig="gaze"><circle class="art-pupil" cx="${px}" cy="${py}" r="${pr.toFixed(2)}" fill="${INK}"/>
-          <circle cx="${(px - 1.8).toFixed(2)}" cy="${(py - 2).toFixed(2)}" r="${(1.8 * st.ps).toFixed(2)}" fill="#fffdf7"/>
+          <circle cx="${(px - 1.8).toFixed(2)}" cy="${(py - 2).toFixed(2)}" r="${((look.r ? look.r * 0.38 : 1.8) * st.ps).toFixed(2)}" fill="#fffdf7"/>
           <circle cx="${(px + 1.6).toFixed(2)}" cy="${(py + 2.6).toFixed(2)}" r="${(0.9 * st.ps).toFixed(2)}" fill="#fffdf7" opacity="0.85"/></g>
           ${st.lid && (st.lid !== "halfL" || sign < 0)
             ? (() => {
-                const L = lidParts(cx, st.lid === "halfL" ? "half" : st.lid);
+                const L = lidParts(cx, st.lid === "halfL" ? "half" : st.lid, E);
                 return `<g class="art-lid art-lid-${sign < 0 ? "l" : "r"}">
             <path d="${L.fill}" fill="${bodyFill}"/>
             <path d="${L.crease}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
@@ -343,14 +351,14 @@
     };
     return `
     <g class="art-face" data-mood="${FACE_ALIAS[mood] || mood}" transform="translate(${x} ${y}) scale(${s}) rotate(${st.tilt})">
-      <g class="art-cheeks" opacity="${st.cheeks}">
-        <ellipse cx="-22" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
-        <ellipse cx="22" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
+      <g class="art-cheeks" opacity="${look.cheek ? Math.max(look.cheek, st.cheeks) : st.cheeks}">
+        <ellipse cx="${-22 - spread * 1.6}" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
+        <ellipse cx="${22 + spread * 1.6}" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
       </g>
       <g data-rig="blink"><g class="art-eyes">${eye(-1)}${eye(1)}</g></g>
-      <path class="art-brow art-brow-l" d="${st.browL}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      <path class="art-brow art-brow-r" d="${st.browR}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      ${showMouth ? `<g class="art-mouth">${MOUTHS[st.mouth] || MOUTHS.smile}</g>` : ""}
+      <path class="art-brow art-brow-l" d="${st.browL}"${spread ? ` transform="translate(${-spread} 0)"` : ""} fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="art-brow art-brow-r" d="${st.browR}"${spread ? ` transform="translate(${spread} 0)"` : ""} fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      ${showMouth ? `<g class="art-mouth"${look.mouth ? ` transform="translate(0 ${13 + drop}) scale(${look.mouth}) translate(0 -13)"` : ""}>${MOUTHS[st.mouth] || MOUTHS.smile}</g>` : ""}
     </g>`;
   };
 
@@ -925,16 +933,38 @@
   // clouds and three quiet hills. Nothing here can be tapped, counted or read,
   // so the letter is always the most detailed thing on the page.
   function storybook(biome = "meadow") {
-    const id = gradId();
-    const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 40Q-8 40 -8 26Q-6 12 12 14Q18 -4 38 0Q54 4 56 16Q74 12 78 26Q80 40 64 40Z" fill="#fffaf0"/></g>`;
+    const id = gradId(), land = BIOMES.includes(biome) ? biome : "meadow";
+    // Far things are soft and carry no ink; only the near corners are inked.
+    // Phones show x 262–538 of this drawing, so each side repeats its frame.
+    const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 40Q-8 40 -8 26Q-6 12 12 14Q18 -4 38 0Q54 4 56 16Q74 12 78 26Q80 40 64 40Z" fill="#fffaf0"/><path d="M8 40Q-8 40 -8 26Q0 34 14 31Q30 38 44 31Q62 37 78 26Q80 40 64 40Z" fill="#ccfbef"/></g>`;
+    const far = (x, y, k, fill = "#4e9677") => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".46"><path d="M-2.4 0V-20H2.4V0Z" fill="#70501b" opacity=".6"/><path d="M0-52C13-52 19-41 18-32C24-22 13-12 0-13C-13-12-24-22-18-32C-19-41-13-52 0-52Z" fill="${fill}"/><path d="M-3-48C-12-47-15-39-13-33C-9-39-6-43 1-46Z" fill="#b7e779"/></g>`;
+    const pine = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".6"><path d="M-2.4 0V-10H2.4V0Z" fill="#70501b" opacity=".6"/><path d="M0-62L13-38H8L17-22H10L20-8H-20L-10-22H-17L-8-38H-13Z" fill="#4e9677"/></g>`;
+    const blossom = (x, y, k) => far(x, y, k, "#ffa798");
+    const tuft = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-9 0Q-10-9-15-13M-3 0Q-4-14-6-20M3 0Q4-12 9-17M9 0Q10-7 15-9" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/>`;
+    const flower = (x, y, k, fill) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 22Q-1 12 0 0M0 15Q8 14 10 7" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((r) => `<ellipse cy="-6.6" rx="4.6" ry="6" transform="rotate(${r})" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`).join("")}<circle r="4" fill="#fffaf0" stroke="${INK}" stroke-width="1.6"/></g>`;
+    const bush = (x, y, k, flip = 1) => `<g transform="translate(${x} ${y}) scale(${k * flip} ${k})"><path d="M-46 34Q-54 6-30 4Q-28-18-6-14Q12-26 24-6Q46-6 44 34Z" fill="#7fce54" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-46 34Q-48 22-40 16Q-22 30 0 24Q26 30 43 18Q45 26 44 34Z" fill="#4e9677" opacity=".5"/><path d="M-26 8Q-22-6-10-7M8-9Q16-12 20-2" fill="none" stroke="#b7e779" stroke-width="4" stroke-linecap="round"/></g>`;
+    const tree = { orchard: blossom, peaks: pine, night: pine }[land] || far;
+    const trees = [[-120, 356, 1.1], [40, 350, .9], [92, 356, 1.2], [272, 372, .74], [292, 375, .95], [512, 360, .9], [532, 356, 1.15], [690, 343, 1], [730, 342, 1.3], [930, 352, 1.1]];
+    const mountains = land === "peaks" ? `<path d="M-400 400L-60 250L60 330L250 214L372 330L470 262L640 352L800 226L1200 400Z" fill="#62cdf4" opacity=".35"/><path d="M250 214L290 252L266 262L244 248L218 256ZM800 226L838 254L806 264L772 250ZM470 262L496 280L472 288L446 280Z" fill="#fffdf7" opacity=".8"/>` : "";
+    const water = land === "lagoon" || land === "river";
+    const middle = water
+      ? `<path d="M-400 452Q-60 404 210 434Q470 462 800 420Q1000 398 1200 440V600H-400Z" fill="#96ecff"/><path d="M-400 462Q-60 414 210 444Q470 472 800 430Q1000 408 1200 450" fill="none" stroke="#fffdf7" stroke-width="4" opacity=".7"/><path d="M250 482h34M300 496h20M492 474h30M470 500h38M80 480h40M640 470h44M700 492h26" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
+      : `<path d="M-400 470Q-60 400 210 446Q470 490 800 428Q1000 400 1200 452V600H-400Z" fill="#93ab6c" opacity=".28"/><path d="M-400 474Q-60 404 210 450Q470 494 800 432Q1000 404 1200 456V600H-400Z" fill="#b7e779"/><path d="M-400 474Q-60 404 210 450Q470 494 800 432Q1000 404 1200 456V600H-400Z" fill="#7fce54" opacity=".55"/>`;
     return `
-    <svg class="art-backdrop art-storybook" data-biome="${BIOMES.includes(biome) ? biome : "meadow"}" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#96ecff"/><stop offset="0.72" stop-color="#ccfbef"/></linearGradient></defs>
+    <svg class="art-backdrop art-storybook" data-biome="${land}" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#96ecff"/><stop offset="0.66" stop-color="#ccfbef"/><stop offset="1" stop-color="#ccfbef"/></linearGradient></defs>
       <rect x="-400" y="0" width="1600" height="600" fill="url(#${id})"/>
-      <g class="art-clouds">${cloud(150, 92, 1)}${cloud(270, 176, .6)}${cloud(628, 118, 1.05)}</g>
+      <g class="art-clouds">${cloud(118, 96, 1.05)}${cloud(268, 182, .56)}${cloud(486, 214, .44)}${cloud(640, 118, 1.1)}</g>
+      ${mountains}
+      <path d="M-400 408Q-160 332 120 350Q330 372 520 338Q760 300 1200 372V600H-400Z" fill="#93ab6c" opacity=".32"/>
+      ${trees.map(([x, y, k]) => tree(x, y + 6, k)).join("")}
       <path d="M-400 420Q-120 330 170 362Q400 388 560 350Q760 312 1200 380V600H-400Z" fill="#b7e779"/>
-      <path d="M-400 470Q-60 400 210 446Q470 490 800 428Q1000 400 1200 452V600H-400Z" fill="#7fce54" opacity=".55"/>
+      ${middle}
+      <path d="M-400 543Q0 481 330 523Q620 557 1200 495V600H-400Z" fill="#4e9677" opacity=".3"/>
       <path d="M-400 548Q0 486 330 528Q620 562 1200 500V600H-400Z" fill="#7fce54"/>
+      <g class="art-near">${bush(60, 566, 1.3)}${bush(268, 576, .62)}${bush(536, 580, .7, -1)}${bush(742, 562, 1.4, -1)}
+      ${tuft(140, 556)}${tuft(306, 592, .62)}${tuft(494, 594, .62)}${tuft(650, 566)}${tuft(400, 586, .5)}
+      ${flower(124, 556, 1.1, "#ffa798")}${flower(296, 574, .62, "#ffa798")}${flower(507, 576, .66, "#ffe49a")}${flower(676, 556, 1.1, "#ffe49a")}</g>
     </svg>`;
   }
 
@@ -1260,7 +1290,42 @@
     }),
   };
 
-  function pet({ hue = 200, species = "blob", stage = 1, worn = [], size = 140, mood = "happy" } = {}) {
+  // The child's own pet (2026-12-31). One body, drawn once: two short arms that
+  // wave and reach (LettersPetRig pivots), a shaded side, a light, and feet that
+  // sit on the ground. `look` picks the silhouette; the face system is shared.
+  const PET_LOOKS = {
+    // rounder and tidier: the pet children already know
+    round: { shape: "M0-42C27-42 46-22 46 5C46 32 28 50 0 50C-28 50-46 32-46 5C-46-22-27-42 0-42Z", shade: "M38-18C52 14 34 50 0 50C-20 50-34 41-41 27C-18 46 34 38 38-18Z", belly: [0, 28, 25, 17],
+      face: { y: -3, s: 1.12, cx: 14, rx: 10.4, ry: 12.6, r: 6.6, toe: 1.6, mouth: 1.35, cheek: 0.8 }, arm: 12, feet: 17 },
+    // a seed: narrow crown, wide seat, solid shiny eyes
+    seed: { shape: "M0-44C17-44 26-30 32-14C38 2 48 10 48 26C48 43 30 50 0 50C-30 50-48 43-48 26C-48 10-38 2-32-14C-26-30-17-44 0-44Z", shade: "M32-14C38 2 48 10 48 26C48 43 30 50 0 50C-22 50-38 46-45 36C-14 46 36 34 32-14Z", belly: [0, 31, 27, 15],
+      face: { y: -2, s: 1.06, cx: 15, ring: false, mouth: 1.3, cheek: 1 }, arm: 18, feet: 20 },
+    // a tall bean: long body, big open eyes high up
+    bean: { shape: "M0-50C24-50 37-34 37-8V20C37 42 24 50 0 50C-24 50-37 42-37 20V-8C-37-34-24-50 0-50Z", shade: "M30-32C38-24 37-8 37 20C37 42 24 50 0 50C-16 50-28 46-34 34C-8 46 32 30 30-32Z", belly: [0, 28, 21, 17],
+      face: { y: -10, s: 1.02, cx: 12.6, rx: 10.4, ry: 12.6, r: 6.4, toe: 1.4, mouth: 1.35, cheek: 0.8 }, arm: 10, feet: 14 },
+    // a flower bud: round body in a leafy collar, solid shiny eyes
+    bud: { shape: "M0-42C27-42 46-22 46 5C46 32 28 50 0 50C-28 50-46 32-46 5C-46-22-27-42 0-42Z", shade: "M38-18C52 14 34 50 0 50C-20 50-34 41-41 27C-18 46 34 38 38-18Z", belly: null, collar: true,
+      face: { y: -6, s: 1.08, cx: 15, ring: false, mouth: 1.3, cheek: 1 }, arm: 18, feet: 17 },
+  };
+  const PET_LOOK = "round";
+  function petBody(L, hue, mood, stage) {
+    const body = `hsl(${hue} 72% 62%)`, rim = `hsl(${hue} 62% 40%)`, belly = `hsl(${hue} 78% 82%)`;
+    const side = L.shape === PET_LOOKS.bean.shape ? 34 : L.shape === PET_LOOKS.seed.shape ? 41 : 42;
+    const arm = (k) => `<g data-rig="arm${k < 0 ? "L" : "R"}"><path d="M${k * (side - 6)} ${L.arm - 5}Q${k * (side + 9)} ${L.arm - 3} ${k * (side + 14)} ${L.arm + 9}Q${k * (side + 15)} ${L.arm + 18} ${k * (side + 7)} ${L.arm + 17}Q${k * (side - 1)} ${L.arm + 15} ${k * (side - 7)} ${L.arm + 7}Z" fill="${body}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    const foot = (k) => `<path d="M${k * L.feet - 12} 57Q${k * L.feet - 12} 46 ${k * L.feet} 46Q${k * L.feet + 12} 46 ${k * L.feet + 12} 57Q${k * L.feet} 61 ${k * L.feet - 12} 57Z" fill="${rim}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const { y, s, ...look } = L.face;
+    return `<g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g>
+        ${arm(-1)}${arm(1)}${foot(-1)}${foot(1)}
+        <path d="${L.shape}" fill="${body}"/>
+        <path d="${L.shade}" fill="${rim}" opacity=".26"/>
+        ${L.belly ? `<ellipse cx="${L.belly[0]}" cy="${L.belly[1]}" rx="${L.belly[2]}" ry="${L.belly[3]}" fill="${belly}"/>` : ""}
+        <path d="${L.shape}" fill="none" stroke="${INK}" stroke-width="3"/>
+        <path d="M${-side + 11} -10Q${-side + 14} -23 ${-side + 24} -29" fill="none" stroke="#fffdf7" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+        ${L.collar ? `<path d="M-45 16Q-36 12-28 22Q-18 14-9 26Q0 16 9 26Q18 14 28 22Q36 12 45 16Q45 34 30 43Q16 51 0 50Q-16 51-30 43Q-45 34-45 16Z" fill="#7fce54" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-28 28Q-26 36-20 41M0 32V44M28 28Q26 36 20 41" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/>` : ""}
+        <g data-rig="head">${face(0, y, s, mood, body, true, look)}</g>`;
+  }
+
+  function pet({ hue = 200, species = "blob", stage = 1, worn = [], size = 140, mood = "happy", look = PET_LOOK } = {}) {
     if (ns.LettersAnimalArt?.characters[species]) return ns.LettersAnimalArt.render(species, {hue, items: worn, size, stage, mood});
     const scale = stage >= 3 ? 1.14 : stage >= 2 ? 1 : 0.86;
     const body = `hsl(${hue} 72% 62%)`;
@@ -1272,6 +1337,7 @@
       <ellipse cy="66" rx="36" ry="7.5" fill="${SHADOW}" transform="scale(${scale})"/>
       <g data-rig="root"><g class="art-pet-body" transform="scale(${scale})">
         ${stage >= 3 ? `<g opacity="0.9">${[-46, 46].map((x) => `<circle cx="${x}" cy="-40" r="3.4" fill="#f3c955"/>`).join("")}<circle cx="0" cy="-58" r="4" fill="#f3c955"/></g>` : ""}
+        ${species === "blob" ? petBody(PET_LOOKS[look] || PET_LOOKS.round, hue, mood, stage) : `
         ${parts.back}
         ${stage >= 2 ? `<path d="M-40 8 Q-58 2 -50 22 Q-44 30 -36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/><path d="M40 8 Q58 2 50 22 Q44 30 36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>` : ""}
         <circle cy="4" r="46" fill="hsl(${hue} 72% 62%)" stroke="${INK}" stroke-width="3"/>
@@ -1280,8 +1346,8 @@
         <ellipse cx="-18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
         <ellipse cx="18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
         <g data-rig="head">${face(0, -4, 1.1, mood, body)}</g>
-        ${parts.front}
-        ${worn.map((wid) => ACCESSORY_ART[wid] || "").join("")}
+        ${parts.front}`}
+        ${worn.map((wid) => species === "blob" && wid === "glasses" ? `<g transform="translate(0 2) scale(1.2)">${ACCESSORY_ART.glasses}</g>` : ACCESSORY_ART[wid] || "").join("")}
       </g></g>
     </svg>`;
   }

@@ -48,11 +48,11 @@
 .lg-boat-adventure button.feed-creature:focus-visible { outline:4px solid var(--lg-focus); outline-offset:4px; border-radius:32px; }
 .lg-boat-adventure .feed-creature[data-pose="thinking"] > :is(svg,.lg-animal) { rotate:-3deg; translate:0 3px; }
 .lg-boat-adventure .feed-creature[data-pose="proud"] > :is(svg,.lg-animal) { rotate:2deg; translate:0 -3px; }
-.lg-boat-adventure .feed-creature > :is(svg,.lg-animal) { transition:rotate 180ms ease-out,translate 180ms ease-out; }
+.lg-boat-adventure .feed-creature > :is(svg,.lg-animal) { transition:rotate var(--lg-t-tap) ease-out,translate var(--lg-t-tap) ease-out; }
 .map-picnic-memento { position:absolute; width:34%; right:10%; bottom:10%; pointer-events:none; }
 .map-picnic-memento > svg { display:block; width:100%; height:auto; }
 @media (prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .adventure-scene .adventure-cargo { animation:adventure-settle 260ms ease-out both; }
+  .lg-app:not(.lg-reduce-motion) .adventure-scene .adventure-cargo { animation:adventure-settle var(--lg-t-quick) ease-out both; }
   @keyframes adventure-settle { from { opacity:.4; translate:0 -8px; } to { opacity:1; translate:0 0; } }
 }
 .lg-reduce-motion .feed-creature > :is(svg,.lg-animal) { transition:none; rotate:none!important; translate:none!important; }
@@ -90,9 +90,9 @@
 .map-memento-toy.is-awake > svg { filter:drop-shadow(0 0 4px #f3c955); }
 .map-memento-toy.is-awake .craft-lantern > circle:first-child { opacity:.85; }
 @media (prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-lantern { transform-box:fill-box; transform-origin:50% 0; animation:keepsake-sway 900ms ease-out; }
-  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-fruit { animation:keepsake-bounce 700ms ease-out; }
-  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-jar { transform-box:fill-box; transform-origin:50% 100%; animation:keepsake-jiggle 650ms ease-out; }
+  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-lantern { transform-box:fill-box; transform-origin:50% 0; animation:keepsake-sway var(--lg-t-beat) ease-out; }
+  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-fruit { animation:keepsake-bounce var(--lg-t-arrive) ease-out; }
+  .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-jar { transform-box:fill-box; transform-origin:50% 100%; animation:keepsake-jiggle var(--lg-t-arrive) ease-out; }
   .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing .craft-raft-boat { transform-box:fill-box; transform-origin:50% 80%; animation:keepsake-rock 1100ms ease-in-out; }
   .lg-app:not(.lg-reduce-motion) .map-memento-toy.is-playing :is(.craft-lantern,.craft-fruit,.craft-jar) { animation-delay:calc(var(--keepsake-i,0) * 90ms); }
   @keyframes keepsake-sway { 0%,100% { transform:rotate(0); filter:drop-shadow(0 0 0 #f3c955); } 25% { transform:rotate(-7deg); filter:drop-shadow(0 0 5px #f3c955); } 60% { transform:rotate(4deg); } }
@@ -101,7 +101,7 @@
   @keyframes keepsake-rock { 0%,100% { transform:translate(0,0) rotate(0); } 35% { transform:translate(3px,-4px) rotate(-4deg); } 70% { transform:translate(-2px,-1px) rotate(3deg); } }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .seed-bed-scene[data-journey-phase="3"] .bed-bloom { transform-box:fill-box; transform-origin:50% 100%; animation:bed-bloom 520ms cubic-bezier(.2,.8,.2,1) both; }
+  .lg-app:not(.lg-reduce-motion) .seed-bed-scene[data-journey-phase="3"] .bed-bloom { transform-box:fill-box; transform-origin:50% 100%; animation:bed-bloom var(--lg-t-enter) var(--lg-out) both; }
   .lg-app:not(.lg-reduce-motion) .seed-bed-scene .bed-bloom:nth-child(odd) { animation-delay:90ms; }
   @keyframes bed-bloom { from { transform:scale(.6); opacity:.3; } to { transform:scale(1); opacity:1; } }
 }
@@ -115,7 +115,7 @@
   .lg-app:not(.lg-reduce-motion) .craft-scene[data-journey-phase="3"] .craft-lantern { transform-box:fill-box; transform-origin:50% 0; animation:craft-swing 2.8s ease-in-out infinite alternate; }
   .lg-app:not(.lg-reduce-motion) .craft-scene .craft-twinkle { transform-box:fill-box; transform-origin:center; animation:craft-twinkle 1.6s ease-in-out infinite alternate; }
   .lg-app:not(.lg-reduce-motion) .craft-scene[data-journey-phase="2"] .craft-fruit,
-  .lg-app:not(.lg-reduce-motion) .craft-scene[data-journey-phase="1"] .craft-canopy { transform-box:fill-box; transform-origin:50% 100%; animation:bed-bloom 520ms cubic-bezier(.2,.8,.2,1) both; }
+  .lg-app:not(.lg-reduce-motion) .craft-scene[data-journey-phase="1"] .craft-canopy { transform-box:fill-box; transform-origin:50% 100%; animation:bed-bloom var(--lg-t-enter) var(--lg-out) both; }
   .lg-app:not(.lg-reduce-motion) .craft-scene .craft-raft-boat.is-afloat { animation:craft-bob 2.4s ease-in-out infinite alternate; }
   @keyframes craft-swing { from { transform:rotate(var(--swing,-3deg)); } to { transform:rotate(calc(var(--swing,-3deg) * -1)); } }
   @keyframes craft-twinkle { from { transform:scale(.7); opacity:.6; } to { transform:scale(1.1); opacity:1; } }

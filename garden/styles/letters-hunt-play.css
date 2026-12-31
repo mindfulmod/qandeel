@@ -12,7 +12,7 @@
 .lg-app .hunt-play .hunt-spot:focus-visible .hunt-thing { filter: drop-shadow(0 0 4px #e8743c); }
 .lg-app .hunt-play .hunt-spot.is-hint .hunt-thing { filter: drop-shadow(0 0 6px #f3c955); animation: none; }
 .lg-app .hunt-play .hunt-tools { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; min-height: 58px; }
-.lg-app .hunt-play .hunt-tools > button { display: grid; place-items: center; width: 56px; height: 56px; flex: none; padding: 7px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; touch-action: manipulation; cursor: pointer; transition: transform 120ms ease-out; }
+.lg-app .hunt-play .hunt-tools > button { display: grid; place-items: center; width: 56px; height: 56px; flex: none; padding: 7px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; touch-action: manipulation; cursor: pointer; transition: transform var(--lg-t-tick) ease-out; }
 .lg-app .hunt-play .hunt-tools > button > svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .lg-app .hunt-play .hunt-tools > .hunt-next { background: #b7e779; box-shadow: 0 4px 0 #4e9677; }
 .lg-app .hunt-play .hunt-next[hidden] { display: grid!important; visibility: hidden; pointer-events: none; }
@@ -40,12 +40,12 @@
 .lg-app .hunt-play .hunt-reaction { display: none; pointer-events: none; }
 .lg-app .hunt-play .hunt-spot[data-playing] .hunt-reaction { display: block; }
 .lg-app .hunt-play .hunt-spot[data-playing="motion"] .hunt-reaction { animation: hunt-discovery 1.1s ease-out both; transform-box: fill-box; transform-origin: center; }
-.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="cloud"] .hunt-raindrop { animation: hunt-rain 800ms ease-in both; animation-delay: var(--drop-delay); }
-.lg-app .hunt-play .hunt-spot[data-playing="motion"] .hunt-thing { animation: hunt-soft-bounce 650ms ease-out; }
-.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="kite"] .hunt-thing { animation: hunt-kite 1s ease-in-out; }
-.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="flag"] .hunt-thing { transform-origin: left bottom; animation: hunt-breeze 800ms ease-in-out; }
+.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="cloud"] .hunt-raindrop { animation: hunt-rain var(--lg-t-arrive) ease-in both; animation-delay: var(--drop-delay); }
+.lg-app .hunt-play .hunt-spot[data-playing="motion"] .hunt-thing { animation: hunt-soft-bounce var(--lg-t-arrive) ease-out; }
+.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="kite"] .hunt-thing { animation: hunt-kite var(--lg-t-beat) ease-in-out; }
+.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="flag"] .hunt-thing { transform-origin: left bottom; animation: hunt-breeze var(--lg-t-arrive) ease-in-out; }
 .lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="sail"] .hunt-thing,
-.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="lily"] .hunt-thing { animation: hunt-bob 900ms ease-in-out; }
+.lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="lily"] .hunt-thing { animation: hunt-bob var(--lg-t-beat) ease-in-out; }
 .lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="lantern"] .hunt-thing,
 .lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="trunk"] .hunt-thing,
 .lg-app .hunt-play .hunt-spot[data-playing="motion"][data-kind="rock"] .hunt-thing { animation: none; }

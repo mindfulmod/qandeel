@@ -48,7 +48,7 @@
   border:3px solid #4a3620; border-radius:22px; background:#fffaf0;
   color:#4a3620; box-shadow:inset 0 4px 0 #fffdf7,inset 0 -5px 0 #e5dcc8,0 5px 0 #a89478;
   font-family:'Amiri Quran',serif; font-size:46px; line-height:1.6; cursor:pointer;
-  touch-action:none; box-sizing:border-box; transition:transform 160ms ease,background 160ms ease;
+  touch-action:none; box-sizing:border-box; transition:transform var(--lg-t-tap) ease,background var(--lg-t-tap) ease;
 }
 .lg-app .ch :is(.ch-costume,button.ch-piece):active { transform:translateY(3px); }
 .lg-app .ch :is(.ch-costume,button.ch-piece).is-picked { background:#ffe49a; transform:translateY(-3px); }
@@ -69,7 +69,7 @@
 .lg-app .ch .ch-car-body svg { width:100%; height:100%; }
 .lg-app .ch .ch-car-seat { inset:12% 14% 35%; display:grid; place-items:center; font-size:clamp(25px,5.6vw,43px); line-height:1.35; }
 .lg-app .ch .ch-car-guide { color:#a89478; }
-.lg-app .ch .ch-car.is-full { animation:form-seat-arrive 280ms ease-out; }
+.lg-app .ch .ch-car.is-full { animation:form-seat-arrive var(--lg-t-quick) ease-out; }
 .lg-app .ch .bk-progress, .lg-app .wt-game .bk-progress { margin-top:2px; }
 
 /* Leaves settle in clear root nests; all written material is live Arabic. */
@@ -95,7 +95,7 @@
 .lg-app .wt-game .wt-home.is-target { filter:drop-shadow(0 0 5px #f3c955); }
 .lg-app .wt-game .wt-home.is-right { background:none; box-shadow:none; }
 .lg-app .wt-game .wt-home.is-right .wt-seed-letters { color:#2f5c46; }
-.lg-app .wt-game .wt-leaf-arrived { position:absolute; top:4%; left:26%; width:48%; aspect-ratio:28/15; animation:form-seat-arrive 320ms ease-out; pointer-events:none; }
+.lg-app .wt-game .wt-leaf-arrived { position:absolute; top:4%; left:26%; width:48%; aspect-ratio:28/15; animation:form-seat-arrive var(--lg-t-move) ease-out; pointer-events:none; }
 .lg-app .wt-game .wt-leaf-arrived svg { display:block; width:100%; height:100%; }
 @keyframes form-seat-arrive { from { transform:translateY(-10px) scale(.94); } to { transform:none; } }
 @media(max-width:600px) {

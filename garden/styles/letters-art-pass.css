@@ -131,13 +131,13 @@
 .lg-app .lg-play[data-activity="pairs"] .pairs-grid {padding:14px;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:500px}
 .lg-app .lg-play[data-activity="pairs"] .pairs-card {width:min(100%,120px);border-radius:20px}
 .lg-app .lg-play[data-activity="pairs"] .pairs-card.is-selected {outline:3px solid #2f5c46;outline-offset:3px;filter:none;transform:translateY(-3px)}
-.lg-app .lg-play[data-activity="pairs"] .pairs-card.is-matched {animation:none;opacity:.4;transform:scale(.88);transition:transform 300ms,opacity 300ms}
+.lg-app .lg-play[data-activity="pairs"] .pairs-card.is-matched {animation:none;opacity:.4;transform:scale(.88);transition:transform var(--lg-t-move),opacity var(--lg-t-move)}
 
 
 
 
 
-.build-whole {width:clamp(100px,30vw,146px);max-height:150px;animation:lg-arrive 320ms ease-out}
+.build-whole {width:clamp(100px,30vw,146px);max-height:150px;animation:lg-arrive var(--lg-t-move) ease-out}
 .build-whole svg {width:100%;height:100%}
 .lg-app .lg-play[data-activity="blend"] .play-stage {background:radial-gradient(ellipse at 50% 46%,#fffaf0 0 28%,#e5dcc8 70%,#c9bda4);border-color:#a89478;box-shadow:0 6px 0 #c9bda4}
 .lg-app .lg-play[data-activity="blend"] .blend-scene {min-height:0;border-radius:28px}
@@ -287,9 +287,9 @@ body.lg-night-screen .lg-ambient{display:none}
 .decorate-land{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .decorate-pet{position:absolute;top:0;left:50%;width:112px;height:122px;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer}
 .decorate-pet>svg{width:100%;height:100%}
-.decorate-pet.is-happy{animation:decorate-delight 450ms var(--lg-out)}
+.decorate-pet.is-happy{animation:decorate-delight var(--lg-t-enter) var(--lg-out)}
 @keyframes decorate-delight{50%{transform:translateX(-50%) translateY(-9px) rotate(-4deg)}}
-.decorate-slot{position:absolute;left:26%;top:49%;width:clamp(72px,26%,120px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px dashed #70501b;border-radius:35%;padding:8px;background:#fffaf055;color:#70501b;cursor:pointer;transition:background 130ms ease-out,border-color 130ms ease-out}
+.decorate-slot{position:absolute;left:26%;top:49%;width:clamp(72px,26%,120px);aspect-ratio:1;transform:translate(-50%,-50%);border:2px dashed #70501b;border-radius:35%;padding:8px;background:#fffaf055;color:#70501b;cursor:pointer;transition:background var(--lg-t-tap) ease-out,border-color var(--lg-t-tap) ease-out}
 .decorate-slot[data-slot="1"],.decorate-slot[data-slot="3"]{left:74%}
 .decorate-slot[data-slot="2"],.decorate-slot[data-slot="3"]{top:80%}
 .decorate-slot>svg{width:100%;height:100%;display:block;pointer-events:none}

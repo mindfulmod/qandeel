@@ -122,6 +122,8 @@
     }
     if ((ctx.rounds || 0) < 4) return false;
     rounds.push(round);
+    // The new star joins the row now, so this round's star can still land on it.
+    ctx.setRoundProgress?.(index + 1, rounds.length);
     return true;
   }
 

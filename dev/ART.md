@@ -9,7 +9,7 @@ token names; this file holds the *reasons* and the review bar.
 
 The owner picked this direction from four. One page, one frame, one letter.
 
-- **Page:** the sunny storybook page (`LettersArt.storybook`) stands behind every lesson, game and menu: open sky, small clouds, three quiet hills. It does not follow the clock. The village, the journey map and the star chart keep their own places.
+- **Page:** the sunny storybook page (`LettersArt.storybook`) stands behind every lesson, game and menu: open sky, small clouds, three quiet hills, far trees and an inked flower corner. The chapter changes the middle distance: water for lagoon and river, mountains for peaks, blossom for orchard. Far things are soft and carry no ink. It does not follow the clock. The village, the journey map and the star chart keep their own places.
 - **Frame:** paper in a honey-wood frame with a lit top edge and an ink line each side (`--sb-frame`, `--sb-frame-s`). Letters, answers and pictures each get one. No chalkboards, cabinets, books or grey trays behind them. Tool rows are plain paper.
 - **Letter:** a bare letter is always Amiri Quran in ink. The thick marker body belongs to a letter's friend, never to an answer tile. The letter is the largest thing on a learning page.
 - **Progress:** gold stars at the top centre (`StoryStars.js`), nowhere else.
@@ -17,6 +17,9 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **First show:** every game shows its move once before asking (`FirstShow.js` or the game's own cue).
 - **Meeting a letter:** tap the seed, hear the letter and watch it being written, meet its friend, and only then the arrow.
 - **Quick find:** after every two new letters, the two signs stand side by side and one is spoken. No stars, no miss sound; one miss rests the wrong sign and the hand shows the right one.
+- **Friends:** every letter friend has a face (`face()`, `eye()` in `LetterFriends.js`), objects included. Two bright eyes, a small smile, warm cheeks. No ink blots where a letter's loop closes.
+- **Pet:** one body per look (`PET_LOOKS` in `LettersArt.js`), with arms the rig can move.
+- **Motion:** move only what matters now: the pet's mouth while the voice speaks, the piece in hand, the star just won, which flies from the child's finger to its place. Scenery holds still during a lesson; moving decoration costs young children comprehension (https://pmc.ncbi.nlm.nih.gov/articles/PMC11651708). Pages open guide first, then board. Timings are `--lg-t-*`, easings `--lg-out`, `--lg-in-out`, `--lg-spring`; no new ones. Lives in `styles/letters-storybook-motion.css`.
 - **Where it lives:** `styles/letters-storybook.css`, loaded last, owns pages, frames, buttons and bubbles. Other sheets keep scenes and motion. Put a new game's frame there.
 
 ## 1. North star

@@ -32,7 +32,7 @@
 .sand-grains i:nth-child(2) { left: -17px; top: 2px; rotate: -20deg; }
 .sand-grains i:nth-child(3) { left: 7px; top: 14px; width: 4px; }
 .lg-app .sand .sand-tools { position: relative; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; flex: none; }
-.sand-tools button { display: grid; place-items: center; width: 58px; height: 58px; padding: 5px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; cursor: pointer; touch-action: manipulation; transition: transform 120ms ease, box-shadow 120ms ease; }
+.sand-tools button { display: grid; place-items: center; width: 58px; height: 58px; padding: 5px; border: 3px solid #4a3620; border-radius: 19px; background: #fffaf0; box-shadow: 0 4px 0 #a89478; cursor: pointer; touch-action: manipulation; transition: transform var(--lg-t-tick) ease, box-shadow var(--lg-t-tick) ease; }
 .sand-tools button svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .sand-tools button:not(:disabled):active { transform: translateY(2px) scale(.98); box-shadow: 0 2px 0 #a89478; }
 .sand-tools button:focus-visible, .sand .trace-guided:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 3px; }

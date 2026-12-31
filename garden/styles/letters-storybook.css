@@ -34,7 +34,7 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 .lg-app.lg-app.lg-app .sb-stars path { fill: var(--sb-paper); stroke: var(--sb-ink); stroke-width: 3; stroke-linejoin: round; }
 .lg-app.lg-app.lg-app .sb-stars .is-won path { fill: #f3c955; }
 .lg-app.lg-app.lg-app .sb-stars .is-next path { fill: #ffe49a; }
-.lg-app.lg-app.lg-app .sb-stars .is-new { animation: sb-star 620ms cubic-bezier(.3,1.6,.5,1) both; }
+.lg-app.lg-app.lg-app .sb-stars .is-new { animation: sb-star var(--lg-t-arrive) var(--lg-spring-big) both; }
 @keyframes sb-star { 0% { transform: scale(.4) rotate(-40deg); } 60% { transform: scale(1.35); } }
 /* The stars replace every other counter in a lesson or game. */
 .lg-app.lg-app.lg-app :is(.lg-play, .lg-meet) :is(.play-dots,.meet-dots,.bk-progress,.pz-progress,.tb-progress,.ff-progress,.wg-progress,.dot-progress,.dot-discoveries,.path-progress,.delivery-progress,.sand-progress,.lb-progress),
@@ -183,7 +183,7 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 .lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > svg, .lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > .lg-animal { width: 100%; height: 100%; }
 .lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > span { width: 44px; height: 44px; display: grid; place-items: center; background: var(--sb-paper); border: 3px solid var(--sb-ink); border-radius: 50%; right: -12px; bottom: 0; }
 .lg-app.lg-app.lg-app :is(.lg-meet .meet-next, .lg-stars .stars-next, .lg-party .party-next) { min-width: 104px; min-height: 88px; border-radius: 44px; }
-.lg-app.lg-app.lg-app .lg-meet .meet-next.is-arriving { animation: sb-arrive 420ms cubic-bezier(.3,1.5,.5,1) both; }
+.lg-app.lg-app.lg-app .lg-meet .meet-next.is-arriving { animation: sb-arrive var(--lg-t-enter) var(--lg-spring) both; }
 @keyframes sb-arrive { from { opacity: 0; transform: translateX(-26px) scale(.7); } }
 @media (max-height: 520px) and (orientation: landscape) {
   .lg-app.lg-app.lg-app .lg-meet .meet-stage { flex-direction: row; }
@@ -304,10 +304,16 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .lg-party .party-actions .party-next { min-width: 76px; width: 76px; min-height: 68px; height: 68px; }
 }
 
+/* ---------- letter friends ---------- */
+.lg-app.lg-app.lg-app .lf.is-plain .lf-lit { display: none; }
+
+/* ---------- drawings may reach past their box ---------- */
+.lg-app.lg-app.lg-app .art-pet { overflow: visible; }
+@media (orientation: landscape) and (max-height: 500px) { .lg-app.lg-app.lg-app .lg-party .party-stage { overflow: visible; } }
 /* ---------- quick find: two letters just met, "which one did you hear?" ---------- */
 .lg-app.lg-app.lg-app .lg-meet .find-row { display: flex; justify-content: center; align-items: center; gap: 18px; width: 100%; }
 .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(88vw, 520px); aspect-ratio: auto; }
-.lg-app.lg-app.lg-app .lg-meet .find-piece { flex: 0 1 50%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity 200ms ease-out, transform 140ms ease-out; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece { flex: 0 1 50%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity var(--lg-t-quick) var(--lg-out), transform var(--lg-t-tap) var(--lg-spring); }
 .lg-app.lg-app.lg-app .lg-meet .find-piece > svg { display: block; width: 100%; height: auto; }
 .lg-app.lg-app.lg-app .lg-meet .find-piece:active { transform: scale(.96); }
 .lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { opacity: .45; }

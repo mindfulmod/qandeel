@@ -50,9 +50,9 @@
 @keyframes water-ring { to { scale:1.7; opacity:0; } }
 @keyframes pail-settle { 0%,100% { translate:0 0; } 45% { translate:0 2px; } }
 @media(prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .tb-ripple { animation:water-ring 600ms ease-out forwards; }
-  .lg-app:not(.lg-reduce-motion) .tb-bucket.is-full { animation:pail-settle 350ms ease-out; }
-  .lg-app:not(.lg-reduce-motion) .tb-catch-slot.is-filled { animation:toy-settle 280ms ease-out; }
+  .lg-app:not(.lg-reduce-motion) .tb-ripple { animation:water-ring var(--lg-t-arrive) ease-out forwards; }
+  .lg-app:not(.lg-reduce-motion) .tb-bucket.is-full { animation:pail-settle var(--lg-t-move) ease-out; }
+  .lg-app:not(.lg-reduce-motion) .tb-catch-slot.is-filled { animation:toy-settle var(--lg-t-quick) ease-out; }
 }
 .lg-app .lg-play .practice-stage:has(>.tb-bath) { background:none; box-shadow:none; padding:0 10px 8px; }
 .lg-app .tb-bath { width:100%; gap:12px; padding:0; }

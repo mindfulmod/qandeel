@@ -19,9 +19,10 @@
       arms: { L: { at: [142, 280], rest: [96, 364] }, R: { at: [278, 280], rest: [324, 364] } } },
     lumi: { ...ANIMAL, style: 'flap', eye: [210, 188], gaze: [14, 17], head: [210, 250], tilt: 5, shift: 6, ears: null,
       arms: { L: { at: [112, 205], rest: [70, 300] }, R: { at: [308, 205], rest: [350, 300] } } },
-    // Blob pets: the face slides inside the body; there are no arms to reach with.
+    // Blob pets: the face slides inside the body; two short arms wave and reach.
     blob: { unit: 1 / 3, style: 'squish', eye: [0, -4], blinkY: 0, cssBlink: true, gaze: [3, 3], head: [0, 40], tilt: 0, shift: 3,
-      ground: [0, 66], lean: 3, hop: 13, ears: null, arms: null },
+      ground: [0, 66], lean: 3, hop: 13, ears: null,
+      arms: { L: { at: [-38, 14], rest: [-52, 26] }, R: { at: [38, 14], rest: [52, 26] } } },
   };
   const CHEER_MS = { bounce: 820, stomp: 740, flap: 820, squish: 720 };
   // Celebration keyframes per style: squash `sq`, `hop` (in units of the
@@ -198,7 +199,7 @@
           const rest = Math.atan2(arm.rest[1] - arm.at[1], arm.rest[0] - arm.at[0]);
           const want = Math.atan2(g.reach[1] - arm.at[1], g.reach[0] - arm.at[0]);
           goal = clamp(wrap(deg(want - rest)), -75, 75) * (g.reachBoth || 0.85);
-          push = 10;
+          push = 10 * u;
         }
         step(S['arm' + side], goal, 170, 19, dt, still);
         step(S['reach' + side], push, 170, 19, dt, still);

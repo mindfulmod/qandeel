@@ -20,13 +20,31 @@
     });
   }
 
+  // The star a child just earned travels from their finger to its place in the
+  // row, so the reward is visibly theirs. Returns false where nothing can move.
+  function fly(screen, from, target, land) {
+    const still = screen.closest?.(".lg-reduce-motion") || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (still || !from || !target?.animate) return false;
+    const to = target.getBoundingClientRect(), x = to.left + to.width / 2, y = to.top + to.height / 2;
+    const el = document.createElement("div");
+    el.className = "sb-flight"; el.setAttribute("aria-hidden", "true"); el.innerHTML = star("won");
+    screen.appendChild(el);
+    const at = (px, py, scale) => `translate(${px}px, ${py}px) scale(${scale})`;
+    const done = () => { el.remove(); land(); };
+    const run = el.animate([{ transform: at(from.x, from.y, 0.5), opacity: 0 }, { transform: at(from.x, from.y, 1), opacity: 1, offset: 0.22 },
+      { transform: at(x, y, to.width / 44), opacity: 1 }], { duration: 620, easing: "cubic-bezier(.45,0,.3,1)", fill: "both" });
+    run.onfinish = done; run.oncancel = done;
+    return true;
+  }
+
   function mount(screen) {
     const bar = screen?.querySelector?.(":scope > .lg-topbar");
     if (!bar || !/\blg-(play|meet)\b/.test(screen.className) || typeof MutationObserver === "undefined") return null;
     const row = document.createElement("div");
     row.className = "sb-stars"; row.setAttribute("aria-hidden", "true"); row.hidden = true;
     bar.insertBefore(row, bar.lastElementChild);
-    let shown = "", states = [];
+    let shown = "", states = [], touch = null;
+    screen.addEventListener?.("pointerup", event => { touch = { x: event.clientX, y: event.clientY, at: Date.now() }; }, true);
     const sync = () => {
       const source = [...screen.querySelectorAll(SOURCES)].find(el => el.querySelector(":scope > i"));
       const next = source ? read(source) : [], key = next.join();
@@ -35,7 +53,12 @@
       if (key === shown) return;
       const same = next.length === states.length;
       row.innerHTML = next.map(star).join("");
-      if (same) next.forEach((state, i) => { if (state === "won" && states[i] !== "won") row.children[i].classList.add("is-new"); });
+      if (same) next.forEach((state, i) => { 
+        if (state !== "won" || states[i] === "won") return;
+        const el = row.children[i], from = touch && Date.now() - touch.at < 5000 ? touch : null;
+        const land = () => { el.classList.remove("is-landing"); el.classList.add("is-new"); };
+        if (fly(screen, from, el, land)) el.classList.add("is-landing"); else land();
+      });
       row.style.setProperty("--n", next.length);
       shown = key; states = next;
     };

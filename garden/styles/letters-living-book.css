@@ -13,7 +13,7 @@
 .lg-app .lb-bound .lb-flap, .lg-app .lb-bound .lb-guess { position:absolute; inset:8% 8% 4%; width:84%; height:88%; padding:0; margin:0; aspect-ratio:auto; display:grid; place-items:end center; border:0; background:none; box-shadow:none; border-radius:24px; cursor:pointer; touch-action:manipulation; }
 .lg-app .lb-bound .lb-behind { position:absolute; inset:0; display:grid; place-items:end center; pointer-events:none; }
 .lg-app .lb-bound .lb-behind svg, .lg-app .lb-bound .lb-guess > svg { width:min(100%,80cqh,260px); height:auto; max-height:100%; pointer-events:none; }
-.lg-app .lb-bound .lb-bush { position:absolute; inset:0; display:grid; place-items:end center; transform-origin:90% 100%; animation:none; transition:transform 340ms cubic-bezier(.2,.8,.3,1); pointer-events:none; }
+.lg-app .lb-bound .lb-bush { position:absolute; inset:0; display:grid; place-items:end center; transform-origin:90% 100%; animation:none; transition:transform var(--lg-t-move) var(--lg-out); pointer-events:none; }
 .lg-app .lb-bound .lb-bush svg { width:min(100%,95cqh,300px); height:auto; max-height:100%; }
 .lg-app .lb-bound .lb-flap.is-open .lb-bush { transform:translate(85%,20%) rotate(16deg); }
 .lg-app .lb-bound .lb-sun { inset:5% auto auto 5%; width:clamp(30px,14%,62px); height:auto; animation:none; pointer-events:none; }
@@ -22,7 +22,7 @@
 .lg-app .lb-bound .lb-sun.is-hero svg { width:min(100%,65cqh,220px); max-height:100%; }
 .lg-app .lb-bound .lb-text { display:grid; align-content:center; justify-items:center; gap:4px; min-width:0; min-height:112px; margin:0; color:#4a3620; font:clamp(27px,4.5vmin,36px)/1.85 "Amiri Quran",serif; }
 .lg-app .lb-bound .lb-line { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; direction:rtl; gap:0 3px; width:100%; min-width:0; }
-.lg-app .lb-bound .lb-word { min-width:44px; min-height:48px; max-width:100%; padding:0 4px; box-sizing:border-box; line-height:inherit; background:none; border:0; border-radius:12px; transform:none; transition:background 150ms ease; touch-action:manipulation; }
+.lg-app .lb-bound .lb-word { min-width:44px; min-height:48px; max-width:100%; padding:0 4px; box-sizing:border-box; line-height:inherit; background:none; border:0; border-radius:12px; transform:none; transition:background var(--lg-t-tap) ease; touch-action:manipulation; }
 .lg-app .lb-bound .lb-word.is-said { background:#ffe49a; transform:none; }
 .lg-app .lb-bound .lb-word.is-trying { background:#ccfbef; box-shadow:inset 0 0 0 3px #62cdf4; }
 .lg-app .lb-bound .lb-word.is-decodable { text-underline-offset:.22em; }

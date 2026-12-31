@@ -82,7 +82,7 @@
 
 }
 @media(prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .ga-go,.lg-app:not(.lg-reduce-motion) .ga-action,.lg-app:not(.lg-reduce-motion) .ga-project { transition:translate 120ms ease-out,box-shadow 120ms ease-out; }
+  .lg-app:not(.lg-reduce-motion) .ga-go,.lg-app:not(.lg-reduce-motion) .ga-action,.lg-app:not(.lg-reduce-motion) .ga-project { transition:translate var(--lg-t-tick) ease-out,box-shadow var(--lg-t-tick) ease-out; }
 }
 
 .ga-project-option { min-width:0; display:flex; flex-direction:column; align-items:center; gap:16px; }

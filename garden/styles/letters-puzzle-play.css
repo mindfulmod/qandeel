@@ -73,7 +73,7 @@
 .lg-app .pz-rails:has(.pz-car:nth-child(4)) { --car-count:4; }
 .lg-app .pz-engine { display:block; width:calc(120% / (var(--car-count) + 1.2)); flex:0 0 calc(120% / (var(--car-count) + 1.2)); transform:translateY(9%); }
 .lg-app .pz-engine svg { width:100%; height:auto; }
-.lg-app .pz-cars { display:flex; align-items:end; flex:1 1 0; min-width:0; justify-content:flex-start; gap:0; padding:6px 0 0; min-height:76px; border-radius:14px; transition:background-color 150ms ease; }
+.lg-app .pz-cars { display:flex; align-items:end; flex:1 1 0; min-width:0; justify-content:flex-start; gap:0; padding:6px 0 0; min-height:76px; border-radius:14px; transition:background-color var(--lg-t-tap) ease; }
 .lg-app .pz-rails.is-receiving { background:#ffe49a; filter:none; outline:3px solid #c69434; outline-offset:2px; }
 .lg-app .pz-car { flex:0 1 auto; width:calc(100% / var(--car-count,2)); min-width:0; animation:none; transform:translateY(9%); }
 .lg-app .pz-car-art,.lg-app .pz-car-art > svg { display:block; width:100%; height:auto; }
@@ -92,8 +92,8 @@
 .lg-app .pz-train .pz-car:focus-visible,.lg-app .pz-train .pz-drive:focus-visible { outline:4px solid var(--lg-focus); outline-offset:4px; }
 .lg-app .pz-train .pz-car:active:not(:disabled),.lg-app .pz-train .pz-drive:active:not(:disabled) { scale:.96; }
 .lg-app .pz-rails.is-leaving .pz-drive-cue { visibility:hidden; }
-.lg-app .pz-rails.is-leaving { animation:puzzle-depart 700ms ease-in both; }
-.lg-app .pz-car.is-filled { animation:puzzle-seat 240ms ease-out both; }
+.lg-app .pz-rails.is-leaving { animation:puzzle-depart var(--lg-t-arrive) ease-in both; }
+.lg-app .pz-car.is-filled { animation:puzzle-seat var(--lg-t-quick) ease-out both; }
 @keyframes puzzle-seat { from { translate:0 -8px; } to { translate:0 0; } }
 @keyframes puzzle-depart { to { translate:115% 0; opacity:0; } }
 
@@ -155,7 +155,7 @@
 .lg-app .pz-rotor-art { position:absolute; z-index:-1; inset:0 0 auto; width:100%; aspect-ratio:140 / 158; pointer-events:none; }
 .lg-app .pz-rotor-art > svg { width:100%; height:100%; display:block; }
 .lg-app .pz-same .pz-tile { display:grid; place-items:center; width:66%; aspect-ratio:1; min-height:44px; margin-top:13%; border-radius:50%; padding:5px; background:none; box-shadow:none; touch-action:manipulation; }
-.lg-app .pz-same .pz-tile .pz-turned { width:100%; transition:transform 220ms ease-out; }
+.lg-app .pz-same .pz-tile .pz-turned { width:100%; transition:transform var(--lg-t-quick) ease-out; }
 .lg-app .pz-same .pz-tile svg { width:100%; height:auto; pointer-events:none; }
 .lg-app .pz-same .pz-tile:disabled { opacity:.45; }
 .lg-app .pz-same .pz-turn { width:50px; height:50px; min-width:44px; min-height:44px; padding:5px; margin-top:6px; border:3px solid #4a3620; border-radius:50%; background:#ffe49a; box-shadow:inset 0 3px 0 #fffdf7,0 4px 0 #70501b; touch-action:manipulation; }

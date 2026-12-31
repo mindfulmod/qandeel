@@ -26,9 +26,9 @@
   transform:translateY(3px) scale(.98);
 }
 .lg-app .lg-play[data-activity="pop"] .pop-bubble.is-found > svg {
-  animation:pond-found 240ms var(--lg-out); opacity:1; filter:drop-shadow(0 4px 1px rgb(74 54 32 / .2));
+  animation:pond-found var(--lg-t-quick) var(--lg-out); opacity:1; filter:drop-shadow(0 4px 1px rgb(74 54 32 / .2));
 }
-.lg-app .lg-play[data-activity="pop"] .pop-bubble.is-found { transition:transform 240ms var(--lg-out); }
+.lg-app .lg-play[data-activity="pop"] .pop-bubble.is-found { transition:transform var(--lg-t-quick) var(--lg-out); }
 .lg-app .lg-play[data-activity="pop"] .pop-bubble.is-docking { visibility:hidden; }
 .lg-app .lg-play[data-activity="pop"] .has-found .pop-bubble:not(.is-found) { visibility:hidden; }
 .lg-app .lg-play[data-activity="pop"] .pop-bubble.is-no { opacity:.55; }
@@ -79,6 +79,6 @@
  .pond-dock { left:4%; transform:none; width:min(56%,280px); height:clamp(38px,15%,52px); top:2%; }
 }
 @media (prefers-reduced-motion:no-preference) {
-  .lg-app:not(.lg-reduce-motion) .pond-dock-slot.is-new > svg { animation:pond-dock-land 360ms cubic-bezier(.2,.8,.2,1) both; }
+  .lg-app:not(.lg-reduce-motion) .pond-dock-slot.is-new > svg { animation:pond-dock-land var(--lg-t-move) var(--lg-out) both; }
   @keyframes pond-dock-land { from { transform:translateY(-6px) scale(1.12); } 60% { transform:translateY(2px) scale(.96); } to { transform:none; } }
 }

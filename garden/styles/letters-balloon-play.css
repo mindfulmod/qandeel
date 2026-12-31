@@ -42,7 +42,7 @@
   animation: none;
   transition: none;
 }
-.lg-app .balloons .balloon-art { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform-origin: center; animation: lg-balloon-bob 3.8s ease-in-out infinite; transition: transform 130ms ease-out, scale 130ms ease-out, opacity 150ms ease-out; }
+.lg-app .balloons .balloon-art { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; transform-origin: center; animation: lg-balloon-bob 3.8s ease-in-out infinite; transition: transform var(--lg-t-tap) ease-out, scale var(--lg-t-tap) ease-out, opacity var(--lg-t-tap) ease-out; }
 .lg-app .balloons .balloon[data-slot="1"] .balloon-art { animation-delay: -1.2s; }
 .lg-app .balloons .balloon[data-slot="2"] .balloon-art { animation-delay: -2.4s; }
 .lg-app .balloons .balloon-letter { stroke: none; stroke-width: 0; scale: none; }
@@ -50,7 +50,7 @@
 .lg-app .balloons .balloon:active:not(.is-popped) .balloon-art { scale: .98; animation-play-state: paused; }
 .lg-app .balloons .balloon.is-popped { pointer-events: none; }
 .lg-app .balloons .balloon.is-popped .balloon-art { animation: none; transform: scale(.82); opacity: 0; }
-.lg-app .balloons .balloon.is-popped::after { content:""; position:absolute; width:8px; height:8px; top:38%; left:calc(50% - 4px); border-radius:50%; background:#fffaf0; box-shadow:-22px -16px 0 #ffe49a,22px -18px 0 #ffa798,26px 15px 0 #fffaf0,-22px 18px 0 #b7e779; pointer-events:none; animation:lg-balloon-petals 300ms ease-out both; }
+.lg-app .balloons .balloon.is-popped::after { content:""; position:absolute; width:8px; height:8px; top:38%; left:calc(50% - 4px); border-radius:50%; background:#fffaf0; box-shadow:-22px -16px 0 #ffe49a,22px -18px 0 #ffa798,26px 15px 0 #fffaf0,-22px 18px 0 #b7e779; pointer-events:none; animation:lg-balloon-petals var(--lg-t-move) ease-out both; }
 .lg-app .balloons.is-still .balloon-art { animation: none; }
 @keyframes lg-balloon-petals { from { transform:scale(.8); opacity:.65; } to { transform:scale(1.15); opacity:0; } }
 @keyframes lg-balloon-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
@@ -76,11 +76,11 @@
 .lg-app .balloons.is-pump-play .balloon-planter { width:clamp(44px,12%,80px); bottom:0; }
 .lg-app .balloon-pump-art { width:100%; height:100%; overflow:visible; pointer-events:none; }
 .lg-app .balloon-pump-handle { transform-origin:60px 180px; }
-.lg-app .balloon-skin { transform-origin:60px 65px; animation:lg-balloon-inflate 220ms ease-out; }
-.lg-app .balloon[data-air="1"] .balloon-pump-handle,.lg-app .balloon[data-air="2"] .balloon-pump-handle,.lg-app .balloon[data-air="3"] .balloon-pump-handle { animation:lg-balloon-pump 200ms ease-out; }
+.lg-app .balloon-skin { transform-origin:60px 65px; animation:lg-balloon-inflate var(--lg-t-quick) ease-out; }
+.lg-app .balloon[data-air="1"] .balloon-pump-handle,.lg-app .balloon[data-air="2"] .balloon-pump-handle,.lg-app .balloon[data-air="3"] .balloon-pump-handle { animation:lg-balloon-pump var(--lg-t-tap) ease-out; }
 .lg-app .balloon[data-air="3"] .balloon-release-cue { animation:lg-balloon-invite 2.4s ease-in-out 2; }
 .lg-app .balloon.is-released { pointer-events:none; }
-.lg-app .balloon.is-released .balloon-inflatable { animation:lg-balloon-release 650ms ease-in both; transform-origin:60px 65px; }
+.lg-app .balloon.is-released .balloon-inflatable { animation:lg-balloon-release var(--lg-t-arrive) ease-in both; transform-origin:60px 65px; }
 .lg-app .balloon.is-released .balloon-hose,.lg-app .balloon.is-released .balloon-release-cue { visibility:hidden; }
 @keyframes lg-balloon-pump { 0%,100%{transform:translateY(0)} 35%{transform:translateY(12px)} }
 @keyframes lg-balloon-inflate { from{transform:scale(var(--grow-from,1))} to{transform:scale(1)} }

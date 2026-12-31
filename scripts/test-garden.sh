@@ -13,6 +13,6 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 cp "$here/garden/index.html" "$work/letters.html"
 cp "$here/dev/ART.md" "$work/ART.md"
 cp "$here"/dev/garden-tests/*.cjs "$work/src/letters/tests/"
-sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", &#' "$work/sw.js"
+sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", "styles/letters-storybook-motion.css", &#' "$work/sw.js"
 cd "$work"
 if [ $# -gt 0 ]; then node --test --test-concurrency=4 "$@"; else node --test --test-concurrency=4 src/letters/tests/*.test.cjs; fi

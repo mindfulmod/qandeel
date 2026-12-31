@@ -1,6 +1,6 @@
 /* v360: attention belongs to the child's action. Keep movement that explains
    a task; give decorative motion a rest. Loaded after component styles, before the final responsive layout rules. */
-.lg-app .lg-screen { animation: attention-arrive 280ms ease-out both; }
+.lg-app .lg-screen { animation: attention-arrive var(--lg-t-quick) ease-out both; }
 @keyframes attention-arrive { from { opacity: 0; } to { opacity: 1; } }
 
 /* Clear teaching paper, with the authored terrain and physical props intact. */
@@ -52,7 +52,7 @@ body.lg-village-screen .lg-app > :is(.art-backdrop, .lg-year) { display: none; }
 
 /* One clear invitation. No simultaneous card zoom and jumping speech bubble. */
 .lg-app .meet-card.is-your-turn { animation: none; }
-.lg-app .meet-card.is-your-turn::after { animation: attention-arrive 350ms ease-out both; }
+.lg-app .meet-card.is-your-turn::after { animation: attention-arrive var(--lg-t-move) ease-out both; }
 .lg-app .meet-bud { animation: meet-bud-pulse 2400ms ease-in-out 2; }
 .lg-app .hatch-egg .art-egg-body,
 .lg-app .album-pack .art-pack { animation: attention-sway 9s ease-in-out infinite; }
@@ -60,10 +60,10 @@ body.lg-village-screen .lg-app > :is(.art-backdrop, .lg-year) { display: none; }
 .lg-app .album-complete > svg { animation: attention-sway 11s ease-in-out infinite; }
 
 /* Feedback is finite. The next action stays available throughout. */
-.lg-app .party-mascot { animation: attention-cheer 850ms ease-in-out 1; }
+.lg-app .party-mascot { animation: attention-cheer var(--lg-t-beat) ease-in-out 1; }
 .lg-app .party-pet .art-pet-body { animation: none; }
-.lg-app .sg-grad.is-celebrating .sg-grad-friends span { animation: attention-cheer 850ms ease-in-out 1; }
-.lg-app .pz-singers:not(.is-hidden) .pz-singer { animation: attention-cheer 850ms ease-in-out 1; }
+.lg-app .sg-grad.is-celebrating .sg-grad-friends span { animation: attention-cheer var(--lg-t-beat) ease-in-out 1; }
+.lg-app .pz-singers:not(.is-hidden) .pz-singer { animation: attention-cheer var(--lg-t-beat) ease-in-out 1; }
 @keyframes attention-cheer {
   0%, 100% { transform: translateY(0) rotate(0); }
   35% { transform: translateY(-5px) rotate(-2deg); }
@@ -78,7 +78,7 @@ body.lg-village-screen .lg-app > :is(.art-backdrop, .lg-year) { display: none; }
   animation-duration: 1800ms;
   animation-iteration-count: 2;
 }
-.lg-app .lg-guide-hand { animation: lg-guide-in .3s ease-out, lg-guide-tap 1.5s ease-in-out .3s 2; }
+.lg-app .lg-guide-hand { animation: lg-guide-in var(--lg-t-move) ease-out, lg-guide-tap 1.5s ease-in-out .3s 2; }
 
 /* v361: toys settle into place, never strike the board or spring past it.
    Keep duration/callback contracts and meaningful drag/rotation paths intact. */
