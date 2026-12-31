@@ -605,7 +605,10 @@
         // speaker first, so the garden can talk again.
         const muted = idle && !this.sound.enabled && [...this.root.querySelectorAll(".lg-sound")].find(visible);
         if (muted) return this.feel.point(muted);
+        // A game or the hard-patch glow may already be lighting the answer; the
+        // hand used to point at "how to play" at the same moment (2026-12-31).
         const target = stage && ([...stage.querySelectorAll(".is-hint")].find(visible)
+          || (idle ? null : [...stage.querySelectorAll(".is-sprout-glow, .is-helpful")].find(visible))
           || (idle ? this.idleControls().replay
             || [...stage.querySelectorAll(".tb-sponge, .ff-help, .hunt-help, .together-help")].find(visible) : null)
           // The older chapter games mark no hint (they fade wrong options and
@@ -4456,7 +4459,9 @@
       petEl.addEventListener("click", () => {
         setPetPose("success", 900);
         pet?.wave();
-        this.petRecite(null);
+        // While a letter is being asked for, the pet repeats that one. It used
+        // to call out any letter it knew, which answered a different question.
+        if (currentTarget) sayWithPose(currentTarget); else this.petRecite(null);
       });
       // Learning evidence travels on its own explicit channel. Prompt replay
       // and sound effects remain presentation and cannot manufacture verdicts.

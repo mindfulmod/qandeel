@@ -352,3 +352,10 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 @keyframes listen-nod { 40% { scale: 1.09; } }
 .lg-app.lg-reduce-motion .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .lg-app .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; } }
+
+/* Asked by ear, the row holds one more button ("show me"). With no letter to
+   show, the bubble gives up the width, so the hand button stays on a phone. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .lg-app.lg-app.lg-app .lg-play .play-bubble.is-listening-only:not([hidden]) { min-width: 0; width: 92px; }
+  .lg-app.lg-app.lg-app .lg-play .play-prompt:has(.learning-help:not([hidden])) { gap: 10px; }
+}
