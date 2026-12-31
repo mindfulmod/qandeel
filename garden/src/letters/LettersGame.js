@@ -4302,6 +4302,30 @@
       };
     }
 
+    // What a first trip through a letter chapter brings back, and what it asks
+    // by ear (see lookBack in MiniGames.js). A finished chapter, the daily and
+    // the check-up already choose for themselves.
+    chapterLook(s, gameName, easing = false) {
+      if (s.world.kind !== "letters" || s.daily || s.checkup || s.plan || this.progress.done.includes(s.world.id)
+        || !["pop", "catch", "feed"].includes(gameName)) return null;
+      const seen = (item) => {
+        const p = ns.LettersStrength?.skillProfile?.(item.id, "letter-name") || {};
+        const good = Math.max(p.matching?.last || 0, p.listening?.last || 0);
+        return { last: Math.max(good, p.assisted?.last || 0), unaided: good > 0 && good >= (p.assisted?.last || 0) };
+      };
+      const used = s.reviewedIds ||= [];
+      // The letter left alone the longest comes back first; ties go in taught order.
+      const review = (s.extraItems || []).filter(item => !used.includes(item.id))
+        .sort((a, b) => seen(a).last - seen(b).last)[0] || null;
+      if (review) used.push(review.id);
+      const gentle = this.sprout || easing;
+      const last = s.gameIndex === s.world.games.length - 1;
+      return {
+        review, reviewByEar: !!review && !gentle && seen(review).unaided && this.canSpeak(review),
+        byEar: last && !gentle ? [...(s.matchedIds || [])].filter(id => !s.supportedItemIds?.includes(id)) : [],
+      };
+    }
+
     startGame() {
       const s = this.session;
       const planStep = s.plan ? s.plan[s.gameIndex] : null;
@@ -4498,6 +4522,7 @@
       // where new letters are met, so they ease too (2026-12-31). A check-up
       // stays as it is, because it measures.
       const easing = () => !!this.easeUp && !s.checkup;
+      const chapterLook = this.chapterLook(s, gameName, easing());
       const firstAttempt = !(this.bests[`${s.world.id}:${gameName}`] > 0) && !s.daily && !s.checkup;
       const ctx = {
         stage,
@@ -4555,6 +4580,7 @@
         // A hard patch gets the same shorter game (2026-12-31).
         rounds: this.sprout || easing() ? Math.min(3, planStep?.rounds || 4) : planStep?.rounds || 4,
         easing,
+        chapterLook,
         hue: s.world.hue,
         level: 0,
         firstActionDemo: !Object.entries(this.bests || {}).some(([key, value]) => key.endsWith(`:${gameName}`) && Number(value) > 0),
@@ -4574,6 +4600,7 @@
             ...(prompted ? {evidence:presentation.hidden && presentation.heard && presentation.choiceIds.length>1 ? 'independent_listening' : 'supported_visible_matching',
               assisted:outcome.assisted || presentation.choiceIds.length===1} : {}),
           });
+          if(recorded && outcome.correct===true && !recorded.assisted && gameName!=='trace')(s.matchedIds ||= new Set()).add(recorded.itemId || outcome.itemId);
           if(recorded && (recorded.correct===false||recorded.assisted) && !s.supportedItemIds.includes(recorded.itemId))s.supportedItemIds.push(recorded.itemId);
           return recorded;
         },

@@ -52,6 +52,27 @@
     return a;
   }
 
+  // A first trip through the letter chapters (2026-12-31) only ever asked about
+  // that chapter's new letters, and always with the answer in view. So a child
+  // could match shapes through all 28 and never recall one. Now:
+  //  - each game opens with one letter from an earlier chapter, and
+  //  - letters matched without help are asked by ear in the chapter's last game.
+  // Two choices only; "show me" stays on screen, and one miss shows the letter.
+  function lookBack(ctx, rounds) {
+    const plan = ctx.chapterLook;
+    if (!plan || !rounds.length) return rounds;
+    rounds.forEach((round, i) => {
+      if (i && plan.byEar?.includes(round.target.id) && round.options.length > 1) round.promptMode = "listen";
+    });
+    if (plan.review) {
+      const round = { target: plan.review, options: shuffle([plan.review, rounds[0].target]), choiceCount: 2,
+        promptMode: plan.reviewByEar ? "listen" : "match", skill: "letter-name", movement: "still", tier: 0, review: true };
+      // A shortened game stays short.
+      if ((ctx.rounds || 0) >= 4) rounds.unshift(round); else rounds.splice(0, 1, round);
+    }
+    return rounds;
+  }
+
   // Pick the round's targets and, for each, distractors with different ids.
   // ctx.level (stars already earned on this world) scales the challenge:
   // seasoned replayers face one extra distractor — adaptive, Brain Age style.
@@ -59,7 +80,7 @@
     if (!ctx.items || !ctx.items.length || !(ctx.rounds > 0)) return [];
     const planned = ns.LettersLearning?.planRounds?.(ctx);
     if (Array.isArray(planned) && planned.length) {
-      return planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length);
+      return lookBack(ctx, planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length));
     }
     const pool = shuffle(ctx.items);
     const targets = pool.slice(0, ctx.rounds);
