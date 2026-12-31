@@ -319,3 +319,22 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { opacity: .45; }
 .lg-app.lg-app.lg-app .lg-meet .find-piece.is-found { filter: drop-shadow(0 0 14px #f3c955); }
 @media (max-height: 520px) and (orientation: landscape) { .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(56vw, 120vh); } }
+
+/* ---------- phone browsers: their bars leave about 660px (2026-12-31) ----------
+   The tallest toys gave no ground, so they climbed over the speech bubble. */
+@media (orientation: portrait) and (max-height: 760px) and (max-width: 600px) {
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) { --sb-tile: min(30vw, 16.4vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .vh .vh-nook { width: min(100%, 33vh); }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd) > :is(.vh-reference, .wd-reference) { min-height: 0; height: 9.4vh; padding-block: 0; }
+  .lg-app.lg-app.lg-app .practice-stage > .vh > .vh-reference, .lg-app.lg-app.lg-app .practice-stage > .wd-crown > .wd-reference { font-size: 28px; line-height: 1; padding-bottom: .5em; }
+  .lg-app.lg-app.lg-app .practice-stage > .wd-gap > .wd-reference [data-fit-ink] { font-size: 34px; }
+  .lg-app.lg-app.lg-app .practice-stage > .wd .wd-book { width: min(100%, 43vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .wd .wd-crown-stage { width: min(100%, 43vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .wd > .wd-tools:not(:has(button:not([hidden]))) { min-height: 20px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) :is(.wd-pieces, .wd-cards, .vh-shelf, .pz-board) { padding-block: 8px 12px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ws-gap .ws-easel { width: min(100%, 30vh); margin-inline: auto; }
+  .lg-app.lg-app.lg-app .practice-stage > .sh-lantern .sh-night.is-tall { width: min(100%, calc((100dvh - 326px) * .75)); }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum { padding-block: 2px; gap: 6px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
+}

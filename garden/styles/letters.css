@@ -1837,6 +1837,7 @@ body.lg-in-game .lg-ambient { display: none; }
 /* The day-count stat doubles as the way into the stamp calendar, which moved out
    of the child's toolbar and into the grown-up corner (2026-07-25). */
 .gu-stat.gu-stamps-link {
+  appearance: none; -webkit-appearance: none; background: none; /* Safari draws its own grey button */
   border: none;
   cursor: pointer;
   font: inherit;

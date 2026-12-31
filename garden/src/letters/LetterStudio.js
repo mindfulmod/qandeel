@@ -148,8 +148,9 @@
         if (!this.alive) throw new Error('Picture interrupted');
         if (st.kind === 'letter') {
           g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.direction = 'rtl'; g.font = `62px ${FONT}`;
-          let m = g.measureText(st.text); const size = 62 * Math.min(1, 60 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1), 60 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 1));
-          g.font = `${size}px ${FONT}`; m = g.measureText(st.text); g.fillStyle = st.ink;
+          const metrics = () => { const m = g.measureText(st.text), b = ns.LettersArt?.inkBox?.(st.text, { family: FONT }), px = parseFloat(g.font); return b ? { actualBoundingBoxLeft: b.left * px, actualBoundingBoxRight: b.right * px, actualBoundingBoxAscent: b.up * px, actualBoundingBoxDescent: b.down * px } : m; };
+          let m = metrics(); const size = 62 * Math.min(1, 60 / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight || 1), 60 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent || 1));
+          g.font = `${size}px ${FONT}`; m = metrics(); g.fillStyle = st.ink;
           const x = st.x + (m.actualBoundingBoxLeft - m.actualBoundingBoxRight) / 2, y = st.y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
           g.strokeStyle = '#fffaf0'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeText(st.text, x, y); g.fillText(st.text, x, y);
         } else {

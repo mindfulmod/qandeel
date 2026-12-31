@@ -509,7 +509,8 @@
       const up = () => release(false);
       window.addEventListener("pointerup", up, { passive: true });
       // iPhones count the end of a touch, not its start, as permission to play.
-      window.addEventListener("click", () => { try { this.sound.unlock(); } catch {} }, { capture: true, passive: true });
+      // The spare voice needs the same, and only a real tap counts (2026-12-31).
+      window.addEventListener("click", (e) => { try { this.sound.unlock(); } catch {} if (e?.isTrusted) this.unlockSpeech(true); }, { capture: true, passive: true });
       window.addEventListener("pointercancel", () => release(true), { passive: true });
       // Answers acknowledge the child's action locally. No flash, impact
       // rays, neighbour displacement or stage jolt. Keep assistance bookkeeping
@@ -2049,9 +2050,11 @@
     // queue for the rest of the page session, after which the timed calls are
     // honoured. This keeps the choreography the spec asks for instead of forcing
     // the voice to fire at tap time.
-    unlockSpeech() {
-      if (this._speechUnlocked || !("speechSynthesis" in window)) return;
-      this._speechUnlocked = true;
+    // A touch start is not permission on iPhone, so the finished tap asks again.
+    unlockSpeech(tapped = false) {
+      if (this._speechUnlocked === "tap" || (this._speechUnlocked && !tapped) || !("speechSynthesis" in window)) return;
+      this._speechUnlocked = tapped ? "tap" : "touch";
+      if (tapped && (speechSynthesis.speaking || speechSynthesis.pending)) return;
       try {
         const u = new SpeechSynthesisUtterance(" ");
         u.volume = 0; // inaudible; this exists only to open the queue
