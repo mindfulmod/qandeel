@@ -24,9 +24,17 @@
       ground: [0, 66], lean: 3, hop: 13, ears: { L: [-17, -34], R: [17, -34] },
       arms: { L: { at: [-38, 14], rest: [-52, 26] }, R: { at: [38, 14], rest: [52, 26] } },
       // The arm sits behind the body, so a wave swings out beside it, not up past it.
-      wave: { at: -58, swing: 26, out: 7 } },
+      wave: { at: -74, swing: 24, out: 8 }, loose: { at: [0, -42], drag: 1.3 } },
   };
-  const CHEER_MS = { bounce: 820, stomp: 740, flap: 820, squish: 720 };
+  // The animals on the round pet's body (2026-12-31): its joints, their own
+  // manners. `loose` is what trails behind a move: a leaf, a tail, a scut.
+  Object.assign(SPECIES, {
+    bunny: { ...SPECIES.blob, style: 'bounce', flare: -0.6, loose: { at: [46, 38], drag: 0.7 } },
+    cat: { ...SPECIES.blob, style: 'swish', loose: { at: [36, 42], drag: 1 } },
+    chick: { ...SPECIES.blob, style: 'flap', loose: { at: [0, -38], drag: 1.4 } },
+    dragon: { ...SPECIES.blob, style: 'soar', loose: { at: [32, 44], drag: 0.8 }, wings: { L: [-37, 2], R: [37, 2] } },
+  });
+  const CHEER_MS = { bounce: 820, stomp: 740, flap: 820, squish: 720, swish: 820, soar: 900 };
   // Celebration keyframes per style: squash `sq`, `hop` (in units of the
   // species hop height), body `lean`, arm angles and ear flare.
   function cheerPose(style, t, still) {
@@ -46,11 +54,22 @@
       if (t < 150) g.sq = 0.9;
       else if (t < 650) Object.assign(g, { sq: 1.05, hop: 0.65, arms: still ? 40 : 30 + 14 * Math.sin(t / 135) });
       else g.sq = 0.94;
+    } else if (style === 'swish') {
+      // The cat: one light leap, then the tail says the rest.
+      if (t < 130) g.sq = 0.9;
+      else if (t < 370) Object.assign(g, { sq: 1.06, hop: 0.9, arms: 45, ear: 6, loose: -16 });
+      else if (t < 480) Object.assign(g, { sq: 0.93, loose: 14 });
+      else Object.assign(g, { lean: still ? 0 : 3 * Math.sin((t - 480) / 60), loose: still ? 0 : 16 * Math.sin((t - 480) / 60) });
+    } else if (style === 'soar') {
+      // The dragon: up, two wing beats to stay there, down softly.
+      if (t < 150) Object.assign(g, { sq: 0.9, wings: -12 });
+      else if (t < 700) Object.assign(g, { sq: 1.04, hop: 1.05, arms: 40, wings: still ? 14 : 8 + 22 * Math.sin(t / 58), loose: 10 });
+      else g.sq = 0.95;
     } else {
-      if (t < 200) g.sq = 0.82;
-      else if (t < 420) Object.assign(g, { sq: 1.1, hop: 1 });
-      else if (t < 560) g.sq = 0.85;
-      else g.sq = 1.04;
+      if (t < 150) g.sq = 0.88;
+      else if (t < 400) Object.assign(g, { sq: 1.06, hop: 1, arms: 62 });
+      else if (t < 520) Object.assign(g, { sq: 0.91, arms: 40 });
+      else g.sq = 1.02;
     }
     return g;
   }
@@ -63,16 +82,16 @@
     let svg = null, P = {}, cfg = SPECIES.blob, alive = true, frame = null, nap = null, last = 0;
     const sp = (x = 0) => ({ x, v: 0 });
     const S = { lx: sp(), ly: sp(), head: sp(), hx: sp(), hy: sp(), lean: sp(), hop: sp(), sq: sp(1),
-      earL: sp(), earR: sp(), armL: sp(), armR: sp(), reachL: sp(), reachR: sp(), brow: sp(), browTilt: sp(), o: sp() };
+      earL: sp(), earR: sp(), armL: sp(), armR: sp(), reachL: sp(), reachR: sp(), brow: sp(), browTilt: sp(), o: sp(), loose: sp(), wing: sp() };
     let walking = null, look = null, reach = null, act = null, wander = null, wanderAt = 0, blinkAt = 0, fidgetAt = 0, inited = false;
 
     function bind() {
       const next = host.querySelector('svg');
       if (next === svg) return !!svg;
-      svg = next; P = {};
+      svg = next; P = {}; written = {};
       if (!svg) return false;
       svg.querySelectorAll('[data-rig]').forEach(el => { (P[el.dataset.rig] ||= []).push(el); });
-      cfg = SPECIES[svg.dataset.rigSpecies] || SPECIES.blob;
+      cfg = SPECIES[svg.dataset.rigKind] || SPECIES[svg.dataset.rigSpecies] || SPECIES.blob;
       if (!inited) { S.lx.x = cfg.eye[0]; S.ly.x = cfg.eye[1] + 600 * cfg.unit; inited = true; }
       return true;
     }
@@ -94,11 +113,15 @@
       }
       return Number.isFinite(target.x) ? toSvg(target.x, target.y) : null;
     }
+    // Short inner steps keep the springs true when a slow phone drops frames.
     const step = (s, goal, k, d, dt, snap) => {
       if (snap) { s.x = goal; s.v = 0; return; }
-      s.v += (k * (goal - s.x) - d * s.v) * dt; s.x += s.v * dt;
+      const n = Math.max(1, Math.ceil(dt / 0.017)), h = dt / n;
+      for (let i = 0; i < n; i += 1) { s.v += (k * (goal - s.x) - d * s.v) * h; s.x += s.v * h; }
     };
-    const set = (name, value) => P[name]?.forEach(el => el.setAttribute('transform', value));
+    // An unchanged pose is not written again, so a resting pet costs no repaint.
+    let written = {};
+    const set = (name, value) => { if (!P[name] || written[name] === value) return; written[name] = value; P[name].forEach(el => el.setAttribute('transform', value)); };
 
     function tick(now) {
       frame = null;
@@ -109,12 +132,12 @@
       if (!onScreen()) { last = 0; nap = setTimeout(() => { nap = null; kick(); }, 400); return; }
       const still = !!reducedMotion();
       const focused = !!host.closest?.('[data-attention="learn"]');
-      const dt = Math.min(0.033, Math.max(0, (now - (last || now)) / 1000)); last = now;
+      const dt = Math.min(0.1, Math.max(0, (now - (last || now)) / 1000)); last = now;
       const u = cfg.unit, [ex, ey] = cfg.eye;
       if (act && act.ms == null) act.ms = CHEER_MS[cfg.style] || 700;
       const t = act ? now - act.t0 : 0;
       if (act && t > act.ms) { const done = act.done; act = null; done?.(); }
-      const g = { head: null, hy: 0, lean: null, hop: 0, sq: 1, armL: 0, armR: 0, brow: 0, browTilt: 0, o: 0, ear: 0, reach: null, reachBoth: 0 };
+      const g = { head: null, hy: 0, lean: null, hop: 0, sq: 1, armL: 0, armR: 0, brow: 0, browTilt: 0, o: 0, ear: 0, loose: 0, wings: 0, reach: null, reachBoth: 0 };
 
       // Where to look: an action's target, the held object, or a calm glance.
       let tgt = null;
@@ -133,7 +156,7 @@
 
       if (act?.kind === 'cheer') {
         const c = cheerPose(cfg.style, t, still);
-        g.sq = c.sq ?? 1; g.hop = -(c.hop || 0) * cfg.hop; g.armL = c.arms || 0; g.armR = -(c.arms || 0); g.ear = c.ear || 0;
+        g.sq = c.sq ?? 1; g.hop = -(c.hop || 0) * cfg.hop; g.armL = c.arms || 0; g.armR = -(c.arms || 0); g.ear = c.ear || 0; g.loose = c.loose || 0; g.wings = c.wings || 0;
         if (c.lean != null) g.lean = c.lean;
         g.o = 0;
       } else if (act?.kind === 'wake') {
@@ -157,20 +180,23 @@
         // read as sadness in cartoon body language), eyes look up to think.
         g.head = -cfg.tilt; g.browTilt = 1; g.ear = 6; tgt = [ex - 160 * u, ey - 220 * u];
       } else if (act?.kind === 'wave') {
-        const swing = still ? 0 : Math.sin(t / 150);
-        if (cfg.style === 'flap') { g.armL = 35 + 25 * swing; g.armR = -g.armL; }
+        // Two and a half clear beats, easing in: one slow swing read as a twitch.
+        const swing = still ? 0 : Math.sin(Math.max(0, t - 180) / 88) * Math.min(1, t / 260);
+        g.loose = 6 * swing; g.wings = 8 * swing;
+        if (cfg.wave) g.lean = still ? 0 : -cfg.lean * 0.7;
+        if (cfg.style === 'flap' && !cfg.wave) { g.armL = 35 + 25 * swing; g.armR = -g.armL; }
         else if (!cfg.arms) g.lean = cfg.lean * 1.4 * swing;
         else if (cfg.wave) { g.armR = cfg.wave.at + cfg.wave.swing * swing; g.out = cfg.wave.out; }
         else g.armR = -105 + 20 * swing;
         g.hy = -4 * u; tgt = [ex, ey + 600 * u];
       } else if (walking && !act) {
         // Travel gait per species; the pet looks where it is going.
-        const ph = now / ({ bounce: 300, stomp: 340, flap: 220, squish: 280 }[cfg.style] || 300), s = Math.abs(Math.sin(ph * Math.PI));
+        const ph = now / ({ bounce: 300, stomp: 340, flap: 220, squish: 280, swish: 300, soar: 320 }[cfg.style] || 300), s = Math.abs(Math.sin(ph * Math.PI));
         tgt = [ex + walking.dir * 300 * u, ey + 200 * u];
         if (!still) {
           if (cfg.style === 'stomp') { g.lean = 3 * Math.sin(ph * Math.PI); g.hop = -s * 0.12 * cfg.hop; g.sq = 1 - (1 - s) * 0.05; }
           else if (cfg.style === 'flap') { g.hop = -(0.3 + 0.1 * s) * cfg.hop; g.armL = 30 + 25 * Math.sin(ph * 2 * Math.PI); g.armR = -g.armL; g.lean = walking.dir * 2; }
-          else if (cfg.style === 'squish') { g.sq = 0.92 + 0.12 * s; g.hop = -s * 0.2 * cfg.hop; g.lean = walking.dir * 2; }
+          else if (cfg.style === 'squish' || cfg.style === 'swish' || cfg.style === 'soar') { g.loose = 8 * Math.sin(ph * Math.PI); g.wings = cfg.wings ? 10 * s : 0; g.sq = 0.92 + 0.12 * s; g.hop = -s * 0.2 * cfg.hop; g.lean = walking.dir * 2; }
           else { g.hop = -s * 0.35 * cfg.hop; g.sq = 1 + (s - 0.5) * 0.06; g.lean = walking.dir * 2; }
         }
       } else if (!act && !look && !still && !focused) {
@@ -180,7 +206,9 @@
         if (f > 600) fidgetAt = now + 10000 + Math.random() * 5000;
         else if (f > 0) {
           const pulse = Math.sin(f / 600 * Math.PI);
-          if (cfg.style === 'bounce') g.ear = 12 * pulse;
+          if (cfg.style === 'bounce') { g.ear = 12 * pulse; g.loose = cfg.loose ? 8 * Math.sin(f / 600 * Math.PI * 4) : 0; }
+          else if (cfg.style === 'swish') g.loose = 13 * Math.sin(f / 600 * Math.PI * 2);
+          else if (cfg.style === 'soar') g.wings = 12 * pulse;
           else if (cfg.style === 'flap') g.hy = -6 * u * pulse;
           else if (cfg.style === 'stomp') g.lean = 2.5 * Math.sin(f / 600 * Math.PI * 2);
           else g.sq = 1 - 0.05 * Math.sin(f / 600 * Math.PI * 3);
@@ -211,14 +239,17 @@
       step(S.head, g.head, 120, 15, dt, still); step(S.hx, hx, 120, 15, dt, still); step(S.hy, hy, 120, 15, dt, still);
       step(S.lean, g.lean, 70, 13, dt, still);
       step(S.hop, still ? 0 : g.hop, 260, 22, dt, still); step(S.sq, still ? 1 : g.sq, 320, 17, dt, still);
+      if (cfg.flare) g.ear *= cfg.flare;
       step(S.earL, g.ear - S.head.x * 0.8 + S.hop.v * 0.02, 95, 7, dt, still);
       step(S.earR, -g.ear - S.head.x * 0.8 - S.hop.v * 0.02, 80, 6.5, dt, still);
+      if (cfg.loose) step(S.loose, g.loose - S.lean.x * 1.5 * cfg.loose.drag + clamp(S.hop.v * 0.05, -12, 12) * cfg.loose.drag, 110, 8, dt, still);
+      if (cfg.wings) step(S.wing, g.wings, 300, 20, dt, still);
       step(S.brow, g.brow, 200, 20, dt, still); step(S.browTilt, g.browTilt, 200, 20, dt, still);
       step(S.o, g.o, 260, 24, dt, still);
 
       // Apply. Every target is a dedicated wrapper, so existing CSS poses still work.
       const [gx, gy] = cfg.ground, sy = S.sq.x, sx = 1 + (1 - sy) * 0.8;
-      const breathe = still || cfg === SPECIES.blob ? 1 : 1 + Math.sin(now / 950) * (focused ? 0.004 : 0.008);
+      const breathe = still || cfg.cssBlink ? 1 : 1 + Math.sin(now / 950) * (focused ? 0.004 : 0.008);
       set('root', `translate(0 ${S.hop.x.toFixed(2)}) rotate(${S.lean.x.toFixed(2)} ${gx} ${gy}) translate(${gx} ${gy}) scale(${(sx * (2 - breathe)).toFixed(4)} ${(sy * breathe).toFixed(4)}) translate(${-gx} ${-gy})`);
       const [px, py] = cfg.head;
       set('head', `translate(${S.hx.x.toFixed(2)} ${S.hy.x.toFixed(2)}) rotate(${S.head.x.toFixed(2)} ${px} ${py})`);
@@ -226,6 +257,8 @@
         set('earL', `rotate(${S.earL.x.toFixed(2)} ${cfg.ears.L[0]} ${cfg.ears.L[1]})`);
         set('earR', `rotate(${S.earR.x.toFixed(2)} ${cfg.ears.R[0]} ${cfg.ears.R[1]})`);
       }
+      if (cfg.loose) set('loose', `rotate(${S.loose.x.toFixed(2)} ${cfg.loose.at[0]} ${cfg.loose.at[1]})`);
+      if (cfg.wings) { set('wingL', `rotate(${S.wing.x.toFixed(2)} ${cfg.wings.L[0]} ${cfg.wings.L[1]})`); set('wingR', `rotate(${(-S.wing.x).toFixed(2)} ${cfg.wings.R[0]} ${cfg.wings.R[1]})`); }
       for (const side of ['L', 'R']) {
         const arm = cfg.arms?.[side];
         if (!arm) continue;
@@ -287,7 +320,7 @@
       inspect(target, ms = 1500, next) { look = reach = null; start('inspect', ms, target, next); },
       ponder(next) { look = reach = null; start('ponder', 1100, null, next); },
       yawn(next) { look = reach = null; start('yawn', 1400, null, next); },
-      wave(next) { start('wave', 900, null, next); },
+      wave(next) { start('wave', 1150, null, next); },
       // Walking gait toward dir (-1 left, 1 right); walk(0) stops.
       walk(dir) { walking = dir ? { dir: Math.sign(dir) } : null; kick(); },
       get alive() { return alive && host.isConnected; },

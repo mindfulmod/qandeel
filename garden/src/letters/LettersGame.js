@@ -3371,11 +3371,14 @@
         if (spot) pathEl.insertAdjacentHTML("beforeend", `<button type="button" class="map-landmark map-toy map-wheel" data-toy="waterwheel" aria-label="${ns.LettersMapArt.TOYS.waterwheel}" style="left:${spot.x.toFixed(1)}px;top:${spot.y.toFixed(1)}px;width:${size.toFixed(0)}px">${ns.LettersMapArt.waterwheel()}</button>`);
       }
       };
-      let drawnWidth=0;
+      let drawnWidth=0, drawnTrail=0, onTrail=null;
       const drawTrail=()=>{
         if(!el.isConnected)return;
       const w = pathEl.clientWidth || 430;
       const landscapeWidth=scroll.clientWidth||w;
+      // The size watchers report once at the start; nothing has changed yet.
+      if(landscapeWidth===drawnWidth&&w===drawnTrail)return;
+      drawnTrail=w;
       if(landscapeWidth!==drawnWidth){
         drawnWidth=landscapeWidth;
         terrain.style.width=`${landscapeWidth}px`;
@@ -3400,18 +3403,28 @@
       // Bridges carry the trail over each brook; the waterwheel finds a free bank.
       const brooks = ns.LettersMapArt.brooks?.({width:landscapeWidth,pathWidth:w,stops:worlds.map((world,i)=>({y:yOf(i),biome:world.biome,left:i%2===0}))}) || [];
       const line = trail.querySelector("path");
+      // The trail only ever climbs, so its point at a height comes straight from
+      // the curve. Asking the browser to walk the path (getPointAtLength) froze
+      // the map for over a second on a slow phone (2026-12-31).
+      onTrail = (y) => {
+        let i = 1;
+        while (i < pts.length - 1 && pts[i][1] > y) i += 1;
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i], pull = GAP * 0.45;
+        const at = (t, p0, p1, p2, p3) => { const u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; };
+        const slope = (t, p0, p1, p2, p3) => { const u = 1 - t; return 3 * (u * u * (p1 - p0) + 2 * u * t * (p2 - p1) + t * t * (p3 - p2)); };
+        let lo = 0, hi = 1;
+        for (let k = 0; k < 20; k += 1) { const m = (lo + hi) / 2; if (at(m, ay, ay - pull, by + pull, by) > y) lo = m; else hi = m; }
+        const t = (lo + hi) / 2;
+        return { x: at(t, ax, ax, bx, bx), y: at(t, ay, ay - pull, by + pull, by), angle: Math.atan2(slope(t, ay, ay - pull, by + pull, by), slope(t, ax, ax, bx, bx)) * 180 / Math.PI };
+      };
       if (brooks.length && line?.getTotalLength && ns.LettersMapArt.bridge) {
-        const total = line.getTotalLength();
-        const atY = (y) => { let lo = 0, hi = total; for (let k = 0; k < 24; k += 1) { const m = (lo + hi) / 2; if (line.getPointAtLength(m).y > y) lo = m; else hi = m; } return (lo + hi) / 2; };
         trail.insertAdjacentHTML("beforeend", brooks.map((b) => {
-          const L = atY(b.y), p = line.getPointAtLength(L), a = line.getPointAtLength(Math.max(0, L - 6)), c = line.getPointAtLength(Math.min(total, L + 6));
-          return `<g class="map-bridge" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(Math.atan2(c.y - a.y, c.x - a.x) * 180 / Math.PI).toFixed(1)})">${ns.LettersMapArt.bridge()}</g>`;
+          const p = onTrail(b.y);
+          return `<g class="map-bridge" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.angle.toFixed(1)})">${ns.LettersMapArt.bridge()}</g>`;
         }).join(""));
       }
       // Land gates stand just past each boundary bridge, inside the new land.
       if (line?.getTotalLength && ns.LettersMapArt.gate) {
-        const total = line.getTotalLength();
-        const atY = (y) => { let lo = 0, hi = total; for (let k = 0; k < 24; k += 1) { const m = (lo + hi) / 2; if (line.getPointAtLength(m).y > y) lo = m; else hi = m; } return (lo + hi) / 2; };
         const gates = [];
         for (let i = 0; i < worlds.length - 1; i += 1) {
           const land = worlds[i + 1].biome;
@@ -3420,7 +3433,7 @@
           // The pole stands on the far bank beside the bridge, on the side away
           // from the next stop, with its banner hanging over the trail.
           const by = brook ? brook.y : (yOf(i) + yOf(i + 1)) / 2;
-          const p = line.getPointAtLength(atY(by - 12));
+          const p = onTrail(by - 12);
           const side = (w * xOf(i + 1)) / 100 < p.x ? 1 : -1;
           const reached = this.statusOf(worlds[i + 1]) !== "locked";
           const open = reached && this.landsSeen.includes(land);
@@ -3496,36 +3509,46 @@
         this.sound.play("click");
         this.startWorld(world);
       };
-      const trailPath = () => trail.querySelector("path");
-      const lengthAtY = (path, y) => {
-        let lo = 0, hi = path.getTotalLength();
-        for (let k = 0; k < 24; k += 1) { const mid = (lo + hi) / 2; if (path.getPointAtLength(mid).y > y) lo = mid; else hi = mid; }
-        return (lo + hi) / 2;
+      // The walk from one height of the trail to another, at an even pace.
+      const route = (y0, y1) => {
+        const n = Math.max(12, Math.min(160, Math.ceil(Math.abs(y1 - y0) / 8))), marks = [];
+        let length = 0;
+        for (let k = 0; k <= n; k += 1) {
+          const p = onTrail(y0 + (y1 - y0) * k / n), last = marks[k - 1];
+          if (last) length += Math.hypot(p.x - last.x, p.y - last.y);
+          marks.push({ x: p.x, y: p.y, length });
+        }
+        return { length, at: (share) => {
+          const want = share * length;
+          let k = 1; while (k < n && marks[k].length < want) k += 1;
+          const from = marks[k - 1], to = marks[k], f = to.length > from.length ? (want - from.length) / (to.length - from.length) : 1;
+          return { x: from.x + (to.x - from.x) * f, y: from.y + (to.y - from.y) * f };
+        } };
       };
       const walkTo = (world, i, { stay = false } = {}) => {
-        const path = trailPath(), w = pathEl.clientWidth || 430;
-        if (!walker || !path?.getTotalLength || this.prefersReducedMotion()) return enter(world);
-        const from = travel ? { L: travel.L, off: travel.off } : (() => {
+        const w = pathEl.clientWidth || 430;
+        if (!walker || !onTrail || this.prefersReducedMotion()) return enter(world);
+        const from = travel ? { y: travel.y, off: travel.off } : (() => {
           const at = Number(walker.dataset.stop);
           const start = Math.abs(i - at) > 2 ? i + (i > at ? -2 : 2) : at; // long trips start nearby
           if (start !== at) walker.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
-          return { L: lengthAtY(path, yOf(start)), off: (w * side(start)) / 100 };
+          return { y: yOf(start), off: (w * side(start)) / 100 };
         })();
         if (travel?.frame) cancelAnimationFrame(travel.frame);
-        const L1 = lengthAtY(path, yOf(i)), off1 = (w * side(i)) / 100;
-        const dur = Math.max(900, Math.min(2200, 300 + Math.abs(L1 - from.L) * 2.2));
+        const way = route(from.y, yOf(i)), off1 = (w * side(i)) / 100;
+        const dur = Math.max(900, Math.min(2200, 300 + way.length * 2.2));
         const t0 = performance.now();
-        travel = { world, L: from.L, off: from.off, frame: null };
+        travel = { world, y: from.y, off: from.off, frame: null };
         this.sound.play("seed");
         let lastX = null;
         const step = (now) => {
           if (!el.isConnected || !travel || travel.world !== world) return;
           const p = Math.min(1, (now - t0) / dur), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-          const L = from.L + (L1 - from.L) * e, pt = path.getPointAtLength(L);
+          const pt = way.at(e);
           const off = e < .2 ? from.off * (1 - e / .2) : e > .8 ? off1 * ((e - .8) / .2) : 0;
           const x = pt.x + off;
           if (lastX != null && Math.abs(x - lastX) > .4) { const dir = Math.sign(x - lastX); walker.style.setProperty("--face", dir); mapRig?.walk(dir); }
-          lastX = x; travel.L = L; travel.off = off;
+          lastX = x; travel.y = pt.y; travel.off = off;
           walker.style.left = `${x}px`; walker.style.top = `${pt.y}px`;
           if (p < 1) { travel.frame = requestAnimationFrame(step); return; }
           walker.dataset.stop = String(i); walker.style.removeProperty("--face");

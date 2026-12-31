@@ -1286,14 +1286,14 @@
   // behind the body, `front` over the face. `arm`, `foot` and `mouth` replace
   // the shared ones. Ears are rig parts: they flick with the pet's head.
   const ink3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-  const pair = (draw) => draw + `<g transform="scale(-1 1)">${draw}</g>`;
+  const wings = (draw) => `<g data-rig="wingL"><g transform="scale(-1 1)">${draw}</g></g><g data-rig="wingR">${draw}</g>`;
   const ears = (draw) => `<g data-rig="earL"><g transform="scale(-1 1)">${draw}</g></g><g data-rig="earR">${draw}</g>`;
   const snout = (belly, nose) => `<ellipse cx="-6.4" cy="14.5" rx="8.6" ry="7" fill="${belly}"/><ellipse cx="6.4" cy="14.5" rx="8.6" ry="7" fill="${belly}"/>${nose}`;
   const SPECIES = {
     bunny: ({ body, rim, belly }) => ({
       back: `
-        <g ${ink3}><path d="M40 27C42 20 53 20 54 28C62 28 64 38 57 41C57 50 46 52 42 46C35 46 34 32 40 27Z" fill="#fffaf0"/></g>
-        <path d="M44 42Q49 45 53 41" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/>
+        <g data-rig="loose"><g ${ink3}><path d="M40 27C42 20 53 20 54 28C62 28 64 38 57 41C57 50 46 52 42 46C35 46 34 32 40 27Z" fill="#fffaf0"/></g>
+        <path d="M44 42Q49 45 53 41" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/></g>
         ${ears(`<path d="M7-36C3-56 8-79 20-80C33-80 34-56 25-33Z" fill="${body}" ${ink3}/><path d="M12-40C10-56 13-71 20-71C27-70 27-54 21-38Z" fill="#ffa798"/><path d="M25-70C30-62 29-48 25-38" fill="none" stroke="${rim}" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>`)}`,
       muzzle: snout(belly, `<path d="M-4.4 7.6Q0 5.4 4.4 7.6Q3.6 11.6 0 12.2Q-3.6 11.6-4.4 7.6Z" fill="#ee806f" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`),
       front: `<path d="M-8-39Q-10-49-2-53Q-2-49 3-51Q9-50 8-39Q0-42-8-39Z" fill="${body}" ${ink3}/>`,
@@ -1301,9 +1301,9 @@
     }),
     cat: ({ body, rim, belly }) => ({
       back: `
-        <path d="M34 42C54 44 62 30 58 14C56 5 60-1 64 1" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>
+        <g data-rig="loose"><path d="M34 42C54 44 62 30 58 14C56 5 60-1 64 1" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>
         <path d="M34 42C54 44 62 30 58 14C56 5 60-1 64 1" fill="none" stroke="${body}" stroke-width="10" stroke-linecap="round"/>
-        <path d="M54 27L63 30M53 14L62 13" stroke="${rim}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M54 27L63 30M53 14L62 13" stroke="${rim}" stroke-width="3" stroke-linecap="round"/></g>
         ${ears(`<path d="M10-38Q22-60 36-62Q43-44 40-20Z" fill="${body}" ${ink3}/><path d="M20-38Q26-50 33-52Q36-42 35-30Z" fill="#ffa798"/>`)}`,
       under: `<path d="M0-40V-30M-9-38L-7.4-31M9-38L7.4-31M-44 9L-36 10M-43 18L-35 17M44 9L36 10M43 18L35 17" fill="none" stroke="${rim}" stroke-width="4" stroke-linecap="round"/>`,
       muzzle: snout(belly, `<path d="M-4.4 7.8Q0 6.2 4.4 7.8Q2.4 11.8 0 12.2Q-2.4 11.8-4.4 7.8Z" fill="#ee806f" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`),
@@ -1312,8 +1312,8 @@
     }),
     chick: ({ body, rim }, mood) => ({
       back: `
-        <path d="M-3-38C-16-46-15-58-8-59C-5-56-4-52-2-49C-4-60 1-68 7-67C9-61 7-54 5-49C9-55 15-58 19-54C19-46 12-41 6-38Z" fill="${body}" ${ink3}/>
-        <path d="M-9-53Q-7-47-2-43M6-61Q4-52 3-45M15-51Q10-47 6-43" fill="none" stroke="${rim}" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`,
+        <g data-rig="loose"><path d="M-3-38C-16-46-15-58-8-59C-5-56-4-52-2-49C-4-60 1-68 7-67C9-61 7-54 5-49C9-55 15-58 19-54C19-46 12-41 6-38Z" fill="${body}" ${ink3}/>
+        <path d="M-9-53Q-7-47-2-43M6-61Q4-52 3-45M15-51Q10-47 6-43" fill="none" stroke="${rim}" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/></g>`,
       arm: (k) => `<path d="M${k * 36} 2C${k * 50} 2 ${k * 61} 13 ${k * 60} 27Q${k * 56} 29 ${k * 53} 26Q${k * 53} 33 ${k * 46} 32Q${k * 45} 37 ${k * 39} 34Q${k * 33} 20 ${k * 36} 2Z" fill="${body}" ${ink3}/><path d="M${k * 46} 13Q${k * 51} 17 ${k * 52} 22" fill="none" stroke="${rim}" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>`,
       foot: (k) => `<path d="M${k * 17} 47V52M${k * 17} 51L${k * 17 - 10} 58M${k * 17} 51V60M${k * 17} 51L${k * 17 + 10} 58" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M${k * 17} 47V52M${k * 17} 51L${k * 17 - 10} 58M${k * 17} 51V60M${k * 17} 51L${k * 17 + 10} 58" fill="none" stroke="#e8743c" stroke-width="3" stroke-linecap="round"/>`,
       under: `<path d="M-16 30Q-11 35-6 30M-5 37Q0 42 5 37M6 30Q11 35 16 30" fill="none" stroke="${rim}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`,
@@ -1323,9 +1323,9 @@
     }),
     dragon: ({ body, rim, belly }) => ({
       back: `
-        ${pair(`<path d="M34-4C42-24 58-33 69-30C65-23 67-17 70-13C63-12 61-7 62-1C55-3 50 1 49 7Z" fill="${belly}" ${ink3}/><path d="M42-3Q52-18 64-25M44 0Q54-8 64-11" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>`)}
-        <path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
-        <path d="M60 22C66 28 69 34 67 40Q60 36 53 40C51 34 54 28 60 22Z" fill="#ffa06e" ${ink3}/>
+        ${wings(`<path d="M34-4C42-24 58-33 69-30C65-23 67-17 70-13C63-12 61-7 62-1C55-3 50 1 49 7Z" fill="${belly}" ${ink3}/><path d="M42-3Q52-18 64-25M44 0Q54-8 64-11" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>`)}
+        <g data-rig="loose"><path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+        <path d="M60 22C66 28 69 34 67 40Q60 36 53 40C51 34 54 28 60 22Z" fill="#ffa06e" ${ink3}/></g>
         <path d="M-9-38Q-8-51 0-58Q8-51 9-38Z" fill="#ffa06e" ${ink3}/>
         ${ears(`<path d="M14-37C15-50 22-59 32-62C34-50 33-39 28-31Z" fill="#fffaf0" ${ink3}/><path d="M18-44L29-41M22-52L31-50" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/>`)}`,
       under: `<path d="M-19 26Q0 33 19 26M-21 35Q0 42 21 35" fill="none" stroke="${rim}" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>`,
@@ -1361,7 +1361,7 @@
     const foot = parts.foot || ((k) => `<path d="M${k * L.feet - 12} 57Q${k * L.feet - 12} 46 ${k * L.feet} 46Q${k * L.feet + 12} 46 ${k * L.feet + 12} 57Q${k * L.feet} 61 ${k * L.feet - 12} 57Z" fill="${rim}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`);
     const { y, s, ...look } = L.face;
     if (parts.drop) look.drop = parts.drop;
-    return `${parts.back || `<g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g>`}
+    return `${parts.back || `<g data-rig="loose"><g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g></g>`}
         ${arm(-1)}${arm(1)}${foot(-1)}${foot(1)}
         <path d="${L.shape}" fill="${body}"/>
         <path d="${L.shade}" fill="${rim}" opacity=".26"/>
@@ -1376,7 +1376,7 @@
     if (ns.LettersAnimalArt?.characters[species]) return ns.LettersAnimalArt.render(species, {hue, items: worn, size, stage, mood});
     const scale = stage >= 3 ? 1.14 : stage >= 2 ? 1 : 0.86;
     return `
-    <svg class="art-pet" viewBox="-70 -74 140 152" width="${size}" height="${size * 1.09}" aria-hidden="true" data-rig-species="blob">
+    <svg class="art-pet" viewBox="-70 -74 140 152" width="${size}" height="${size * 1.09}" aria-hidden="true" data-rig-species="blob"${SPECIES[species] ? ` data-rig-kind="${species}"` : ""}>
       <ellipse cy="66" rx="36" ry="7.5" fill="${SHADOW}" transform="scale(${scale})"/>
       <g data-rig="root"><g class="art-pet-body" transform="scale(${scale})">
         ${stage >= 3 ? `<g opacity="0.9">${[-46, 46].map((x) => `<circle cx="${x}" cy="-40" r="3.4" fill="#f3c955"/>`).join("")}<circle cx="0" cy="-58" r="4" fill="#f3c955"/></g>` : ""}
