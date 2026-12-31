@@ -168,7 +168,30 @@
     <script src="src/letters/WordTree.js?v=20261021-v277"></script>
     <script src="src/letters/VillageArt.js?v=20261028-v360"></script>
     <script>
-      new window.MiftahGame.LettersGame(document.getElementById("letters-app"));
+      // Up to v262 the offline copy ignored ?v=, so it could hand this page its old
+      // files once, right after a release. Then drop that copy and write the page
+      // again, one time, and only when the network is there. A plain reload is not
+      // enough: the browser reuses the old files it still holds in memory under the
+      // same addresses, so this second page asks under new ones (2026-12-31).
+      {
+        const start = () => { new window.MiftahGame.LettersGame(document.getElementById("letters-app")); };
+        const older = !window.MiftahGame.LettersArt.storybook || !String(window.MiftahGame.LettersGame).includes("StoryStars");
+        const again = async () => {
+          if (window.gardenAgain) return false;
+          const names = (await caches.keys()).filter(name => name.startsWith("shell-qandeel-garden"));
+          // The offline copy answers GET itself; only a HEAD shows the network is there.
+          const ask = method => fetch("index.html", { method, cache: "no-store", signal: AbortSignal.timeout(4000) });
+          if (!names.length || !(await ask("HEAD")).ok) return false;
+          await Promise.all(names.map(name => caches.delete(name)));
+          const page = await ask("GET");
+          if (!page.ok) return false;
+          const html = (await page.text()).replace(/(\?v=[\w.-]+)"/g, '$1&again=1"');
+          window.gardenAgain = true; window.MiftahGame = undefined;
+          document.open(); document.write(html); document.close();
+          return true;
+        };
+        if (older && "caches" in window) again().catch(() => false).then(going => { if (!going) start(); }); else start();
+      }
       if(location.protocol === "https:" && "serviceWorker" in navigator){
         navigator.serviceWorker.register("sw.js").catch(()=>{});
       }

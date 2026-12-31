@@ -1,7 +1,8 @@
 "use strict";
 
 // Letter Garden service worker: offline app shell + data.
-// - Shell (HTML/CSS/JS/fonts): stale-while-revalidate, ignoring ?v= cache-busters.
+// - Shell (HTML/CSS/JS/fonts): stale-while-revalidate, kept under the full ?v=
+//   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
 const VERSION = "qandeel-garden-miftah-v432-letter-garden-learning";
@@ -179,10 +180,25 @@ const DATA = [
 
 const AUDIO_HOSTS = new Set(["audio.qurancdn.com", "verses.quran.com"]);
 
+// The host's cache keeps files for up to four hours under the same address, so
+// asking for a bare "LettersGame.js" just after a release can return the old
+// one. The page itself is always fresh: take each file's ?v= address from it.
+// Those are also the addresses the page has just loaded, so a first visit does
+// not download the garden twice (2026-12-31).
+async function fillShell() {
+  const cache = await caches.open(SHELL_CACHE);
+  const page = await fetch("index.html", { cache: "no-cache" });
+  if (!page.ok) throw new Error("no page to install");
+  const html = await page.clone().text();
+  const versioned = new Map([...html.matchAll(/(?:src|href)="([^"?]+)(\?v=[^"]+)"/g)].map(([, file, v]) => [file, file + v]));
+  await Promise.all([cache.put("./", page.clone()), cache.put("index.html", page)]);
+  await cache.addAll(SHELL.filter((file) => file !== "./" && file !== "index.html").map((file) => versioned.get(file) || file));
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil(
     Promise.all([
-      caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL)),
+      fillShell(),
       caches.open(DATA_CACHE).then((cache) => cache.addAll(DATA)),
     ])
       .then(() => self.skipWaiting())
@@ -235,20 +251,27 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell: stale-while-revalidate. Cache under the bare pathname so
-  // ?v= busters and ?surah= navigations read AND write the same entry —
-  // otherwise the revalidated copy lands under a new key and the stale
-  // install-time entry keeps winning.
-  const key = url.origin + url.pathname;
+  // App shell: stale-while-revalidate. Page visits (?surah=...) share one entry;
+  // files keep their ?v=, so a new page never picks up an older file. Offline,
+  // any copy of the file is better than none.
+  const key = req.mode === "navigate" ? url.origin + url.pathname : url.origin + url.pathname + url.search;
   event.respondWith(
     caches.open(SHELL_CACHE).then(async (cache) => {
       const hit = await cache.match(key);
-      const refresh = fetch(req)
+      // A ?v= file never changes, so there is nothing to ask the network again.
+      if (hit && url.searchParams.has("v")) return hit;
+      // The page is always checked with the server: the browser may still hold an
+      // older one, and saving that would undo an update.
+      const refresh = (req.mode === "navigate" ? fetch(req.url, { cache: "no-cache" }) : fetch(req))
         .then((res) => {
           if (res.ok) cache.put(key, res.clone());
           return res;
         })
-        .catch(() => hit);
+        .catch(async (error) => {
+          const kept = hit || await cache.match(key, { ignoreSearch: true });
+          if (kept) return kept;
+          throw error;
+        });
       return hit || refresh;
     })
   );

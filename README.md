@@ -24,3 +24,9 @@ Tests need a checkout of the old branch, which still holds most of them:
 ```bash
 scripts/test-garden.sh ../miftah
 ```
+
+### Releasing the garden
+
+- Give every changed file a new `?v=` in `garden/index.html`, and change `VERSION` in `garden/sw.js`. A phone never asks again for a `?v=` file it already has.
+- Files without a `?v=` can stay old on a phone for up to four hours.
+- The check before the game starts in `garden/index.html` rescues phones coming from v262 or older. Keep it while such phones may still visit.
