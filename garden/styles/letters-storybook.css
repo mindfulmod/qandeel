@@ -338,3 +338,9 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
 }
+
+/* Safari lets a full-height drawing stretch the box whose shape it should
+   follow, by as much as the box's padding (2026-12-31): the studio's board
+   grew over the speech bubble, and flower beds and letter friends turned tall. */
+.lg-app.lg-app .studio-easel, .lg-app.lg-app .decorate-slot, .lg-app.lg-app .meet-friend { min-height: 0; }
+.lg-app.lg-app .decorate-slot:not(.is-filled) > svg.decorate-soil, .lg-app.lg-app.lg-app .lg-meet .meet-friend svg { height: auto; aspect-ratio: 1; }
