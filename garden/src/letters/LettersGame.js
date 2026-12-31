@@ -2917,9 +2917,10 @@
 
     switchProfile(id) {
       try { sessionStorage.setItem("lg-profile-chosen", "1"); } catch {}
-      ns.LettersState?.setActive?.(id);
       this.stopSpeech?.();
       this.sound?.setLand?.(null);
+      // Together, or something saved in between lands in the new child's garden.
+      setTimeout(() => ns.LettersState?.setActive?.(id), 120);
       setTimeout(() => location.reload(), 120);
     }
 

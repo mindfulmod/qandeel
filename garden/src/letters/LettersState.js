@@ -190,9 +190,18 @@
   // child's keys carry "@id:". Device settings are shared by the household.
   const SHARED = new Set(["reduced-motion", "profiles", "profile", "hemisphere"]);
   const PROFILE_ID = /^p\d{1,3}$/;
-  function activeProfile() {
+  // The child is settled once, as the page opens, and stays the same until it
+  // reloads. Another tab can change who is playing at any moment; asking the
+  // saved value each time put one child's progress over the other's (2026-12-31).
+  // Each tab also remembers its own child, so a reload brings back the same one.
+  const TAB_CHILD = "lg-profile-here";
+  const settleChild = () => {
+    const list = profiles();
+    try { const here = sessionStorage.getItem(TAB_CHILD); if (list.some((p) => p.id === here)) return here; } catch {}
     try { const id = JSON.parse(localStorage.getItem(PREFIX + "profile") || '"p1"'); return PROFILE_ID.test(id) ? id : "p1"; } catch { return "p1"; }
-  }
+  };
+  let child = null;
+  function activeProfile() { return child || (child = "p1", child = settleChild()); }
   function scopedFor(id, key) {
     if (!key.startsWith(PREFIX)) return key;
     const name = key.slice(PREFIX.length);
@@ -240,11 +249,40 @@
     return result;
   }
 
+  // One garden open in two tabs: the page keeps its progress in memory, so a tab
+  // left open would save its old copy over what the other tab has learned since.
+  // Whichever page saved last leaves its name; a page that finds another's name
+  // there saves nothing and opens again with the newer progress (2026-12-31).
+  const PAGE = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const lastSaver = () => { try { return localStorage.getItem(scoped(PREFIX + "saved-by")); } catch { return null; } };
+  let known; // the last saver this page has caught up with
+  let reopening = false;
+  function caughtUp() {
+    if (reopening) return false;
+    const last = lastSaver();
+    if (known === undefined) known = last;
+    if (last === known || last === null) return true;
+    if (typeof location === "undefined" || typeof location.reload !== "function") return true;
+    reopening = true;
+    setTimeout(() => location.reload(), 0);
+    return false;
+  }
+  function watchOtherTabs() {
+    if (typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+    known = lastSaver();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) caughtUp(); });
+    if (typeof window.addEventListener === "function") window.addEventListener("pageshow", (e) => { if (e.persisted) caughtUp(); });
+  }
+
   let writeFailed = false;
   function write(key, value) {
     try {
       const raw = JSON.stringify(value);
       if (raw === undefined) { writeFailed = true; return false; }
+      if (key.startsWith(PREFIX) && !SHARED.has(key.slice(PREFIX.length))) {
+        if (!caughtUp()) return false;
+        if (known !== PAGE) { localStorage.setItem(scoped(PREFIX + "saved-by"), PAGE); known = PAGE; }
+      }
       localStorage.setItem(scoped(key), raw);
       return true;
     } catch {
@@ -257,7 +295,15 @@
     const list = read(PREFIX + "profiles", []);
     return list.length ? list : [{ id: "p1" }];
   }
-  function setActive(id) { if (PROFILE_ID.test(id)) write(PREFIX + "profile", id); }
+  // Call it only as the page is about to reload: from here on, everything saved
+  // goes to the new child, and the game still holds the old one's garden.
+  function setActive(id) {
+    if (!PROFILE_ID.test(id)) return;
+    write(PREFIX + "profile", id);
+    child = id;
+    known = undefined;
+    try { sessionStorage.setItem(TAB_CHILD, id); } catch {}
+  }
   function addProfile() {
     const list = profiles();
     let n = 2;
@@ -289,6 +335,8 @@
     delete kept[key];
     return { ...kept, [key]: url };
   }
+
+  watchOtherTabs();
 
   ns.LettersState = { read, write, readAs, normalize, keepDrawing, hasWriteFailure: () => writeFailed, profiles, activeProfile, setActive, addProfile, scoped };
 })(window.MiftahGame || (window.MiftahGame = {}));
