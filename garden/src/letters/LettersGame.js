@@ -92,6 +92,7 @@
   const STAGE_SEEN_KEY = "quran-trainer:letters:pet-stage-seen";
   const GREET_KEY = "quran-trainer:letters:greeted";
   const TRIED_KEY = "quran-trainer:letters:tried";
+  const SHELF_KEY = "quran-trainer:letters:toy-shelf";
   const WALK_KEY = "quran-trainer:letters:walk";
   const BOOKS_KEY = "quran-trainer:letters:books";
   // Today's Walk (v25): a little trail of footprints on the map header.
@@ -1156,9 +1157,33 @@
         });
       }
       el.querySelector(".vg-bud")?.addEventListener("click", (e) => { this.sound.play("seed"); rig?.inspect?.(e.currentTarget, 1200); });
+      this.greetInVillage(el, rig);
+      // Ten things to tap and nobody to say which (2026-12-31): a returning
+      // child who holds still is shown the gate too, never only a newcomer.
+      if (this.progress.done.length) this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
       // A brand-new child is shown the gate.
       if (!this.progress.done.length) setTimeout(() => { if (el.isConnected) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]')); }, 5000);
       return el;
+    }
+
+    // The day's hello (2026-12-31). It used to wait on the map, one page past
+    // the village a child actually opens, so most visits began with no hello.
+    // It is once a day and shared with the map; a missed day is never mentioned.
+    greetInVillage(el, rig) {
+      const today = todayStr();
+      if (this._greetedDay === today || this.loadJSON(GREET_KEY, "") === today) return false;
+      setTimeout(() => {
+        if (!el.isConnected || this._greetedDay === today) return;
+        this._greetedDay = today;
+        this.saveJSON(GREET_KEY, today);
+        rig?.wave?.();
+        const call = () => { try { this.sound.voice?.(this.pet?.species); } catch {} };
+        // Phones stay silent until the first touch, so the call waits for it.
+        const state = (this.sound.base || this.sound).ctx?.state;
+        if (state === "running") return call();
+        el.addEventListener("pointerdown", () => setTimeout(() => { if (el.isConnected) { rig?.wave?.(); call(); } }, 60), { once: true });
+      }, 900);
+      return true;
     }
 
     // ---------- The Word Tree (v63, 2026-10-16) ----------
@@ -4942,12 +4967,17 @@
       const tileOf=kind=>`<button type="button" class="tc-toy" data-kind="${kind}" aria-label="${({CostumeHouse:'The costume house: letters change shape in words',BeatDrum:'Beat drum: tap a beat for each part of the word',SameStart:'Same start: which picture begins with the same sound?',OddSound:'Odd sound out: which picture begins differently?',Feed:'Feed a friend',DotGarden:'Dot Garden: place the dots',GardenPaths:'Garden Paths: draw letters',WaterGarden:'Water Garden: open the letter gates',LetterDelivery:'Letter Delivery: familiar letters',Workshop:'Word Workshop: build familiar sounds',Burst:'Optional timed letter challenge',LetterHunt:'Letter Hunt: find the letter in the picture',SoundLab:'Sound Lab: join a letter and a mark',LetterStudio:'Letter Studio: make a picture',GardenTogether:'Garden Together: play with a brother or sister',LetterBalloons:'Letter Balloons: pop and hear the letters',FriendFind:'Find my friend',FriendBook:'The Letter Friends book',BookCorner:'The Book Corner: picture-book games',SandTable:'The Sand Table: write in the sand',PuzzleTree:'The Puzzle Tree: thinking games',HatShop:'The hat shop: dress a friend in its vowel',ListenFind:'Listen and find the Quran word',WordGap:'Fill the gap in a Quran word',TwinCrown:'Twin crown: is the letter said twice?',FriendPairs:'Friend pairs: match each friend to its letter',DotNests:'Dot nests: count the dots',FriendJigsaw:'Friend jigsaw',BathTime:'Bath time: scrub the muddy friend',LetterFishing:'Letter fishing: catch the letter you hear',ColourFriend:'Colour a friend',SpotChange:'Spot the change',FamilyBuses:'Family buses: same shape, different dots'})[kind]}">${kind==='LetterDelivery'?ns.LetterDelivery.icon(120):ns.LettersGardenArt.practicePicture(kind,{petArt:kind==='Feed'?this.petSVG(100):''})}${untried(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`;
       const el=this.screen(`lg-meet lg-practice-garden lg-toy-chest${this.sprout?' is-sprout':''}`,`${this.topBar()}<div class="tc-room"></div>`);
       this.wireTopBar(el);
-      this.practiceShelfState=this.practiceShelfState||{};
+      // Small children ask for the same toy again and again, and learn from it.
+      // The chest reopens tomorrow on the shelf they last played from (2026-12-31).
+      const shelf=this.loadJSON(SHELF_KEY,null);
+      this.practiceShelfState=this.practiceShelfState||(typeof shelf?.family==='string'?{family:shelf.family,positions:{[shelf.family]:Math.max(0,Number(shelf.top)||0)}}:{});
       this.game=ns.ToyChest.mount({host:el.querySelector('.tc-room'),groups,tile:tileOf,
         familyArt:id=>ns.ToyChestArt.family(id),state:this.practiceShelfState,
         onFamily:()=>this.sound.play('page'),reducedMotion:()=>this.prefersReducedMotion(),
         onLaunch:kind=>{
           if(!el.isConnected)return;
+          const {family,positions={}}=this.practiceShelfState;
+          this.saveJSON(SHELF_KEY,{family,top:Math.round(positions[family]||0)});
           if(kind==='Burst')return this.startDaily(true);
           if(kind==='Workshop')return this.renderWorkshop();
           if(kind==='GardenTogether')return this.startTogether();
