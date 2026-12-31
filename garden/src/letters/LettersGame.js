@@ -4514,7 +4514,13 @@
 
     finishGame(slips) {
       const s = this.session;
-      const stars = slips === 0 ? 3 : slips <= 2 ? 2 : 1;
+      // Finishing earns the same three stars however many tries it took
+      // (2026-12-31): paying fewer for slips gave the child who needed the most
+      // practice the smallest reward. Misses still steer what is practised next.
+      // The check-up keeps its measure, because its petals show where help is
+      // needed. To undo, use the slip scale for every game.
+      const measured = slips === 0 ? 3 : slips <= 2 ? 2 : 1;
+      const stars = s.checkup ? measured : 3;
       s.starTotal += stars;
       s.lastStars = stars;
       this.rememberPlace?.(s, 1);

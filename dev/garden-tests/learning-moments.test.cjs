@@ -55,3 +55,8 @@ test("quick find follows every two new letters, only by ear and only the first t
   const screen = game.slice(game.indexOf("renderQuickFind(pair, then) {"), game.indexOf("\n    renderMeet() {"));
   assert.doesNotMatch(screen, /report|earnStars|starTotal|record/, "an introduction, never a graded test");
 });
+
+test("finishing pays the same stars whatever the slips, while the check-up keeps its measure", () => {
+  const game = source("LettersGame.js");
+  assert.match(game, /const stars = s\.checkup \? measured : 3;/);
+});
