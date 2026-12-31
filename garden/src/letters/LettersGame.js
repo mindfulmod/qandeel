@@ -642,6 +642,30 @@
         setTimeout(gone, 5000);
       };
 
+      // A tap while a letter is still being spoken (2026-12-31). Answers wait
+      // for the voice, and small children tap most while they are being told to
+      // listen; the tap used to get nothing back. Now whatever is speaking
+      // answers with a small nod. It makes no sound over the voice, points at no
+      // answer, and is never counted.
+      const speaking = () => {
+        const stage = this.root.querySelector(".lg-play .practice-stage, .lg-play .play-stage");
+        if (!stage) return null;
+        const waiting = stage.inert || (stage.querySelector(".burst-grid")?.inert && !stage.matches(".is-paused, .is-ready"));
+        const source = waiting ? this.root.querySelector(".play-bubble") : this.game?.listeningTo?.();
+        return source?.getClientRects?.().length ? { stage, source } : null;
+      };
+      this.root.addEventListener("pointerdown", (e) => {
+        const now = speaking();
+        if (!now) return;
+        const r = now.stage.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        now.source.classList.remove("is-listen-nod");
+        void now.source.offsetWidth;
+        now.source.classList.add("is-listen-nod");
+        clearTimeout(now.source._nod);
+        now.source._nod = setTimeout(() => now.source.classList.remove("is-listen-nod"), 620);
+      }, { passive: true });
+
       // Sliding off a button lets it rise without pressing it, like a real key.
       this.root.addEventListener("pointerout", (e) => {
         if (pressed && pressed.contains(e.target) && !pressed.contains(e.relatedTarget)) release(true);
@@ -4440,6 +4464,10 @@
       };
       help.onclick = replayPrompt;
       this.onLearningSoundChange = () => {if (!this.sound.enabled) revealPrompt(presentation.hidden);};
+      // Six misses in three minutes used to ease only the toys. The chapters are
+      // where new letters are met, so they ease too (2026-12-31). A check-up
+      // stays as it is, because it measures.
+      const easing = () => !!this.easeUp && !s.checkup;
       const firstAttempt = !(this.bests[`${s.world.id}:${gameName}`] > 0) && !s.daily && !s.checkup;
       const ctx = {
         stage,
@@ -4494,12 +4522,14 @@
         allowRecall: s.world.kind === 'letters' || s.daily || s.checkup,
         // Little Sprout: a two-year-old's attention is short, so every chapter
         // game ends a round sooner and they leave on a win, not on fatigue.
-        rounds: this.sprout ? Math.min(3, planStep?.rounds || 4) : planStep?.rounds || 4,
+        // A hard patch gets the same shorter game (2026-12-31).
+        rounds: this.sprout || easing() ? Math.min(3, planStep?.rounds || 4) : planStep?.rounds || 4,
+        easing,
         hue: s.world.hue,
         level: 0,
         firstActionDemo: !Object.entries(this.bests || {}).some(([key, value]) => key.endsWith(`:${gameName}`) && Number(value) > 0),
         setupActionCue: options => this.teachAction(el, { ...options, control: el.querySelector(".lg-action-help"), onShow: options.onShow || (() => revealPrompt(true)) }),
-        beginner: firstAttempt || gameName === 'pairs' && gameItems.some(item => (ns.LettersLearning?.matchingProfile?.(item)?.pairCount || 2) < 3),
+        beginner: firstAttempt || easing() || gameName === 'pairs' && gameItems.some(item => (ns.LettersLearning?.matchingProfile?.(item)?.pairCount || 2) < 3),
         onPauseChange: paused => {if(paused && el.isConnected)this.stopSpeech();},
         say: (item) => sayWithPose(item),
         reportOutcome: (outcome) => {
@@ -4521,7 +4551,8 @@
         showLearningHint: (target, selected) => {
           revealPrompt(true);
           // Little Sprout: errorless — the right answer glows right away.
-          if (this.sprout && target) this.glowAnswer(el, target);
+          // In a hard patch every child gets it (2026-12-31).
+          if ((this.sprout || easing()) && target) this.glowAnswer(el, target);
           if (!selected || (target.id || target.display)===(selected.id || selected.display)) return;
           const feature=ns.LettersLearning?.contrast(target,selected) || 'shape';
           hint.hidden=false;hint.dataset.feature=feature;

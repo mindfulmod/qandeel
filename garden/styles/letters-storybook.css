@@ -344,3 +344,11 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
    grew over the speech bubble, and flower beds and letter friends turned tall. */
 .lg-app.lg-app .studio-easel, .lg-app.lg-app .decorate-slot, .lg-app.lg-app .meet-friend { min-height: 0; }
 .lg-app.lg-app .decorate-slot:not(.is-filled) > svg.decorate-soil, .lg-app.lg-app.lg-app .lg-meet .meet-friend svg { height: auto; aspect-ratio: 1; }
+/* A tap while a letter is still being spoken: whatever is speaking nods.
+   Taps on the waiting answers pass through to the page, because some phones
+   report nothing at all for a tap on a disabled button. */
+.lg-app :is(.ea-choice, .ea-choice-replay, .ea-replay-all, .ea-target, .pz-echo .pz-tile):disabled { pointer-events: none; }
+.lg-app .is-listen-nod { animation: listen-nod var(--lg-t-beat) var(--lg-spring) !important; }
+@keyframes listen-nod { 40% { scale: 1.09; } }
+.lg-app.lg-reduce-motion .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lg-app .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; } }

@@ -85,7 +85,8 @@
   function presentRound(ctx, round, activity) {
     // Support carries between activities in this visit. Only ease a prepared
     // round; a correct tap never increases the next round's demand mid-game.
-    if (ctx.supportedItemIds?.includes(round.target.id)) {
+    // A hard patch (2026-12-31) eases every round still to come the same way.
+    if (ctx.supportedItemIds?.includes(round.target.id) || ctx.easing?.()) {
       round.promptMode = "match";
       round.movement = "still";
       const other = round.options.find(item => item.id !== round.target.id);

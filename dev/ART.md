@@ -17,6 +17,7 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **First show:** every game shows its move once before asking (`FirstShow.js` or the game's own cue).
 - **Meeting a letter:** tap the seed, hear the letter and watch it being written, meet its friend, and only then the arrow.
 - **Quick find:** after every two new letters, the two signs stand side by side and one is spoken. No stars, no miss sound; one miss rests the wrong sign and the hand shows the right one.
+- **Listening:** while a letter is spoken the answers wait. A tap then makes whatever is speaking nod once (`is-listen-nod`): no sound over the voice, no answer pointed at, nothing counted. A new game that waits for a voice says what is speaking through `listeningTo()`.
 - **Friends:** every letter friend has a face (`face()`, `eye()` in `LetterFriends.js`), objects included. Two bright eyes, a small smile, warm cheeks. No ink blots where a letter's loop closes.
 - **Pet:** one body per look (`PET_LOOKS` in `LettersArt.js`), with arms the rig can move.
 - **Motion:** move only what matters now: the pet's mouth while the voice speaks, the piece in hand, the star just won, which flies from the child's finger to its place. Scenery holds still during a lesson; moving decoration costs young children comprehension (https://pmc.ncbi.nlm.nih.gov/articles/PMC11651708). Pages open guide first, then board. Timings are `--lg-t-*`, easings `--lg-out`, `--lg-in-out`, `--lg-spring`; no new ones. Lives in `styles/letters-storybook-motion.css`.

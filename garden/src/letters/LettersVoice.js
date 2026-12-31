@@ -1,6 +1,36 @@
 // Optional local recordings for Letter Garden. The game owns the job object;
 // this adapter only owns loading, decoding, playback, and cancellation.
 (function (ns) {
+  // Even voices (2026-12-31): the recordings sit up to 17 dB apart, so one
+  // letter whispered and the next startled. Each clip is measured once, from
+  // its voiced parts only, and played towards one level. The files never change.
+  const LEVEL = 0.1, BASE = 0.9, SOFTEST = 0.5, LOUDEST = 2.5, CEILING = 0.95;
+  const levels = new WeakMap();
+  function levelGain(buffer) {
+    if (!buffer || typeof buffer.getChannelData !== "function") return BASE;
+    if (levels.has(buffer)) return levels.get(buffer);
+    let gain = BASE;
+    try {
+      const data = buffer.getChannelData(0);
+      const size = Math.max(1, Math.round((buffer.sampleRate || 44100) * 0.02));
+      const frames = [];
+      let peak = 0, top = 0;
+      for (let at = 0; at < data.length; at += size) {
+        const end = Math.min(data.length, at + size);
+        let sum = 0;
+        for (let i = at; i < end; i += 1) { sum += data[i] * data[i]; peak = Math.max(peak, Math.abs(data[i])); }
+        const power = sum / (end - at);
+        frames.push(power); top = Math.max(top, power);
+      }
+      // Silence around the word must not make it look quiet.
+      const voiced = frames.filter(power => power > top / 1000);
+      const rms = Math.sqrt(voiced.reduce((a, b) => a + b, 0) / (voiced.length || 1));
+      if (rms > 0.0005 && peak > 0) gain = Math.min(CEILING / peak, Math.max(SOFTEST, Math.min(LOUDEST, LEVEL / rms)));
+    } catch {}
+    levels.set(buffer, gain);
+    return gain;
+  }
+
   class LettersVoice {
     constructor({ clips = {}, getContext, fetch: fetcher, timeoutMs = 3000, gapMs = 90, names = ns.LETTERS_DATA?.packs?.flatMap(pack => pack.letters.map(letter => letter.arName)) } = {}) {
       this.clips = clips || {};
@@ -81,7 +111,7 @@
               gain = typeof ctx.createGain === "function" ? ctx.createGain() : null;
               source.buffer = buffers[index];
               if (gain) {
-                gain.gain.value = 0.9;
+                gain.gain.value = levelGain(buffers[index]);
                 source.connect(gain);
                 gain.connect(ctx.destination);
               } else {
@@ -174,5 +204,6 @@
     }
   }
 
+  LettersVoice.levelGain = levelGain;
   ns.LettersVoice = LettersVoice;
 })(window.MiftahGame || (window.MiftahGame = {}));

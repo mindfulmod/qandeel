@@ -153,6 +153,12 @@
       this.root.querySelector(".pz-echo-next")?.addEventListener("click", () => this.continueParade(roundToken));
       this.later(() => { if (sequenceId === this.sequenceId) this.sing(sequenceId); }, 500);
     }
+    // What the child should be hearing while the tiles wait (null: they are live).
+    listeningTo() {
+      if (!this.alive || this.phase !== "listening") return null;
+      return this.promptMode === "listen" ? this.root.querySelector(".pz-singers")
+        : this.root.querySelector(".pz-singer.is-singing") || this.root.querySelector(".pz-singers");
+    }
     singer(c) {
       if (!this.syllables) return F().art(c, { size: 74 });
       const base = [...c][0], mark = ns.VowelGames?.markOf?.(c);

@@ -276,6 +276,11 @@
       if (!heard) { this.assisted = true; this.reveal(root, pics); }
       this.answerReady = true; this.busy = false; this.lock(root, false);
     }
+    // What the child should be hearing while the choices wait (null: they are live).
+    listeningTo() {
+      if (!this.alive || !this.busy || this.awaitingContinue || this.root.querySelector(".ea-choice.is-right")) return null;
+      return this.root.querySelector(".is-saying") || this.root.querySelector(".ea-listening-stand");
+    }
     async replayChoice(i, button, token, root) {
       if (!this.current(token, root) || button !== root.querySelectorAll(".ea-choice-replay")[i]) return;
       const p = this.choices[i]; if (!p) return;

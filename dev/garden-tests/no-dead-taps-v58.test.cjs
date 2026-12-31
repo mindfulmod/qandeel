@@ -220,7 +220,7 @@ test("v58 Landscape phones: decorating puts the shelf beside the garden; the fou
 });
 
 test("v58 Little Sprout: chapter games end a round sooner, never longer than the plan", () => {
-  assert.match(game, /rounds: this\.sprout \? Math\.min\(3, planStep\?\.rounds \|\| 4\) : planStep\?\.rounds \|\| 4,/);
+  assert.match(game, /rounds: this\.sprout \|\| easing\(\) \? Math\.min\(3, planStep\?\.rounds \|\| 4\) : planStep\?\.rounds \|\| 4,/);
 });
 
 test("v58 First screens on a phone: the story card fills the middle; the place buttons fit a 300px screen", () => {
