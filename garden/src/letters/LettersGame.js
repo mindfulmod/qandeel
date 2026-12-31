@@ -247,6 +247,17 @@
       });
     }
 
+    // On a slow first visit the egg is up before the rest of the garden has
+    // arrived (see index.html). Both ways out of the egg screen, the tick and
+    // the grown-up corner, come through here: the loading flower shows until
+    // everything is in (2026-12-31).
+    withWholeGarden(go) {
+      const rest = ns.gardenLoading;
+      if (!rest) return go();
+      this.showLoading();
+      rest.then(() => { if (this.root.querySelector(".lg-loading")) go(); });
+    }
+
     showLoading() {
       this.root.classList.toggle('lg-reduce-motion',!!this.reduceMotion);
       this.root.innerHTML=`${Art.backdrop()}<div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower">${(Art.artIcon||Art.icon)('flower',80)}</div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
@@ -965,8 +976,9 @@
         }
       }
       el.querySelector(".hatch-go").addEventListener("click", () => {
+        if (!el.isConnected) return;
         this.sound.play("page");
-        this.renderVillage();
+        this.withWholeGarden(() => this.renderVillage());
       });
     }
 
@@ -2543,7 +2555,7 @@
             cancel();
             if (!el.isConnected) return;
             this.sound.play("page");
-            this.renderGrownup();
+            ns.gardenLoading ? this.withWholeGarden(() => this.renderGrownup()) : this.renderGrownup();
           }, 3000);
         };
         dot.addEventListener("pointerdown", e => {if(e.button===0)start(e.pointerId);});

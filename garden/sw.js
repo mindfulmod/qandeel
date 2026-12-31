@@ -5,7 +5,7 @@
 //   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v433-letter-garden-quran-words";
+const VERSION = "qandeel-garden-miftah-v434-letter-garden-calm";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -157,11 +157,7 @@ const SHELL = [
   "styles/letters.css",
   "vendor/fonts/amiri-quran-400-arabic.woff2",
   "vendor/fonts/amiri-quran-400-latin.woff2",
-  "vendor/fonts/fonts.css",
-  "vendor/fonts/inter-latin-ext.woff2",
-  "vendor/fonts/inter-latin.woff2",
-  "vendor/fonts/noto-nastaliq-urdu-400.woff2",
-  "vendor/fonts/uthmanic-hafs-v22.ttf"
+  "vendor/fonts/fonts.css"
 ];
 
 const DATA = [
