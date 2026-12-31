@@ -60,3 +60,24 @@ test("finishing pays the same stars whatever the slips, while the check-up keeps
   const game = source("LettersGame.js");
   assert.match(game, /const stars = s\.checkup \? measured : 3;/);
 });
+
+test("between letters equally due, the one children hear least is asked first", () => {
+  const window = {};
+  require("node:vm").runInNewContext(source("GardenLearning.js"), { window, Date, Math, Map, Set });
+  const plan = window.MiftahGame.GardenLearning.plan;
+  const strength = { skillProfile: () => ({ attempts: 0 }) };
+  assert.equal(Array.from(plan(strength, ["ا", "ب", "ت", "ث"].map(item))).map(i => i.id).join(""), "اثب", "a familiar opener, then the rare letter");
+});
+
+test("the pet yawns only after a long sitting, and a real break starts a new one", () => {
+  const game = source("LettersGame.js");
+  const from = game.indexOf("noteSitting(now"), to = game.indexOf("\n    screen(className, inner) {");
+  const { noteSitting, isSleepy, yawnWhenSleepy } = new Function(`return ({ ${game.slice(from, to).replace(/\n    \}\n    (\w+\()/g, "\n    },\n    $1").replace(/; \}\n    (yawn)/, "; },\n    $1")} });`)();
+  assert.equal(typeof yawnWhenSleepy, "function");
+  const self = { noteSitting, isSleepy }, minute = 60000;
+  for (let m = 1; m <= 25; m += 4) self.noteSitting(m * minute);
+  assert.equal(self.isSleepy(20 * minute), false);
+  assert.equal(self.isSleepy(21 * minute), true);
+  self.noteSitting(40 * minute);
+  assert.equal(self.isSleepy(41 * minute), false, "back after a break");
+});

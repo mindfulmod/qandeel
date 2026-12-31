@@ -1029,6 +1029,7 @@
         const yawnLoop = () => { if (!el.isConnected) return; if (rig?.alive && !rig.dozing) rig.yawn?.(); setTimeout(yawnLoop, 14000 + Math.random() * 8000); };
         setTimeout(yawnLoop, 3500);
       }
+      if (!night) this.yawnWhenSleepy?.(el, rig, 2500);
       el.querySelector(".vg-pet")?.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
       // Today's treasure: a tap hops it up and sends it to the stall (the album).
       const fb = el.querySelector(".vg-find");
@@ -2182,7 +2183,23 @@
 
     // ---------- chrome ----------
 
+    // A long sitting (2026-12-31): after about twenty minutes the pet starts to
+    // yawn at the natural stopping places. Nothing locks, hurries or asks the
+    // child to stay or go; the celebration always comes first. Ten minutes on
+    // one screen or away counts as a rest, and the clock starts again.
+    noteSitting(now = Date.now()) {
+      if (!this._sittingAt || !(now - this._screenAt <= 600000)) this._sittingAt = now;
+      this._screenAt = now;
+    }
+    isSleepy(now = Date.now()) { return !!this._sittingAt && now - this._sittingAt >= 1200000; }
+    yawnWhenSleepy(el, rig, first) {
+      if (!rig?.yawn || !this.isSleepy() || this.prefersReducedMotion()) return;
+      const yawn = () => { if (!el.isConnected) return; if (rig.alive && !rig.dozing) rig.yawn(); setTimeout(yawn, 9000 + Math.random() * 4000); };
+      setTimeout(yawn, first);
+    }
+
     screen(className, inner) {
+      this.noteSitting?.();
       this.cancelDrawingChoice?.(); this.cancelDrawingChoice = null;
       this.stopPracticeFinish?.();this.stopPracticeFinish=null;
       this.screenListeners?.abort();
@@ -3320,6 +3337,7 @@
       const welcome = this.mapWelcome;
       this.mapWelcome = null;
       this.giveSeasonGift(el, mapRig);
+      this.yawnWhenSleepy?.(el, mapRig, 7000);
       // World Overview (v23): the whole world on one fold-out page.
       if (typeof el.insertAdjacentHTML === "function") el.insertAdjacentHTML("beforeend", `<button type="button" class="map-world-btn" aria-label="See the whole world">${WORLD_BTN}</button>`);
       const worldBtn = el.querySelector?.(".map-world-btn");
@@ -5522,6 +5540,7 @@
       const partyPet = el.querySelector(".party-pet");
       const partyRig = this.sceneRig(partyPet);
       partyRig?.cheer(() => partyRig.inspect(el.querySelector('.adventure-basket, .adventure-cargo, .party-flower, .party-mascot'), 1600));
+      this.yawnWhenSleepy?.(el, partyRig, 4500);
       partyPet.addEventListener("click", () => {
         if(!el.isConnected)return;
         partyRig?.cheer();
