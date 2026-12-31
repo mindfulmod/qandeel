@@ -2443,16 +2443,19 @@
 
     idlePoint(screenEl, ms = 10000, pick = ".meet-bud, .meet-piece:not(.is-set), .stars-next, .meet-next, .party-next") {
       if (typeof screenEl?.addEventListener !== "function" || typeof setTimeout !== "function") return;
-      let touched = false;
-      screenEl.addEventListener("pointerdown", () => { touched = true; }, { once: true });
+      const again = ms >= 5000;
       // A brand-new child (nothing finished yet) is shown sooner; and a hand
       // that went unnoticed comes back once more before the screen goes quiet.
       if (!this.progress?.done?.length) ms = Math.min(ms, 5000);
-      let shown = 0;
+      // A touch starts the wait over (2026-12-31): it used to end the help for
+      // good, so a child who woke a letter and then sat still was never shown
+      // the arrow. A quick hint (the free sticker) is still given only once.
+      let shown = 0, timer = null, quiet = false;
       const arm = (wait) => {
-        const t = setTimeout(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
           try {
-            if (touched || !screenEl.isConnected) return;
+            if (quiet || !screenEl.isConnected) return;
             // Try each selector in order, so "an untried toy" wins over "any toy".
             let target = null;
             for (const sel of pick.split(/,\s*(?![^(]*\))/)) { target = [...screenEl.querySelectorAll(sel)].find((b) => !b.hidden && !b.disabled && b.getClientRects().length && (() => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight - 40; })()); if (target) break; }
@@ -2460,8 +2463,13 @@
             if (++shown < 2) arm(ms + 5000);
           } catch {}
         }, wait);
-        t?.unref?.();
+        timer?.unref?.();
       };
+      screenEl.addEventListener("pointerdown", () => {
+        if (!again) { quiet = true; return; }
+        shown = 0;
+        arm(ms);
+      });
       arm(ms);
     }
 
