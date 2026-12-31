@@ -12,6 +12,7 @@ work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 (cd "$here/garden" && tar cf - --exclude=./index.html --exclude=./sw.js .) | tar xf - -C "$work"
 cp "$here/garden/index.html" "$work/letters.html"
 cp "$here/dev/ART.md" "$work/ART.md"
+cp "$here/garden/sw.js" "$work/garden-sw.js"
 cp "$here"/dev/garden-tests/*.cjs "$work/src/letters/tests/"
 sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", "styles/letters-storybook-motion.css", &#' "$work/sw.js"
 cd "$work"
