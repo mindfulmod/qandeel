@@ -53,7 +53,13 @@
     ${dais()}${leaves(54,318,.45)}${leaves(546,318,-.45)}
   `);}
   // The hatch island; the woven nest itself is drawn with the egg (LettersArt.egg).
-  function nest(){return svg(`<path d="M17 332Q110 254 299 283Q469 263 584 332Q518 405 296 409Q82 405 17 332Z" fill="#7fce54"/><path d="M31 354Q292 415 572 353Q505 417 297 420Q101 416 31 354Z" fill="#4e9677"/>${leaves(100,203,1.2)}${leaves(500,203,-1.2)}`);}
+  // 2026-12-31: a round grassy hill with a lip, tufts and daisies. It was a
+  // pointed lens floating on the meadow.
+  function nest(){
+    const tuft=(x,y)=>`<path d="M${x-13} ${y}Q${x-14} ${y-15} ${x-20} ${y-22}M${x} ${y}Q${x} ${y-19} ${x+2} ${y-31}M${x+12} ${y}Q${x+14} ${y-13} ${x+22} ${y-20}" fill="none" stroke="#4e9677" stroke-width="7" stroke-linecap="round"/>`;
+    const daisy=(x,y,c)=>`<g transform="translate(${x} ${y})">${[0,72,144,216,288].map(a=>`<ellipse cy="-9" rx="6.6" ry="8.6" transform="rotate(${a})" fill="${c}" stroke="#4a3620" stroke-width="4"/>`).join('')}<circle r="6" fill="#f3c955" stroke="#4a3620" stroke-width="4"/></g>`;
+    return svg(`<g transform="translate(0 -40)"><ellipse cx="300" cy="352" rx="284" ry="52" fill="#4e9677"/><path d="M16 338C16 304 142 276 300 276C458 276 584 304 584 338C584 372 458 396 300 396C142 396 16 372 16 338Z" fill="#7fce54"/><path d="M52 326C82 304 178 290 300 290C368 290 430 294 476 303" fill="none" stroke="#b7e779" stroke-width="9" stroke-linecap="round"/><ellipse cx="300" cy="340" rx="196" ry="24" fill="#4e9677" opacity=".45"/>${tuft(66,362)}${tuft(516,372)}${daisy(112,374,'#fffaf0')}${daisy(548,344,'#ffa798')}${daisy(468,378,'#fffaf0')}</g>${leaves(100,203,1.2)}${leaves(500,203,-1.2)}`);
+  }
   function lesson(){return svg(`
     <path d="M50 352V180Q49 26 300 22Q551 26 550 180V352Z" fill="#ccfbef" opacity=".52"/>
     <path d="M65 349V182Q65 50 300 46Q535 50 535 182V349" fill="none" stroke="#e5dcc8" stroke-width="8"/>

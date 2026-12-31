@@ -2754,6 +2754,7 @@
         `${this.topBar({ home: true })}
         <div class="gu-scroll">
           <div class="gu-head lg-panel">
+            <span class="gu-head-pet" aria-hidden="true">${this.petSVG(84)}</span>
             <h2>For grown-ups</h2>
             ${this.saveFailed ? '<p class="gu-save-notice" role="status">This browser could not save the latest changes. Keep this page open and check that browser storage is available.</p>' : ''}
             <p>A quiet look at how the letters are settling in.</p>
@@ -2801,13 +2802,13 @@
           </div>
           <div class="gu-section lg-panel">
             <h3>Sound and motion</h3>
-            <button type="button" class="lg-big-btn gu-sound-toggle">${this.sound.enabled ? "Sound is on" : "Sound is off"}</button>
+            <button type="button" class="lg-big-btn gu-sound-toggle" aria-pressed="${!!this.sound.enabled}">${this.sound.enabled ? "Sound is on" : "Sound is off"}</button>
             <button type="button" class="lg-big-btn gu-motion-toggle" aria-pressed="${!!this.reduceMotion}">Reduce motion</button>
             <button type="button" class="lg-big-btn gu-hemisphere-toggle" aria-pressed="${this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south"}">Seasons: ${this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south" ? "southern" : "northern"} hemisphere</button>
             <button type="button" class="lg-big-btn gu-sprout-toggle" aria-pressed="${!!this.sprout}">Little sprout (age 2–3)${this.sprout ? " is on" : ""}</button>
+            <p class="gu-sub gu-row-note">Little sprout (this child only) turns on gentle mode, reaches further for near-miss taps, lights up the right answer after a wrong one, and needs a short hold on Home to leave an activity.</p>
             <button type="button" class="lg-big-btn gu-gentle-toggle" aria-pressed="${!!this.gentle}">Gentle mode${this.gentle ? " is on" : ""}</button>
-            <p class="gu-sub">Little sprout (this child only) turns on gentle mode, reaches further for near-miss taps, lights up the right answer after a wrong one, and needs a short hold on Home to leave an activity.</p>
-            <p class="gu-sub">Gentle mode (this child only): no weather, creatures or background sounds, no timed challenge, bigger buttons, and the question repeats itself if they pause.</p>
+            <p class="gu-sub gu-row-note">Gentle mode (this child only): no weather, creatures or background sounds, no timed challenge, bigger buttons, and the question repeats itself if they pause.</p>
           </div>
           <div class="gu-section lg-panel gu-privacy">
             <h3>Privacy</h3>
