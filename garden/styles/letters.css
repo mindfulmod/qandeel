@@ -1589,6 +1589,7 @@ body.lg-in-game .lg-ambient { display: none; }
 .gu-stat span { font-size: 0.72rem; color: #70501b; }
 .gu-section h3 { margin: 0 0 8px; color: var(--lg-ink); font-size: 1.05rem; }
 .gu-sub { margin: -4px 0 10px; color: #70501b; font-size: 0.85rem; }
+.gu-grid-note { margin: 10px 0 0; }
 .gu-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 0.78rem; color: #70501b; }
 .gu-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .gu-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
