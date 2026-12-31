@@ -21,7 +21,7 @@
       arms: { L: { at: [112, 205], rest: [70, 300] }, R: { at: [308, 205], rest: [350, 300] } } },
     // Blob pets: the face slides inside the body; two short arms wave and reach.
     blob: { unit: 1 / 3, style: 'squish', eye: [0, -4], blinkY: 0, cssBlink: true, gaze: [3, 3], head: [0, 40], tilt: 0, shift: 3,
-      ground: [0, 66], lean: 3, hop: 13, ears: null,
+      ground: [0, 66], lean: 3, hop: 13, ears: { L: [-17, -34], R: [17, -34] },
       arms: { L: { at: [-38, 14], rest: [-52, 26] }, R: { at: [38, 14], rest: [52, 26] } },
       // The arm sits behind the body, so a wave swings out beside it, not up past it.
       wave: { at: -58, swing: 26, out: 7 } },

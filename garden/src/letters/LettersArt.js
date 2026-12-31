@@ -1281,53 +1281,57 @@
     { id: "dragon", cost: 30 },
   ];
 
-  // Species parts drawn around the shared r=46 body circle at cy=4.
-  // `back` renders behind the body, `front` on top of it.
+  // The animals (2026-12-31) are the round pet's own body, arms, feet and face
+  // with their own parts, so all of them get the same finish. `back` sits
+  // behind the body, `front` over the face. `arm`, `foot` and `mouth` replace
+  // the shared ones. Ears are rig parts: they flick with the pet's head.
+  const ink3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+  const pair = (draw) => draw + `<g transform="scale(-1 1)">${draw}</g>`;
+  const ears = (draw) => `<g data-rig="earL"><g transform="scale(-1 1)">${draw}</g></g><g data-rig="earR">${draw}</g>`;
+  const snout = (belly, nose) => `<ellipse cx="-6.4" cy="14.5" rx="8.6" ry="7" fill="${belly}"/><ellipse cx="6.4" cy="14.5" rx="8.6" ry="7" fill="${belly}"/>${nose}`;
   const SPECIES = {
-    blob: (body, rim) => ({
+    bunny: ({ body, rim, belly }) => ({
       back: `
-        <g transform="translate(0 -43)">${sproutArt(0.9)}</g>
-        <path d="M42 30 Q61 34 54 47 Q47 53 41 44 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>`,
+        <g ${ink3}><path d="M40 27C42 20 53 20 54 28C62 28 64 38 57 41C57 50 46 52 42 46C35 46 34 32 40 27Z" fill="#fffaf0"/></g>
+        <path d="M44 42Q49 45 53 41" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/>
+        ${ears(`<path d="M7-36C3-56 8-79 20-80C33-80 34-56 25-33Z" fill="${body}" ${ink3}/><path d="M12-40C10-56 13-71 20-71C27-70 27-54 21-38Z" fill="#ffa798"/><path d="M25-70C30-62 29-48 25-38" fill="none" stroke="${rim}" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>`)}`,
+      muzzle: snout(belly, `<path d="M-4.4 7.6Q0 5.4 4.4 7.6Q3.6 11.6 0 12.2Q-3.6 11.6-4.4 7.6Z" fill="#ee806f" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`),
+      front: `<path d="M-8-39Q-10-49-2-53Q-2-49 3-51Q9-50 8-39Q0-42-8-39Z" fill="${body}" ${ink3}/>`,
+      drop: 3,
+    }),
+    cat: ({ body, rim, belly }) => ({
+      back: `
+        <path d="M34 42C54 44 62 30 58 14C56 5 60-1 64 1" fill="none" stroke="${INK}" stroke-width="16" stroke-linecap="round"/>
+        <path d="M34 42C54 44 62 30 58 14C56 5 60-1 64 1" fill="none" stroke="${body}" stroke-width="10" stroke-linecap="round"/>
+        <path d="M54 27L63 30M53 14L62 13" stroke="${rim}" stroke-width="3" stroke-linecap="round"/>
+        ${ears(`<path d="M10-38Q22-60 36-62Q43-44 40-20Z" fill="${body}" ${ink3}/><path d="M20-38Q26-50 33-52Q36-42 35-30Z" fill="#ffa798"/>`)}`,
+      under: `<path d="M0-40V-30M-9-38L-7.4-31M9-38L7.4-31M-44 9L-36 10M-43 18L-35 17M44 9L36 10M43 18L35 17" fill="none" stroke="${rim}" stroke-width="4" stroke-linecap="round"/>`,
+      muzzle: snout(belly, `<path d="M-4.4 7.8Q0 6.2 4.4 7.8Q2.4 11.8 0 12.2Q-2.4 11.8-4.4 7.8Z" fill="#ee806f" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>`),
+      front: `<path d="M-33 13L-51 10M-32 18L-49 21M33 13L51 10M32 18L49 21" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>`,
+      drop: 3,
+    }),
+    chick: ({ body, rim }, mood) => ({
+      back: `
+        <path d="M-3-38C-16-46-15-58-8-59C-5-56-4-52-2-49C-4-60 1-68 7-67C9-61 7-54 5-49C9-55 15-58 19-54C19-46 12-41 6-38Z" fill="${body}" ${ink3}/>
+        <path d="M-9-53Q-7-47-2-43M6-61Q4-52 3-45M15-51Q10-47 6-43" fill="none" stroke="${rim}" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>`,
+      arm: (k) => `<path d="M${k * 36} 2C${k * 50} 2 ${k * 61} 13 ${k * 60} 27Q${k * 56} 29 ${k * 53} 26Q${k * 53} 33 ${k * 46} 32Q${k * 45} 37 ${k * 39} 34Q${k * 33} 20 ${k * 36} 2Z" fill="${body}" ${ink3}/><path d="M${k * 46} 13Q${k * 51} 17 ${k * 52} 22" fill="none" stroke="${rim}" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/>`,
+      foot: (k) => `<path d="M${k * 17} 47V52M${k * 17} 51L${k * 17 - 10} 58M${k * 17} 51V60M${k * 17} 51L${k * 17 + 10} 58" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M${k * 17} 47V52M${k * 17} 51L${k * 17 - 10} 58M${k * 17} 51V60M${k * 17} 51L${k * 17 + 10} 58" fill="none" stroke="#e8743c" stroke-width="3" stroke-linecap="round"/>`,
+      under: `<path d="M-16 30Q-11 35-6 30M-5 37Q0 42 5 37M6 30Q11 35 16 30" fill="none" stroke="${rim}" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`,
+      // The beak is the mouth, so it opens with the voice and with a smile.
+      front: `<g class="art-mouth">${/sleepy|thinking|curious|listening/.test(mood) ? "" : `<path d="M-7 13Q-6 25 0 25Q6 25 7 13Z" fill="#c25a49" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`}<path d="M-10 12Q-6 4 0 4Q6 4 10 12Q5 17 0 17Q-5 17-10 12Z" fill="#f3c955" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M-4 8Q-1 6.6 2 7" fill="none" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/></g>`,
+      mouth: false,
+    }),
+    dragon: ({ body, rim, belly }) => ({
+      back: `
+        ${pair(`<path d="M34-4C42-24 58-33 69-30C65-23 67-17 70-13C63-12 61-7 62-1C55-3 50 1 49 7Z" fill="${belly}" ${ink3}/><path d="M42-3Q52-18 64-25M44 0Q54-8 64-11" fill="none" stroke="${rim}" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>`)}
+        <path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M30 44C46 54 60 50 60 38" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+        <path d="M60 22C66 28 69 34 67 40Q60 36 53 40C51 34 54 28 60 22Z" fill="#ffa06e" ${ink3}/>
+        <path d="M-9-38Q-8-51 0-58Q8-51 9-38Z" fill="#ffa06e" ${ink3}/>
+        ${ears(`<path d="M14-37C15-50 22-59 32-62C34-50 33-39 28-31Z" fill="#fffaf0" ${ink3}/><path d="M18-44L29-41M22-52L31-50" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/>`)}`,
+      under: `<path d="M-19 26Q0 33 19 26M-21 35Q0 42 21 35" fill="none" stroke="${rim}" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>`,
+      muzzle: `<path d="M-3.4 8V9.4M3.4 8V9.4" stroke="${rim}" stroke-width="3" stroke-linecap="round"/>`,
       front: "",
-    }),
-    bunny: (body, rim, belly) => ({
-      back: `
-        <path d="M-24 -38 Q-34 -86 -12 -66 Q-4 -56 -8 -40 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M24 -38 Q34 -86 12 -66 Q4 -56 8 -40 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M-21 -44 Q-26 -74 -13 -60 Q-9 -52 -12 -44 Z" fill="${belly}"/>
-        <path d="M21 -44 Q26 -74 13 -60 Q9 -52 12 -44 Z" fill="${belly}"/>
-        <circle cx="44" cy="36" r="10" fill="${belly}" stroke="${INK}" stroke-width="3"/>`,
-      front: "",
-    }),
-    chick: (body, rim, belly) => ({
-      back: `
-        <path d="M-4 -50 Q-10 -66 0 -60 Q6 -68 8 -56 Q16 -60 10 -48 Z" fill="#f3c955" stroke="${INK}" stroke-width="3"/>
-        <path d="M-44 6 Q-62 14 -50 30 Q-42 38 -34 26 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M44 6 Q62 14 50 30 Q42 38 34 26 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M-6 46 Q-16 62 0 58 Q16 62 6 46 Z" fill="#f3c955" stroke="${INK}" stroke-width="3"/>`,
-      front: `<path d="M-5 14 L0 21 L5 14 Q0 10 -5 14 Z" fill="#f3c955" stroke="${INK}" stroke-width="2.4"/>`,
-    }),
-    cat: (body, rim, belly) => ({
-      back: `
-        <path d="M-34 -26 Q-44 -58 -12 -42 Q-20 -34 -22 -26 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M34 -26 Q44 -58 12 -42 Q20 -34 22 -26 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M-30 -34 Q-35 -49 -20 -41 Z" fill="#ffa798"/>
-        <path d="M30 -34 Q35 -49 20 -41 Z" fill="#ffa798"/>
-        <path d="M40 28 Q66 24 60 2 Q57 -8 48 -2 Q54 6 46 12 Q34 18 38 30 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>`,
-      front: `
-        <g stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity="0.8">
-          <path d="M-28 4 L-44 0 M-28 9 L-44 10 M28 4 L44 0 M28 9 L44 10"/>
-        </g>`,
-    }),
-    dragon: (body, rim, belly) => ({
-      back: `
-        <path d="M-16 -42 L-8 -64 L-1 -46 L7 -68 L14 -46 L20 -60 L23 -41 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>
-        <path d="M-44 -8 Q-74 -26 -66 2 Q-60 16 -40 12 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>
-        <path d="M44 -8 Q74 -26 66 2 Q60 16 40 12 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>
-        <path d="M38 34 Q62 44 58 56 L48 50 Q54 58 44 60 Q32 58 34 42 Z" fill="${body}" stroke="${INK}" stroke-width="3"/>
-        <path d="M-16 -48 Q-20 -58 -12 -54 Z" fill="${rim}"/>
-        <path d="M16 -48 Q20 -58 12 -54 Z" fill="${rim}"/>`,
-      front: "",
+      drop: 1,
     }),
   };
 
@@ -1349,46 +1353,35 @@
       face: { y: -6, s: 1.08, cx: 15, ring: false, mouth: 1.3, cheek: 1 }, arm: 18, feet: 17 },
   };
   const PET_LOOK = "round";
-  function petBody(L, hue, mood, stage) {
+  function petBody(L, hue, mood, kind) {
     const body = `hsl(${hue} 72% 62%)`, rim = `hsl(${hue} 62% 40%)`, belly = `hsl(${hue} 78% 82%)`;
     const side = L.shape === PET_LOOKS.bean.shape ? 34 : L.shape === PET_LOOKS.seed.shape ? 41 : 42;
-    const arm = (k) => `<g data-rig="arm${k < 0 ? "L" : "R"}"><path d="M${k * (side - 6)} ${L.arm - 5}Q${k * (side + 9)} ${L.arm - 3} ${k * (side + 14)} ${L.arm + 9}Q${k * (side + 15)} ${L.arm + 18} ${k * (side + 7)} ${L.arm + 17}Q${k * (side - 1)} ${L.arm + 15} ${k * (side - 7)} ${L.arm + 7}Z" fill="${body}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
-    const foot = (k) => `<path d="M${k * L.feet - 12} 57Q${k * L.feet - 12} 46 ${k * L.feet} 46Q${k * L.feet + 12} 46 ${k * L.feet + 12} 57Q${k * L.feet} 61 ${k * L.feet - 12} 57Z" fill="${rim}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const parts = SPECIES[kind]?.({ body, rim, belly }, mood) || {};
+    const arm = (k) => `<g data-rig="arm${k < 0 ? "L" : "R"}">${parts.arm ? parts.arm(k) : `<path d="M${k * (side - 6)} ${L.arm - 5}Q${k * (side + 9)} ${L.arm - 3} ${k * (side + 14)} ${L.arm + 9}Q${k * (side + 15)} ${L.arm + 18} ${k * (side + 7)} ${L.arm + 17}Q${k * (side - 1)} ${L.arm + 15} ${k * (side - 7)} ${L.arm + 7}Z" fill="${body}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`}</g>`;
+    const foot = parts.foot || ((k) => `<path d="M${k * L.feet - 12} 57Q${k * L.feet - 12} 46 ${k * L.feet} 46Q${k * L.feet + 12} 46 ${k * L.feet + 12} 57Q${k * L.feet} 61 ${k * L.feet - 12} 57Z" fill="${rim}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`);
     const { y, s, ...look } = L.face;
-    return `<g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g>
+    if (parts.drop) look.drop = parts.drop;
+    return `${parts.back || `<g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g>`}
         ${arm(-1)}${arm(1)}${foot(-1)}${foot(1)}
         <path d="${L.shape}" fill="${body}"/>
         <path d="${L.shade}" fill="${rim}" opacity=".26"/>
-        ${L.belly ? `<ellipse cx="${L.belly[0]}" cy="${L.belly[1]}" rx="${L.belly[2]}" ry="${L.belly[3]}" fill="${belly}"/>` : ""}
+        ${L.belly ? `<ellipse cx="${L.belly[0]}" cy="${L.belly[1]}" rx="${L.belly[2]}" ry="${L.belly[3]}" fill="${belly}"/>` : ""}${parts.under || ""}
         <path d="${L.shape}" fill="none" stroke="${INK}" stroke-width="3"/>
         <path d="M${-side + 11} -10Q${-side + 14} -23 ${-side + 24} -29" fill="none" stroke="#fffdf7" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
         ${L.collar ? `<path d="M-45 16Q-36 12-28 22Q-18 14-9 26Q0 16 9 26Q18 14 28 22Q36 12 45 16Q45 34 30 43Q16 51 0 50Q-16 51-30 43Q-45 34-45 16Z" fill="#7fce54" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-28 28Q-26 36-20 41M0 32V44M28 28Q26 36 20 41" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/>` : ""}
-        <g data-rig="head">${face(0, y, s, mood, body, true, look)}</g>`;
+        <g data-rig="head">${parts.muzzle || ""}${face(0, y, s, mood, body, parts.mouth !== false, look)}${parts.front || ""}</g>`;
   }
 
   function pet({ hue = 200, species = "blob", stage = 1, worn = [], size = 140, mood = "happy", look = PET_LOOK } = {}) {
     if (ns.LettersAnimalArt?.characters[species]) return ns.LettersAnimalArt.render(species, {hue, items: worn, size, stage, mood});
     const scale = stage >= 3 ? 1.14 : stage >= 2 ? 1 : 0.86;
-    const body = `hsl(${hue} 72% 62%)`;
-    const rim = `hsl(${hue} 62% 40%)`;
-    const belly = `hsl(${hue} 78% 82%)`;
-    const parts = (SPECIES[species] || SPECIES.blob)(body, rim, belly);
     return `
     <svg class="art-pet" viewBox="-70 -74 140 152" width="${size}" height="${size * 1.09}" aria-hidden="true" data-rig-species="blob">
       <ellipse cy="66" rx="36" ry="7.5" fill="${SHADOW}" transform="scale(${scale})"/>
       <g data-rig="root"><g class="art-pet-body" transform="scale(${scale})">
         ${stage >= 3 ? `<g opacity="0.9">${[-46, 46].map((x) => `<circle cx="${x}" cy="-40" r="3.4" fill="#f3c955"/>`).join("")}<circle cx="0" cy="-58" r="4" fill="#f3c955"/></g>` : ""}
-        ${species === "blob" ? petBody(PET_LOOKS[look] || PET_LOOKS.round, hue, mood, stage) : `
-        ${parts.back}
-        ${stage >= 2 ? `<path d="M-40 8 Q-58 2 -50 22 Q-44 30 -36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/><path d="M40 8 Q58 2 50 22 Q44 30 36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>` : ""}
-        <circle cy="4" r="46" fill="hsl(${hue} 72% 62%)" stroke="${INK}" stroke-width="3"/>
-        <ellipse cy="22" rx="26" ry="20" fill="${belly}"/>
-        <ellipse cx="-17" cy="-17" rx="10" ry="8" fill="#fffdf7" opacity="0.45"/>
-        <ellipse cx="-18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
-        <ellipse cx="18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
-        <g data-rig="head">${face(0, -4, 1.1, mood, body)}</g>
-        ${parts.front}`}
-        ${worn.map((wid) => species === "blob" && wid === "glasses" ? `<g transform="translate(0 2) scale(1.2)">${ACCESSORY_ART.glasses}</g>` : ACCESSORY_ART[wid] || "").join("")}
+        ${petBody(PET_LOOKS[look] || PET_LOOKS.round, hue, mood, species)}
+        ${worn.map((wid) => wid === "glasses" ? `<g transform="translate(0 2) scale(1.2)">${ACCESSORY_ART.glasses}</g>` : ACCESSORY_ART[wid] || "").join("")}
       </g></g>
     </svg>`;
   }
