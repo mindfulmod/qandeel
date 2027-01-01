@@ -2823,17 +2823,19 @@
 
       const days = (this.stamps.dates || []).length;
 
+      // Each letter sits in the middle of its button, tails and dots included.
+      const centre = (char) => { const s = Art.inkShift(char, 26, false); return `transform: translate(${(s.dx / 26).toFixed(3)}em, ${(s.htmlDy / 26).toFixed(3)}em)`; };
       const grid = rows
         .map(
-          (r) => `<span class="gu-cell gu-${r.b}" title="${r.l.name}">
-            <span class="gu-ar" dir="rtl" lang="ar">${r.l.char}</span></span>`,
+          (r) => `<button type="button" class="gu-cell gu-${r.b}" title="${r.l.name}" data-hear="${r.l.char}" aria-label="Hear ${r.l.name}, ${{ strong: "strong", growing: "growing", love: "needs love", new: "not yet met" }[r.b]}">
+            <span class="gu-ar" dir="rtl" lang="ar" style="${centre(r.l.char)}">${r.l.char}</span></button>`,
         )
         .join("");
 
       const askHTML = askThese.length
         ? `<div class="gu-ask-cards">${askThese
             .map(
-              (r) => `<div class="gu-ask-card"><span class="gu-ask-ar" dir="rtl" lang="ar">${r.l.char}</span><span class="gu-ask-name">${r.l.name}</span></div>`,
+              (r) => `<button type="button" class="gu-ask-card" data-hear="${r.l.char}" aria-label="Hear ${r.l.name}"><span class="gu-ask-ar" dir="rtl" lang="ar" style="${centre(r.l.char)}">${r.l.char}</span><span class="gu-ask-name">${Art.icon("speaker", 16)} ${r.l.name}</span></button>`,
             )
             .join("")}</div>`
         : `<p class="gu-ask-none">Once they've played a little, three letters to practice together will appear here.</p>`;
@@ -2863,11 +2865,11 @@
               <span><i class="gu-dot gu-new"></i>not yet met</span>
             </div>
             <div class="gu-grid">${grid}</div>
-            <p class="gu-sub gu-grid-note">Strong means mostly right lately, matching by eye or by ear. Hearing them read aloud is the real test.</p>
+            <p class="gu-sub gu-grid-note">Tap any letter to hear it. Strong means mostly right lately, matching by eye or by ear. Hearing them read aloud is the real test.</p>
           </div>
           <div class="gu-section lg-panel">
-            <h3>Try asking them to read these</h3>
-            <p class="gu-sub">A gentle 30 seconds together — no app needed.</p>
+            <h3>Let your child teach you</h3>
+            ${askThese.length ? '<p class="gu-sub">Ask “What’s this one?” and listen. Then tap the letter and hear it together. You don’t need to know Arabic.</p><p class="gu-sub">You’ll hear the letter’s name, like “seen”. If your child says its sound, like “sss”, that’s right too.</p>' : ""}
             ${askHTML}
           </div>
           <div class="gu-section lg-panel gu-family">
@@ -2884,7 +2886,7 @@
           </div>
           <div class="gu-section lg-panel gu-read-together">
             <h3>Read together</h3>
-            <p class="gu-sub">Six cards, weakest first. They read each one aloud; you tap whether they read it. A few minutes, side by side.</p>
+            <p class="gu-sub">Six cards, weakest first. They read each one aloud. Hear it together, then tap whether they read it. For a single letter, its name and its sound are both right.</p>
             <button type="button" class="lg-big-btn gu-read-start">Start reading together</button>
             ${(() => { const last = (this.loadJSON("quran-trainer:letters:read-aloud", []) || []).slice(-1)[0];
               return last ? `<p class="gu-read-last">Last time (${last.at}): read ${last.read.length} of ${last.read.length + last.notYet.length}${last.notYet.length ? ` — still settling: <span dir="rtl" lang="ar">${last.notYet.join(" ")}</span>` : ""}.</p>` : ""; })()}
@@ -2944,6 +2946,11 @@
       // stampToday() and the daily ritual are untouched — only the audience moved.
       // For the child, the mastery garden already says "you keep coming back" in a
       // form they can read: things grow.
+      // A parent who can't read Arabic checks by ear (2027-01-01).
+      el.querySelectorAll("[data-hear]").forEach(button => button.addEventListener("click", () => {
+        const letter = letters.find(l => l.char === button.dataset.hear);
+        this.say({ display: letter.char, speak: letter.arName });
+      }));
       el.querySelector(".gu-read-start")?.addEventListener("click", () => { this.sound.play("page"); this.renderReadTogether(); });
       el.querySelectorAll(".gu-family-pet").forEach(button => button.addEventListener("click", () => {
         if (button.classList.contains("is-active")) return;

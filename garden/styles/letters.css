@@ -1609,6 +1609,12 @@ body.lg-in-game .lg-ambient { display: none; }
 .gu-ask-card { flex: 1; text-align: center; padding: 14px 8px; border-radius: 18px; border: var(--lg-outline); background: var(--lg-cream); box-shadow: var(--lg-lift-sm); }
 .gu-ask-ar { display: block; font-family: "Amiri Quran", serif; font-size: 2.4rem; color: var(--lg-ink); }
 .gu-ask-name { font-size: 0.85rem; color: #70501b; }
+.gu-cell, .gu-ask-card { font-family: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.gu-cell { padding: 0; }
+.gu-ask-name { white-space: nowrap; }
+.gu-ask-name svg { vertical-align: -3px; }
+.gu-cell:active, .gu-ask-card:active { transform: translateY(2px); }
+.gu-cell:focus-visible, .gu-ask-card:focus-visible { outline: 4px solid var(--lg-focus); outline-offset: 2px; }
 .gu-ask-none { color: #70501b; font-size: 0.9rem; }
 
 /* ---------- say-it-with-me + Quran-word capstone ---------- */
