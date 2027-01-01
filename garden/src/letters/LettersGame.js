@@ -5282,7 +5282,7 @@
       const el=this.screen('lg-meet',`${this.topBar()}<div class="workshop-picker">
         <div class="workshop-sign" aria-hidden="true">${ns.LettersGardenArt.practicePicture('Workshop')}</div>
         <div class="workshop-chapters">${entries.map(({world},i)=>`<button type="button" data-workshop="${i}" aria-label="Practice building ${/[؀-ۿ]/.test(world.icon)?world.icon:'familiar words'}">
-          <svg viewBox="0 0 140 110" aria-hidden="true"><rect x="8" y="10" width="124" height="86" rx="20" fill="#c9bda4" stroke="#a89478" stroke-width="3"/><rect x="15" y="16" width="110" height="70" rx="15" fill="#fffaf0"/>${/[؀-ۿ]/.test(world.icon)?`<text x="70" y="50" text-anchor="middle" font-family="Amiri Quran, serif" font-size="40" fill="#4a3620" data-fit-box="70,50,84,46,42">${world.icon}</text>`:`<g transform="translate(43 22)">${(Art.artIcon||Art.icon)(world.icon==='art:books'?'star':'book',54)}</g>`}</svg>
+          <svg viewBox="22 16 96 68" aria-hidden="true">${/[؀-ۿ]/.test(world.icon)?`<text x="70" y="50" text-anchor="middle" font-family="Amiri Quran, serif" font-size="54" fill="#4a3620" data-fit-box="70,50,88,56,60">${world.icon}</text>`:`<g transform="translate(43 22)">${(Art.artIcon||Art.icon)(world.icon==='art:books'?'star':'book',54)}</g>`}</svg>
           <span class="practice-play" aria-hidden="true">${Art.icon('next',24)}</span></button>`).join('')}</div></div>`);
       this.wireTopBar(el,()=>this.renderPracticeGarden());
       el.querySelectorAll('[data-workshop]').forEach(button=>button.onclick=()=>{
