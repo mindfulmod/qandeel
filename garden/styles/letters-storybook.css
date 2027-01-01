@@ -437,6 +437,10 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app .gu-ar { display: block; line-height: 1.5; transform: translateY(-5px); }
 .lg-app.lg-app .lg-grownup .lg-big-btn { font: 700 1rem/1.25 Inter, ui-rounded, system-ui, sans-serif; }
 .lg-app.lg-app .gu-read-start { width: 100%; min-height: 60px; }
+/* This page is for reading: text a tired parent can read, and no line that runs
+   the whole width of a tablet. */
+.lg-app.lg-app .gu-scroll > * { box-sizing: border-box; width: 100%; max-width: 760px; margin-inline: auto; flex-shrink: 0; }
+.lg-app.lg-app .gu-section .gu-sub { font-size: 1rem; line-height: 1.4; }
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed] { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-width: 0; min-height: 56px; height: auto; margin: 0; padding: 8px 2px; border: 0; border-top: 2px solid #e5dcc8; border-radius: 0; background: none; box-shadow: none; color: var(--sb-ink); text-align: left; }
 .lg-app.lg-app.lg-app .gu-section h3 + .lg-big-btn[aria-pressed] { border-top: 0; }
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]::before { display: none; }
