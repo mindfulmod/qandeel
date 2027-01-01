@@ -964,14 +964,9 @@
       if (!hatched) {
         const eggBtn = el.querySelector(".hatch-egg");
         let n = cracks;
-        // Encouragement pass (v57): a brand-new child who doesn't know to tap
-        // the egg is shown — after 6s untouched, the helping hand points at it.
-        if (typeof eggBtn?.addEventListener === "function" && typeof setTimeout === "function") {
-          let tapped = false;
-          eggBtn.addEventListener("pointerdown", () => { tapped = true; }, { once: true });
-          const t = setTimeout(() => { try { if (!tapped && el.isConnected) this.feel?.point?.(eggBtn); } catch {} }, 6000);
-          t?.unref?.();
-        }
+        // A brand-new child who doesn't know to tap the egg is shown, and shown
+        // again after a pause between taps: it takes three to hatch (2027-01-01).
+        this.idlePoint?.(el, 6000, ".hatch-egg");
         eggBtn.addEventListener("click", () => {
           if(!el.isConnected || n>=3)return;
           n += 1;
@@ -1010,17 +1005,9 @@
       if (this.hatchWoke) hatchling?.cheer();
       else { this.hatchWoke = true; hatchling?.wake(() => hatchling.wave()); }
       el.querySelector(".hatch-pet").addEventListener("click", () => { hatchling?.wave(); this.petRecite(null); });
-      // Encouragement pass (v57): if nothing is touched for 8s after hatching,
-      // the hand points at the big tick that opens the garden.
-      {
-        const go = el.querySelector(".hatch-go");
-        if (typeof el.addEventListener === "function" && typeof setTimeout === "function" && go) {
-          let touched = false;
-          el.addEventListener("pointerdown", () => { touched = true; }, { once: true });
-          const t = setTimeout(() => { try { if (!touched && el.isConnected) this.feel?.point?.(go); } catch {} }, 8000);
-          t?.unref?.();
-        }
-      }
+      // The hand points at the big tick that opens the garden whenever the child
+      // pauses, also after they stroked the pet (2027-01-01).
+      this.idlePoint?.(el, 8000, ".hatch-go");
       el.querySelector(".hatch-go").addEventListener("click", () => {
         if (!el.isConnected) return;
         this.sound.play("page");
@@ -1181,9 +1168,7 @@
       this.greetInVillage(el, rig);
       // Ten things to tap and nobody to say which (2026-12-31): a returning
       // child who holds still is shown the gate too, never only a newcomer.
-      if (this.progress.done.length) this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
-      // A brand-new child is shown the gate.
-      if (!this.progress.done.length) setTimeout(() => { if (el.isConnected) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]')); }, 5000);
+      this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
       return el;
     }
 
@@ -3548,26 +3533,9 @@
       if (worldBtn) worldBtn.onclick = () => { if (el.isConnected) { this.sound.play("page"); this.openWorldOverview(el, scroll, yOf); } };
       if (welcome) this.playMapWelcome(el, scroll, { welcome, worlds, yOf, walkTo, rig: mapRig, then: () => this.arriveInLand(el, scroll, mapRig) });
       else this.arriveInLand(el, scroll, mapRig);
-      // Encouragement pass (v57): a child who sits on the map without touching
-      // anything for 10s is shown where to go — the hand points at the next
-      // chapter's stop.
-      if (typeof el.addEventListener === "function" && typeof window.innerHeight === "number" && this.feel?.point) {
-        let touched = false;
-        el.addEventListener("pointerdown", () => { touched = true; }, { once: true });
-        // v58: like the other screens' hand, it shows sooner for a brand-new
-        // child and comes back once if it went unnoticed.
-        const arm = (wait, again) => {
-          const idle = setTimeout(() => {
-            try {
-              const stop = el.querySelector(".map-stop.is-current");
-              const r = stop?.getBoundingClientRect?.();
-              if (!touched && el.isConnected && r && r.bottom > 60 && r.top < window.innerHeight - 60) { this.feel.point(stop); if (again) arm(15000, false); }
-            } catch {}
-          }, wait);
-          idle?.unref?.();
-        };
-        arm(this.progress?.done?.length ? 10000 : 5000, true);
-      }
+      // A child who pauses on the map is shown where to go: the hand points at
+      // the next chapter's stop. One touch used to end that help (2027-01-01).
+      this.idlePoint?.(el, 10000, ".map-stop.is-current");
       // 2026-10-16: between taps the map pet lives a little — every 12–20s it
       // sniffs a flower, waves, hops or wonders, so the map never feels like a
       // menu. Never while walking, dozing or busy; still under reduced motion
