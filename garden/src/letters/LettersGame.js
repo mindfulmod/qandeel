@@ -1007,7 +1007,7 @@
       }
       const hatchling = this.petLife(el.querySelector(".hatch-pet"), el);
       if (this.hatchWoke) hatchling?.cheer();
-      else { this.hatchWoke = true; hatchling?.wake(() => hatchling.wave()); }
+      else { this.hatchWoke = true; hatchling?.wave(); } // It was already awake, peeking over the shell.
       el.querySelector(".hatch-pet").addEventListener("click", () => { hatchling?.wave(); this.petRecite(null); });
       // The hand points at the big tick that opens the garden whenever the child
       // pauses, also after they stroked the pet (2027-01-01).

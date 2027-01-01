@@ -26,13 +26,17 @@
 .lg-app.lg-app.lg-app.lg-app .lg-screen[data-same] :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *) { animation: none; }
 
 /* ---------- hatching: the shell stays where the egg was, the pet rises ---------- */
+/* The second tap: the pet comes up behind the broken edge, lifting the top. */
+.lg-app.lg-app .hatch-egg .art-egg { overflow: visible; }
+.lg-app.lg-app .hatch-egg .art-egg-peek { animation: sb-egg-peek var(--lg-t-arrive) var(--lg-spring) backwards; }
+@keyframes sb-egg-peek { from { transform: translateY(26px); } }
 .lg-app.lg-app .hatch-shell-cup { transform: none; translate: -50% 0; animation: none; }
 .lg-app.lg-app .hatch-pet-spot:not(.is-fresh) :is(.hatch-shell-cap, .hatch-shell-flecks, .hatch-pet) { animation: none; }
 .lg-app.lg-app .is-fresh .hatch-pet { transform-origin: 50% 86%; animation: sb-hatch-rise var(--lg-t-beat) var(--lg-spring) backwards; }
-@keyframes sb-hatch-rise { from { transform: scale(.6); } }
+@keyframes sb-hatch-rise { from { transform: translateY(-45px) scale(.683); } }
 .lg-app.lg-app .is-fresh .hatch-shell-cap { animation: sb-cap-off 1.8s linear both; }
 @keyframes sb-cap-off {
-  0% { transform: translate(-120px, -92px) scale(2.1); animation-timing-function: var(--lg-out); }
+  0% { transform: translate(-114px, -156px) rotate(32deg) scale(1.58); animation-timing-function: var(--lg-out); }
   28% { transform: translate(-122px, -184px) rotate(6deg) scale(1.5); }
   50% { transform: translate(-120px, -180px) rotate(14deg) scale(1.5); animation-timing-function: ease-out; }
   66% { transform: translate(-48px, -206px) rotate(50deg) scale(1.2); animation-timing-function: ease-in; }

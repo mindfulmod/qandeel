@@ -1438,27 +1438,24 @@
   ];
 
   // Flat egg with the cast's ink contour, sitting IN a woven nest (update:
-  // open art items, 2026-10-01). Each tap escalates: a fissure, then a second
-  // fissure and a chip with warm light and the pet's eyes peeking out. The
-  // shell wobbles; the nest stays put.
+  // open art items, 2026-10-01). Each tap escalates: a fissure, then the top
+  // lifts and the pet peeks out. The shell wobbles; the nest stays put.
   // v58: `shell` = [fill, shade] lets siblings' unhatched eggs differ on the
   // who's-playing screen (identical eggs left a toddler unable to find theirs).
   function egg({ size = 150, cracks = 0, shell = ["#fffdf7", "#e5dcc8"] } = {}) {
     const ink = "#4a3620";
+    const open = cracks >= 2;
+    const whole = "M0 -52 C30 -52 42 -18 42 8 C42 36 24 52 0 52 C-24 52 -42 36 -42 8 C-42 -18 -30 -52 0 -52 Z";
     return `
     <svg class="art-egg" viewBox="-62 -60 124 124" width="${size}" height="${size}" aria-hidden="true">
       <ellipse cy="58" rx="54" ry="5" fill="#2f5c46" opacity=".2"/>
       <g class="art-egg-nest-back"><ellipse cy="32" rx="54" ry="13" fill="#a89478" stroke="${ink}" stroke-width="3"/><ellipse cy="33" rx="44" ry="8" fill="#70501b"/></g>
       <g class="art-egg-tap"><g class="art-egg-body">
-        <path d="M0 -52 C30 -52 42 -18 42 8 C42 36 24 52 0 52 C-24 52 -42 36 -42 8 C-42 -18 -30 -52 0 -52 Z" fill="${shell[0]}"/>
+        ${open ? openShell(shell, ink) : `<path d="${whole}" fill="${shell[0]}"/>
         <path d="M18 -40 C34 -26 40 -4 40 10 C40 34 24 50 2 52 C22 44 32 26 30 6 C29 -12 26 -28 18 -40 Z" fill="${shell[1]}"/>
         <g><circle cx="14" cy="-4" r="6" fill="#ffa798"/><circle cx="-18" cy="12" r="5" fill="#96ecff"/><circle cx="-6" cy="-30" r="4" fill="#f3c955"/><circle cx="22" cy="24" r="4" fill="#b7e779"/></g>
-        ${cracks >= 2 ? `<path d="M12 -12 L26 -2 L16 10 L4 2 Z" fill="#3b2a19"/>
-          <path d="M12 -12 L26 -2 L16 10 L4 2 Z" fill="none" stroke="#ffe49a" stroke-width="2.4" stroke-linejoin="round"/>
-          <g class="art-egg-peek"><circle cx="11" cy="0" r="2.6" fill="#fffdf7"/><circle cx="18" cy="0" r="2.6" fill="#fffdf7"/><circle cx="11.6" cy=".4" r="1.3" fill="${ink}"/><circle cx="18.6" cy=".4" r="1.3" fill="${ink}"/></g>` : ""}
-        <path d="M0 -52 C30 -52 42 -18 42 8 C42 36 24 52 0 52 C-24 52 -42 36 -42 8 C-42 -18 -30 -52 0 -52 Z" fill="none" stroke="${ink}" stroke-width="3"/>
-        ${cracks >= 1 ? `<path d="M-32 -12 L-19 -3 L-28 8 L-15 15" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -3 L-8 -10" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ""}
-        ${cracks >= 2 ? `<path d="M12 -12 L17 -19 L14 -24 L20 -31 M26 -2 L31 -6 L34 1 L39 -2 M16 10 L14 16 L19 19 L17 26" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ""}
+        <path d="${whole}" fill="none" stroke="${ink}" stroke-width="3"/>
+        ${cracks >= 1 ? `<path d="M-32 -12 L-19 -3 L-28 8 L-15 15" fill="none" stroke="${ink}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 -3 L-8 -10" fill="none" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>` : ""}`}
       </g></g>
       <g class="art-egg-nest">
         <path d="M-58 33Q0 50 58 33L51 50Q0 66-51 50Z" fill="#c69434" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
@@ -1467,6 +1464,24 @@
         <path d="M46 36Q61 25 61 41Q53 47 46 36Z" fill="#7fce54" stroke="#4e9677" stroke-width="1.6"/><path d="M-46 38Q-62 30-60 44Q-52 48-46 38Z" fill="#7fce54" stroke="#4e9677" stroke-width="1.6"/>
       </g>
     </svg>`;
+  }
+
+  // After the second tap the new pet peeks over the broken edge with the top of
+  // the shell still on its head (AM's pick of four, 2027-01-01; before, two dots
+  // looked out of a black hole). It is the blue pet every child hatches.
+  function openShell(shell, ink) {
+    const cup = "M-42 2L-32 -8L-22 2L-11 -9L0 1L11 -9L22 1L32 -8L42 2L42 8C42 36 24 52 0 52C-24 52-42 36-42 8Z";
+    const cap = "M-27 12L-18 3L-9 12L0 3L9 12L18 3L27 12C25 -6 14 -17 0 -17C-14 -17-25 -6-27 12Z";
+    const peeker = pet({ hue: 200, stage: 2, size: 98 })
+      .replace(/<ellipse cy="66"[^>]*>/, "")
+      .replace(/<svg [^>]*>/, '<svg x="-49" y="-62" width="98" height="106.4" viewBox="-70 -74 140 152" overflow="visible">');
+    const id = gradId();
+    return `<defs><clipPath id="${id}"><rect x="-60" y="-100" width="120" height="136"/></clipPath></defs>
+        <g clip-path="url(#${id})"><g class="art-egg-peek">${peeker}
+          <g transform="translate(3 -47) rotate(10)"><path d="${cap}" fill="${shell[0]}"/><path d="M12 -14C21 -9 26 0 27 12L18 3L13 8C15 0 15 -7 12 -14Z" fill="${shell[1]}"/><circle cx="-6" cy="-5" r="4" fill="#f3c955"/><path d="${cap}" fill="none" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/></g></g></g>
+        <path d="${cup}" fill="${shell[0]}"/><path d="M32 -8L42 2L42 8C42 36 24 52 2 52C22 44 32 26 30 -6Z" fill="${shell[1]}"/>
+        <circle cx="-18" cy="18" r="5" fill="#96ecff"/><circle cx="20" cy="26" r="4" fill="#b7e779"/><circle cx="2" cy="12" r="4" fill="#ffa798"/>
+        <path d="${cup}" fill="none" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>`;
   }
 
   // The hatched egg (2026-10-13): the egg used to vanish the moment it
@@ -1489,7 +1504,7 @@
         <g transform="rotate(-22)">
           <path d="M-26 6C-26-14-12-24 0-24C12-24 26-14 26 6L18-3L10 7L2-3L-6 7L-14-3L-20 6Z" fill="${shell[0]}"/>
           <path d="M12-22C22-16 26-6 26 6L18-3L14 2C16-8 15-16 12-22Z" fill="${shell[1]}"/>
-          <circle cx="-8" cy="-8" r="4" fill="#b7e779"/><circle cx="8" cy="-14" r="3" fill="#ffa798"/>
+          <circle cx="-4" cy="-10" r="4" fill="#f3c955"/>
           <path d="M-26 6C-26-14-12-24 0-24C12-24 26-14 26 6L18-3L10 7L2-3L-6 7L-14-3L-20 6Z" fill="none" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
           <path d="M-18-6Q-16-14-8-18" fill="none" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
         </g>
