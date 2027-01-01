@@ -398,6 +398,12 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app .lg-friends-garden .sg-plots { z-index: 1; }
 .lg-app.lg-app .lg-friends-garden .sg-plot.is-home > svg.lf { translate: 0 11px; }
 
+/* Big pictures hang in the same frame: sticker scenes, the star sky, the friends' garden. */
+.lg-app.lg-app.lg-app .ss-board { width: calc(100% - 20px); margin-top: 8px; border: 2.4px solid var(--sb-ink); border-radius: 22px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .ss-scene-tab:not(.is-on) { border-color: var(--sb-ink); }
+.lg-app.lg-app.lg-app .star-chart { border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .lg-friends-garden :is(.sg-meadow, .sg-plots) { border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+
 /* ---------- dots and nests: no gap between the tree and its nests ---------- */
 .lg-app.lg-app .tb-nests .tb-branch { overflow: visible; }
 
