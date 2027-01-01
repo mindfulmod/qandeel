@@ -37,6 +37,12 @@
     return a;
   }
 
+  // Every long sound in the words of the garden's surahs, most used first. A test
+  // counts them again from the surah files.
+  const LONG_SOUNDS_IN_WORDS = (
+    "نَا مَا لَا دِي دُو ذَا عُو ذِي لِي وَا حِي مِي يَا جَا جِي عَا هَا عِي قِي ضُو ضَا فِي بَا بِي كُو تَا جُو تِي كِي سَا هُو رَا شَا رُو لُو كَا دَا يُو غَا حَا"
+  ).split(" ");
+
   class LettersWorlds {
     constructor() {
       this.data = ns.LETTERS_DATA;
@@ -728,19 +734,31 @@
       return plan;
     }
 
-    // A vowel chapter voices about four letters, so most were never heard with
-    // their vowel (2027-01-01). Practice brings in the rest, one a visit.
-    // `next` is the letter to meet now; `unheard` keeps the others waiting.
+    // A vowel chapter voices about four letters and the long-sound chapter only
+    // Ba, so most were never heard (2027-01-01). Practice brings in the rest, one
+    // a visit. `next` is the sound to meet now; `unheard` keeps the others waiting.
     unheardVowels(pool) {
       const heard = ns.LettersStrength?.map;
       if (!heard) return { unheard: new Set() };
       const taught = new Set(pool.filter((i) => i.objective === "letter-name").map((i) => i.id));
       const vowels = this.data.harakat.map((v) => v.char);
-      const waiting = pool.filter((i) => i.objective === "syllable" && i.parts?.length === 2 &&
-        vowels.some((v) => i.id === i.parts[0].display + v) && taught.has(i.parts[0].display) && !heard[i.id]);
-      // One vowel at a time. First come letters whose name opens with the very
-      // sound: daal, da. Letters keep the order in which they were taught.
-      const turn = (i) => vowels.indexOf(i.id.slice(-1)) * 2 + Number(!i.parts[0].speak.startsWith(i.id));
+      const stretches = this.data.longVowels.map((v) => v.vowel + v.char);
+      const pieces = pool.filter((i) => i.objective === "syllable" && i.parts?.length === 2 && taught.has(i.id[0]));
+      const isLong = (i) => stretches.includes(i.id.slice(1));
+      // A long sound is joined from its short one (na, naa), so that one is heard too.
+      const long = pieces.filter((i) => isLong(i) && !heard[i.id]);
+      const short = pieces.filter((i) => vowels.includes(i.id.slice(1)) && !heard[i.id] &&
+        !stretches.some((s) => s[0] === i.id[1] && heard[i.id[0] + s]));
+      // First the long sounds the garden's own words use, most used first: each
+      // card gives two sounds. Then short vowels, then the other long sounds.
+      // Short ones go one vowel at a time, starting with letters whose name opens
+      // with the very sound (daal, da), in the order they were taught.
+      const turn = (i) => {
+        if (!isLong(i)) return 100 + vowels.indexOf(i.id.slice(-1)) * 2 + Number(!i.parts[0].speak.startsWith(i.id));
+        const place = LONG_SOUNDS_IN_WORDS.indexOf(i.id);
+        return place < 0 ? 200 : place;
+      };
+      const waiting = [...long, ...short];
       const next = waiting.slice().sort((a, b) => turn(a) - turn(b))[0];
       return { next, unheard: new Set(waiting) };
     }
@@ -816,7 +834,7 @@
           ? bouquet.filter((item) => item.objective === "letter-name").slice(0, 4) : [];
         // With no letter due, the child draws the one just heard.
         if (fresh && learnedGames.has("trace") && !traceable.length)
-          traceable.push(...pool.filter((item) => item.id === fresh.parts[0].display));
+          traceable.push(...pool.filter((item) => item.id === fresh.id[0]));
         // The new letter is found right after it is heard, beside one known well.
         // Making or drawing is then one round, so the visit grows no longer.
         const last = (game, items, skill) => ({ ...step(game, items, skill), ...(fresh ? { rounds: 1 } : {}) });

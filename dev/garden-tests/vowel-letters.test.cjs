@@ -41,15 +41,15 @@ test("every letter is heard with its fatha, one a visit, names that open with th
 });
 
 test("kasra and damma follow in the same way, for a child already past those chapters too", () => {
-  const g = garden(), met = visits(g, g.upTo("long-sounds"), 85).flatMap((day) => Array.from(day.meet, (i) => i.id));
+  const g = garden(), met = visits(g, g.upTo("standing"), 85).flatMap((day) => Array.from(day.meet, (i) => i.id));
   assert.equal(new Set(met).size, 81);
   assert.deepEqual([...new Set(met.map((id) => id[1]))], [FATHA, KASRA, DAMMA]);
-  assert.equal(visits(g, g.upTo("long-sounds"), 1)[0].meet.length, 0);
+  assert.equal(visits(g, g.upTo("standing"), 1)[0].meet.length, 0);
 });
 
 test("the new letter is found right after it is heard, and the visit has no more rounds than before", () => {
   const g = garden();
-  for (const day of visits(g, g.upTo("long-sounds"), 40)) {
+  for (const day of visits(g, g.upTo("standing"), 40)) {
     const [fresh] = day.meet;
     assert.deepEqual(Array.from(fresh.parts, (p) => p.display[0] === fresh.id[0] || p.display.includes(fresh.id[1])), [true, true]);
     assert.ok(day.plan[0].items.length === 2 && day.plan[0].items.includes(fresh));
