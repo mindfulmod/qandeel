@@ -88,3 +88,11 @@ test("the game shows the new letter first: its name, the mark's name, then the s
   assert.match(game, /if \(world\.meet\?\.length\) this\.renderMeet\(\);/);
   assert.match(game, /if \(s\.daily\) this\.say\(parts\[0\]\); else speakCard\(\);/);
 });
+
+test("a letter joined with its mark speaks once the mark is drawn, and a tap in between is not repeated", () => {
+  const game = read("src/letters/LettersGame.js"), meet = game.slice(game.indexOf("renderMeet() {"));
+  assert.match(meet, /const ink = parts && !this\.prefersReducedMotion\(\) \? parseFloat\(cardEl\.querySelector\("\.sign-strokes"\)/);
+  assert.match(meet, /turn === this\.speechTurn\) sayWithMe\(\); \}, ink \* 1000 \+ 250\)/);
+  // The drawing time is read from the sign itself, so it must still be there.
+  assert.match(read("src/letters/LettersArt.js"), /class="sign-strokes" style="--t:\$\{t\.toFixed\(2\)\}s"/);
+});

@@ -4380,7 +4380,15 @@
         cardEl.hidden = false;
         cardEl.classList.add("is-born");
         el.querySelector(".meet-hear").hidden = false;
-        sayWithMe();
+        // A letter joined with its mark is written first, then it speaks: the
+        // mark is the last stroke, and it is what makes the sound.
+        const ink = parts && !this.prefersReducedMotion() ? parseFloat(cardEl.querySelector(".sign-strokes")?.style.getPropertyValue("--t")) || 0 : 0;
+        if (!ink) sayWithMe();
+        else {
+          const turn = this.speechTurn;
+          // A child who already tapped it has heard it.
+          setTimeout(() => { if (el.isConnected && turn === this.speechTurn) sayWithMe(); }, ink * 1000 + 250);
+        }
         friendArrives(2300);
         // One thing at a time: hear the letter, meet its friend, and only then
         // the way forward. The arrow used to arrive first and ask to be pressed.
