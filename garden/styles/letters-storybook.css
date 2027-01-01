@@ -168,6 +168,22 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 /* Tool rows are paper, never another colour of tray. */
 .lg-app.lg-app.lg-app .practice-stage :is(.tb-crayons, .drawing-palette, .practice-tools, .cf-pages, .tb-catch-tray, .tb-bath-tools, .pz-slots, .lk-row, .lk-road, .bk-bag, .balloon-modes) { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); box-shadow: 0 4px 0 #a89478; }
 
+/* ---------- one set: answers and picture cards all stand in the wooden frame (2027-01-02) ---------- */
+.lg-app.lg-app.lg-app .practice-stage .lk-spot .lk-row { width: min(100%, calc(var(--n, 2) * 168px)); gap: 28px; padding: 12px; background: none; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone, .ea-choice, .tb-pair-mode, .jp-mode, .tb-nests .tb-letter, .tb-nest:not(.is-home)) { background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s); }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone, .ea-choice, .tb-pair-mode, .jp-mode, .tb-nest:not(.is-home)):active { box-shadow: var(--sb-frame-down); }
+.lg-app.lg-app.lg-app .practice-stage .lk-stone { aspect-ratio: 1; }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone.is-found, .tb-nest.is-home) { background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: 0 0 0 5px #7fce54, 0 0 0 8px var(--sb-ink), 0 5px 0 8px var(--sb-ink); }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone-art, .ea-choice-shell) { display: none; }
+.lg-app.lg-app.lg-app .practice-stage .tb-nests .tb-nest-row { gap: 26px; padding-inline: 8px; }
+.lg-app.lg-app.lg-app .practice-stage .tb-nest.is-near { background: #ffe49a; }
+.lg-app.lg-app.lg-app .practice-stage .lk-road { padding: 10px; background: #ccfbef; border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .practice-stage :is(.tb-pair-modes, .jp-modes) { gap: 30px; padding-inline: 10px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choice-pod { gap: 15px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices:has(> .ea-choice-pod:nth-child(3)) { column-gap: 26px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices:has(> .ea-choice-pod:nth-child(3)) .ea-choice { width: 100%; max-width: 132px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices { width: calc(100% - 24px); }
+
 /* ---------- meeting a letter: one letter, its friend, then onwards ---------- */
 .lg-app.lg-app.lg-app .lg-meet .lesson-furniture { display: none; }
 .lg-app.lg-app.lg-app .lg-meet .meet-stage { flex: 1 1 0; width: min(680px, 100%); margin: 0 auto; padding: 8px 0 18px; gap: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
