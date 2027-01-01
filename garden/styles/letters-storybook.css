@@ -459,3 +459,6 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 /* A letter's breathing friend stays inside its own circle. In Safari it cut
    the tip off the tail of jeem behind it, on most first showings. */
 .lg-app.lg-app .meet-friend { contain: paint; }
+
+/* ---------- the last row of treasures keeps off the shelf's edge ---------- */
+.lg-app.lg-app .lg-finds .finds-shelf { padding-bottom: 14px; }
