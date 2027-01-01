@@ -83,7 +83,11 @@ function look({ task, bored }) {
   const log = window.__log.splice(0), out = (tap) => { const same = face === window.__face; window.__face = face; return { log, name, tap, same: !!page && same }; };
   if (!scr) return out(null);
   const dialog = all("dialog[open] button"); if (dialog.length) return out(at(dialog[Math.floor(Math.random() * dialog.length)], "dialog"));
-  if (/lg-village/.test(name)) { const find = one(".map-find,.vg-find:not([data-taken])"); if (find) return out(at(find, "find")); const e = one(`.vg-spot[data-go="${task}"]`); return out(e ? at(e, "go") : { why: "closed", name }); }
+  if (/lg-village/.test(name)) { const find = one(".map-find,.vg-find:not([data-taken])"); if (find) return out(at(find, "find")); const e = one(`.vg-spot[data-go="${task}"]`);
+    // Further down the street: tap the ground that way, and the pet walks there.
+    const far = root.querySelector(`.is-street .vg-spot[data-go="${task}"]:not([aria-disabled="true"])`), r = far?.getBoundingClientRect(), mid = r && r.x + r.width / 2;
+    if (r && (mid < 24 || mid > innerWidth - 24)) return out({ why: "street", name, x: mid < 24 ? 24 : innerWidth - 24, y: innerHeight - 24 });
+    return out(e ? at(e, "go") : { why: "closed", name }); }
   const back = one(".lg-home-btn,.map-village");
   if (/lg-home\b/.test(name)) { const stop = task === "journey" && one(".map-stop.is-current,.map-stop[aria-current]"); return out(stop ? at(stop, "go") : back ? at(back, "leave") : null); }
   if (bored && back) return out(at(back, "home"));
