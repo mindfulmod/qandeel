@@ -4,6 +4,13 @@
 // can see and hear (Arabic display + something to speak or a real clip) —
 // and the mini-games quiz those items without a single written instruction.
 (function (ns) {
+  // The surah files (Quran.com) follow a doubled end-vowel with a small meem
+  // when it slides into the next word. Its own font draws that as slanted marks;
+  // the garden's font draws a real meem, which tells a reader to say "m". Those
+  // words are shown as Tanzil's text has them (2026-12-31). A true small meem,
+  // as in أَحَدٌۢ and مَّسَدٍۭ, is written the other way round and stays.
+  ns.shownWord = (text) => String(text ?? "").normalize("NFC").replace(/([\u064b\u064c])\u06ed|(\u064d)\u06e2/g, "$1$2");
+
   const TATWEEL = "ـ";
   const DIACRITICS = /[ً-ْٰٓ-ٟؐ-ؚۖ-ۭـ]/g;
   const skeleton = (s) =>
@@ -84,6 +91,20 @@
         return tags.wordLength >= minLen && tags.wordLength <= maxLen
           && tags.valid && tags.prerequisiteWorldIds.every((id) => taught.has(id));
       });
+    }
+
+    // Every different spelling in the short surahs that is readable now. The
+    // word chapters keep one spelling of each skeleton; this keeps them all.
+    readableWords(minLen, maxLen, done = []) {
+      const taught = new Set(done), seen = new Set(), out = [];
+      for (const surah of this.surahs?.values() || []) for (const ayah of surah.ayahs) for (const w of ayah.words) {
+        if (seen.has(w.arabic)) continue;
+        seen.add(w.arabic);
+        const tags = this.wordTags(w.arabic);
+        if (tags.valid && tags.wordLength >= minLen && tags.wordLength <= maxLen && tags.prerequisiteWorldIds.every((id) => taught.has(id)))
+          out.push({ id: w.arabic, display: w.arabic, speak: "", audioPath: w.audioPath });
+      }
+      return out;
     }
 
     wordTags(arabic) {

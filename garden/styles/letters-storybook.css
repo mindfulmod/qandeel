@@ -315,8 +315,10 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(88vw, 520px); aspect-ratio: auto; }
 .lg-app.lg-app.lg-app .lg-meet .find-piece { flex: 0 1 50%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity var(--lg-t-quick) var(--lg-out), transform var(--lg-t-tap) var(--lg-spring); }
 .lg-app.lg-app.lg-app .lg-meet .find-piece > svg { display: block; width: 100%; height: auto; }
-.lg-app.lg-app.lg-app .lg-meet .find-piece:active { transform: scale(.96); }
-.lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { opacity: .45; }
+/* A sign put aside stays solid paper; only its letter fades. */
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { filter: saturate(.35); scale: .94; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece > svg text { transition: opacity var(--lg-t-quick) var(--lg-out); }
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting > svg text { opacity: .35; }
 .lg-app.lg-app.lg-app .lg-meet .find-piece.is-found { filter: drop-shadow(0 0 14px #f3c955); }
 @media (max-height: 520px) and (orientation: landscape) { .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(56vw, 120vh); } }
 
@@ -344,3 +346,18 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
    grew over the speech bubble, and flower beds and letter friends turned tall. */
 .lg-app.lg-app .studio-easel, .lg-app.lg-app .decorate-slot, .lg-app.lg-app .meet-friend { min-height: 0; }
 .lg-app.lg-app .decorate-slot:not(.is-filled) > svg.decorate-soil, .lg-app.lg-app.lg-app .lg-meet .meet-friend svg { height: auto; aspect-ratio: 1; }
+/* A tap while a letter is still being spoken: whatever is speaking nods.
+   Taps on the waiting answers pass through to the page, because some phones
+   report nothing at all for a tap on a disabled button. */
+.lg-app :is(.ea-choice, .ea-choice-replay, .ea-replay-all, .ea-target, .pz-echo .pz-tile):disabled { pointer-events: none; }
+.lg-app .is-listen-nod { animation: listen-nod var(--lg-t-beat) var(--lg-spring) !important; }
+@keyframes listen-nod { 40% { scale: 1.09; } }
+.lg-app.lg-reduce-motion .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .lg-app .is-listen-nod { animation: none !important; outline: 4px solid #f3c955; outline-offset: 3px; } }
+
+/* Asked by ear, the row holds one more button ("show me"). With no letter to
+   show, the bubble gives up the width, so the hand button stays on a phone. */
+@media (max-width: 480px) and (orientation: portrait) {
+  .lg-app.lg-app.lg-app .lg-play .play-bubble.is-listening-only:not([hidden]) { min-width: 0; width: 92px; }
+  .lg-app.lg-app.lg-app .lg-play .play-prompt:has(.learning-help:not([hidden])) { gap: 10px; }
+}

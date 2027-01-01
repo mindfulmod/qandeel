@@ -12,7 +12,8 @@ async function open({ fresh, online = true, tried = false }) {
   const Fresh = class { constructor() { log.started += 1; } name() { return "StoryStars"; } }, Old = class { constructor() { log.started += 1; } };
   const caches = { keys: async () => ["shell-qandeel-garden-miftah-v324", "data-qandeel-garden-miftah-v324", "someone-else"], delete: async n => log.deleted.push(n) };
   const context = { window: { gardenAgain: tried, caches, MiftahGame: { LettersArt: fresh ? { storybook() {} } : {}, LettersGame: fresh ? Fresh : Old } }, caches, AbortSignal, String, Promise,
-    document: { getElementById: () => ({}), open() {}, write: h => log.written.push(h), close() {} }, navigator: {}, location: { protocol: "https:" },
+    localStorage: {}, sessionStorage: { getItem: () => null, setItem() {} },
+    document: { querySelectorAll: () => [], getElementById: () => ({}), open() {}, write: h => log.written.push(h), close() {} }, navigator: {}, location: { protocol: "https:" },
     fetch: async () => { if (!online) throw new Error("offline"); return { ok: true, text: async () => '<script src="a.js?v=9">' }; } };
   vm.runInNewContext(boot, context);
   await new Promise(r => setTimeout(r, 20));

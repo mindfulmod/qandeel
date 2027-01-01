@@ -5,7 +5,7 @@
 //   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v432e-letter-garden-safari";
+const VERSION = "qandeel-garden-miftah-v434c-letter-garden-calm";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -124,7 +124,7 @@ const SHELL = [
   "styles/letters-friends.css",
   "styles/letters-hunt-play.css",
   "styles/letters-journey.css",
-  "styles/letters-storybook.css", "styles/letters-storybook-motion.css",
+  "styles/letters-storybook.css", "styles/letters-storybook-motion.css", "styles/letters-devices.css",
   "styles/letters-landscape.css",
   "styles/letters-learning.css",
   "styles/letters-living-book.css",
@@ -157,11 +157,7 @@ const SHELL = [
   "styles/letters.css",
   "vendor/fonts/amiri-quran-400-arabic.woff2",
   "vendor/fonts/amiri-quran-400-latin.woff2",
-  "vendor/fonts/fonts.css",
-  "vendor/fonts/inter-latin-ext.woff2",
-  "vendor/fonts/inter-latin.woff2",
-  "vendor/fonts/noto-nastaliq-urdu-400.woff2",
-  "vendor/fonts/uthmanic-hafs-v22.ttf"
+  "vendor/fonts/fonts.css"
 ];
 
 const DATA = [
@@ -234,12 +230,16 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin) return;
 
   // Surah/manifest data: network-first so fresh builds win, cache offline.
-  if (url.pathname.includes("/data/")) {
+  // Only the .json files: src/data/letters.js is part of the shell. Taken for
+  // data, it was missing from this cache after a first visit or an update, and
+  // the garden did not open offline (2027-01-01).
+  if (url.pathname.endsWith(".json")) {
     event.respondWith(
       caches.open(DATA_CACHE).then(async (cache) => {
         try {
           const res = await fetch(req);
-          if (res.ok) await cache.put(url.origin + url.pathname, res.clone());
+          // A device with no room left still gets its data.
+          if (res.ok) await cache.put(url.origin + url.pathname, res.clone()).catch(() => {});
           return res;
         } catch {
           const hit = await cache.match(req, { ignoreSearch: true });

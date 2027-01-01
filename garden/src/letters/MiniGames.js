@@ -52,6 +52,54 @@
     return a;
   }
 
+  // A first trip through the letter chapters (2026-12-31) only ever asked about
+  // that chapter's new letters, and always with the answer in view. So a child
+  // could match shapes through all 28 and never recall one. Now:
+  //  - each game opens with one letter from an earlier chapter, and
+  //  - letters matched without help are asked by ear in the chapter's last game.
+  // Two choices only; "show me" stays on screen, and one miss shows the letter.
+  function lookBack(ctx, rounds) {
+    const plan = ctx.chapterLook;
+    if (!plan || !rounds.length) return rounds;
+    rounds.forEach((round, i) => {
+      if (i && plan.byEar?.includes(round.target.id) && round.options.length > 1) round.promptMode = "listen";
+    });
+    if (plan.review) {
+      const round = { target: plan.review, options: shuffle([plan.review, rounds[0].target]), choiceCount: 2,
+        promptMode: plan.reviewByEar ? "listen" : "match", skill: "letter-name", movement: "still", tier: 0, review: true };
+      // A shortened game stays short.
+      if ((ctx.rounds || 0) >= 4) rounds.unshift(round); else rounds.splice(0, 1, round);
+    }
+    return rounds;
+  }
+
+  // A chapter's last game ends on one closer look (2027-01-01): a letter the
+  // child has matched, beside its look-alike, with the letter in view. Only the
+  // dots tell them apart. Which letter is settled when its turn comes, so what
+  // went well in this very game counts. If every letter still needed help, it
+  // is one more easy pair. A shortened game has no closer look.
+  function lookClosely(ctx, rounds) {
+    const L = ns.LettersLearning;
+    if (!ctx.chapterLook?.close || !L?.lookAlike || (ctx.rounds || 0) < 4) return rounds;
+    const asked = rounds.filter(r => !r.review), pool = [...(ctx.items || []), ...(ctx.extraItems || [])];
+    // A chapter of three letters asks one twice: the closer look takes that place.
+    const final = asked[asked.length - 1], again = !!final && asked.slice(0, -1).some(r => r.target.id === final.target.id);
+    const kept = again ? rounds.filter(r => r !== final) : rounds;
+    const choices = shuffle(ctx.items || []).filter(item => item.id !== kept[kept.length - 1]?.target.id)
+      .map(target => ({ target, other: shuffle(pool).find(i => L.lookAlike(target, i)), calm: shuffle(pool).find(i => L.looksDifferent(target, i)) }))
+      .filter(c => c.other && c.calm);
+    if (!choices.length) return rounds;
+    const settle = (round) => {
+      const wins = c => L.sightWins(ctx.strength || ns.LettersStrength, c.target.id);
+      const best = choices.slice().sort((a, b) => wins(b) - wins(a))[0], easy = !wins(best) || !!ctx.easing?.();
+      round.target = best.target;
+      round.calm = best.calm;
+      round.options = shuffle([best.target, easy ? best.calm : best.other]);
+    };
+    return [...kept, { target: choices[0].target, options: [choices[0].target, choices[0].calm], choiceCount: 2,
+      promptMode: "match", skill: "letter-name", movement: "still", tier: 0, close: true, settle }];
+  }
+
   // Pick the round's targets and, for each, distractors with different ids.
   // ctx.level (stars already earned on this world) scales the challenge:
   // seasoned replayers face one extra distractor — adaptive, Brain Age style.
@@ -59,7 +107,7 @@
     if (!ctx.items || !ctx.items.length || !(ctx.rounds > 0)) return [];
     const planned = ns.LettersLearning?.planRounds?.(ctx);
     if (Array.isArray(planned) && planned.length) {
-      return planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length);
+      return lookClosely(ctx, lookBack(ctx, planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length)));
     }
     const pool = shuffle(ctx.items);
     const targets = pool.slice(0, ctx.rounds);
@@ -85,11 +133,14 @@
   function presentRound(ctx, round, activity) {
     // Support carries between activities in this visit. Only ease a prepared
     // round; a correct tap never increases the next round's demand mid-game.
-    if (ctx.supportedItemIds?.includes(round.target.id)) {
+    // A hard patch (2026-12-31) eases every round still to come the same way.
+    if (round.settle) { round.settle(round); round.settle = null; }
+    else if (ctx.supportedItemIds?.includes(round.target.id) || ctx.easing?.()) {
       round.promptMode = "match";
       round.movement = "still";
       const other = round.options.find(item => item.id !== round.target.id);
-      round.options = round.options.filter(item => item.id === round.target.id || item === other);
+      round.options = round.options.filter(item => item.id === round.target.id || item === other)
+        .map(item => round.calm && !round.comeback && item === other ? round.calm : item);
     }
     ctx.setPrompt(round.target, {
       promptMode: round.promptMode || "match",
@@ -116,7 +167,7 @@
     const round = { ...missed, options: shuffle([missed.target, selected]), choiceCount: 2,
       promptMode: "match", movement: "still", comeback: true };
     for (let i = rounds.length - 1; i > index + 1; i -= 1) {
-      if (!rounds.slice(0, i).some(r => r.target.id === rounds[i].target.id)) continue;
+      if (rounds[i].close || !rounds.slice(0, i).some(r => r.target.id === rounds[i].target.id)) continue;
       rounds[i] = round;
       return true;
     }
@@ -1632,9 +1683,16 @@
 
     cancelStroke(e) {
       if (e && e.pointerId !== this.activePointer) return;
-      const id = this.activePointer;
+      const id = this.activePointer, before = this.beforeStroke;
       this.activePointer = null;
       this.drawing = false;
+      this.beforeStroke = null;
+      // A hand that only rested here leaves no mark, and counts for nothing.
+      if (before && e?.type === "pointercancel" && (e.fromRestingHand || !before.moved)) {
+        this.g.putImageData(before.picture, 0, 0);
+        this.paint = before.paint;
+        if (this.clearBtn) this.clearBtn.disabled = before.clean;
+      }
       this.ctx?.pet?.settle();
       if (id != null && this.canvas?.hasPointerCapture?.(id)) this.canvas.releasePointerCapture(id);
     }
@@ -1645,6 +1703,8 @@
       this.drawing = true;
       this.last = this.pos(e);
       if (!this.last) { this.drawing = false; this.activePointer = null; return; }
+      const picture = this.g.getImageData?.(0, 0, this.canvas.width, this.canvas.height);
+      this.beforeStroke = picture ? { picture, paint: new Set(this.paint), clean: !!this.clearBtn?.disabled, moved: false } : null;
       if (this.clearBtn) this.clearBtn.disabled = false;
       this.canvas.setPointerCapture?.(e.pointerId);
       this.ctx.petReact?.("thinking");
@@ -1674,6 +1734,7 @@
       if (!this.drawing || !this.alive || this.advancing || e.pointerId !== this.activePointer) return;
       const point = this.pos(e);
       if (!point) return;
+      if (this.beforeStroke) this.beforeStroke.moved = true;
       this.penClient = { x: e.clientX, y: e.clientY };
       const [x, y] = point;
       this.g.beginPath();

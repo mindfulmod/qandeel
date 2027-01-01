@@ -52,7 +52,7 @@ test("quick find follows every two new letters, only by ear and only the first t
   assert.deepEqual([1, 2, 3].map(n => at(n, 3)), [null, "ab", "bc"], "a chapter of three still ends on one");
   assert.equal(at(2, 4, { canSpeak: () => false }), null, "muted: there is no question to hear");
   assert.equal(at(2, 4, { progress: { done: ["pack-boat"] } }), null, "a replayed chapter goes straight to play");
-  const screen = game.slice(game.indexOf("renderQuickFind(pair, then) {"), game.indexOf("\n    renderMeet() {"));
+  const screen = game.slice(game.indexOf("renderQuickFind(pair, then, more = null) {"), game.indexOf("\n    renderMeet() {"));
   assert.doesNotMatch(screen, /report|earnStars|starTotal|record/, "an introduction, never a graded test");
 });
 

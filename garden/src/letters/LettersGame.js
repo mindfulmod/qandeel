@@ -59,6 +59,8 @@
   // v19 Quran Treasury: stickers whose word appears in the Quran — [surah,
   // ayah, word position, the word as written, explicit clip path (if the data
   // build stores one), surah name]. Every entry was looked up in data/surah-N.json.
+  // Clips are numbered by the word's place in the ayah. For 6:59 and 24:35 the
+  // Quran.com list points one or two clips too far (heard 2026-12-31), so no path.
   const TREASURY = {
     elephant: [105, 1, 7, "ٱلْفِيلِ", "", "الفيل"], ant: [27, 18, 6, "ٱلنَّمْلِ", "", "النمل"], hoopoe: [27, 20, 8, "ٱلْهُدْهُدَ", "", "النمل"],
     spider: [29, 41, 9, "ٱلْعَنكَبُوتِ", "", "العنكبوت"], bee: [16, 68, 4, "ٱلنَّحْلِ", "", "النحل"], crow: [5, 31, 3, "غُرَابًۭا", "", "المائدة"],
@@ -66,8 +68,8 @@
     camel: [88, 17, 4, "ٱلْإِبِلِ", "", "الغاشية"], whale: [68, 48, 7, "ٱلْحُوتِ", "", "القلم"], pomegranate: [55, 68, 4, "وَرُمَّانٌۭ", "", "الرحمن"],
     moon: [54, 1, 4, "ٱلْقَمَرُ", "", "القمر"], sun: [91, 1, 1, "وَٱلشَّمْسِ", "", "الشمس"], star: [53, 1, 1, "وَٱلنَّجْمِ", "", "النجم"],
     mountain: [78, 7, 1, "وَٱلْجِبَالَ", "", "النبإ"], dates: [19, 23, 5, "ٱلنَّخْلَةِ", "", "مريم"], grapes: [80, 28, 1, "وَعِنَبًۭا", "", "عبس"],
-    snake: [20, 20, 4, "حَيَّةٌۭ", "", "طه"], palm: [55, 11, 3, "وَٱلنَّخْلُ", "", "الرحمن"], lantern: [24, 35, 9, "مِصْبَاحٌ ۖ", "wbw/024_035_011.mp3", "النور"],
-    key: [6, 59, 2, "مَفَاتِحُ", "wbw/006_059_003.mp3", "الأنعام"], cloud: [2, 164, 36, "وَٱلسَّحَابِ", "", "البقرة"], fish: [18, 61, 6, "حُوتَهُمَا", "", "الكهف"],
+    snake: [20, 20, 4, "حَيَّةٌۭ", "", "طه"], palm: [55, 11, 3, "وَٱلنَّخْلُ", "", "الرحمن"], lantern: [24, 35, 9, "مِصْبَاحٌ ۖ", "", "النور"],
+    key: [6, 59, 2, "مَفَاتِحُ", "", "الأنعام"], cloud: [2, 164, 36, "وَٱلسَّحَابِ", "", "البقرة"], fish: [18, 61, 6, "حُوتَهُمَا", "", "الكهف"],
     boat: [18, 71, 6, "ٱلسَّفِينَةِ", "", "الكهف"],
   };
   const pad3 = (n) => String(n).padStart(3, "0");
@@ -76,7 +78,7 @@
     const e = TREASURY[id];
     if (!e) return null;
     const [s, a, w, arabic, audio, name] = e;
-    return { id: `q:${id}`, display: arabic.replace(/\s*[ۖۗۘۙۚۛ]\s*$/, ""), speak: arabic, audioPath: audio || `wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`, surah: name, ayah: a };
+    return { id: `q:${id}`, display: ns.shownWord(arabic).replace(/\s*[ۖۗۘۙۚۛ]\s*$/, ""), speak: arabic, audioPath: audio || `wbw/${pad3(s)}_${pad3(a)}_${pad3(w)}.mp3`, surah: name, ayah: a };
   };
   // v23: the world-overview button — a folded map.
   // Practice-garden group chips (UI pass 2026-10-03): wordless pictures.
@@ -90,6 +92,7 @@
   const STAGE_SEEN_KEY = "quran-trainer:letters:pet-stage-seen";
   const GREET_KEY = "quran-trainer:letters:greeted";
   const TRIED_KEY = "quran-trainer:letters:tried";
+  const SHELF_KEY = "quran-trainer:letters:toy-shelf";
   const WALK_KEY = "quran-trainer:letters:walk";
   const BOOKS_KEY = "quran-trainer:letters:books";
   // Today's Walk (v25): a little trail of footprints on the map header.
@@ -191,7 +194,7 @@
       // requests keep device speech. No voice-generation service runs in game.
       this.speechTurn = 0;
       this.voice = ns.LettersVoice ? new ns.LettersVoice({
-        clips: ns.LETTER_VOICE_CLIPS || {}, getContext: () => this.sound.base?.ctx,
+        clips: ns.LETTER_VOICE_CLIPS || {}, getContext: () => this.sound.base?.ctx, waitFor: () => this.sound.noteLeft?.() || 0,
       }) : null;
       // Prime the async voice list now so the FIRST spoken prompt already
       // has the premium Arabic voices to choose from (getVoices() returns []
@@ -237,6 +240,7 @@
         ns.LettersBoot.settle(this.worlds.loadWords(),5500)
       ]).then(() => {
         if ((this.screenRevision || 0)!==initialRevision)return;
+        this.keepGarden?.();
         // Family Garden (v9): with more than one child, ask who is playing first.
         let chosen = false;
         try { chosen = sessionStorage.getItem("lg-profile-chosen") === "1"; } catch {}
@@ -245,9 +249,21 @@
       });
     }
 
+    // On a slow first visit the egg is up before the rest of the garden has
+    // arrived (see index.html). Both ways out of the egg screen, the tick and
+    // the grown-up corner, come through here: the loading flower shows until
+    // everything is in (2026-12-31).
+    withWholeGarden(go) {
+      const rest = ns.gardenLoading;
+      if (!rest) return go();
+      this.showLoading();
+      rest.then(() => { if (this.root.querySelector(".lg-loading")) go(); });
+    }
+
     showLoading() {
       this.root.classList.toggle('lg-reduce-motion',!!this.reduceMotion);
-      this.root.innerHTML=`${Art.backdrop()}<div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower">${(Art.artIcon||Art.icon)('flower',80)}</div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
+      document.querySelectorAll('.lg-guide-hand').forEach(hand=>hand.remove());
+      this.root.innerHTML=`${(Art.storybook||Art.backdrop)()}<div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower">${(Art.artIcon||Art.icon)('flower',80)}</div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
     }
 
     // Every tappable thing gives way under the finger. One delegated listener
@@ -325,18 +341,32 @@
     initRestingHand() {
       const page = globalThis.document;
       if (typeof page?.addEventListener !== "function" || typeof page.elementFromPoint !== "function") return;
-      const RESTING_MS = 300, STILL = 16, TAP_MS = 900;
+      const RESTING_MS = 300, STILL = 16, TAP_MS = 900, BELOW = 40;
       const touches = new Map();
       let made = null;
       const asOnly = (e) => { try { Object.defineProperty(e, "isPrimary", { value: true, configurable: true }); } catch {} };
+      // A hand that lands on the drawing before the finger does was taken for the
+      // pen, and the finger could not write. Once a finger comes down above it,
+      // the hand gives the page back, and stays a hand however it slides.
+      const giveWay = (id, t) => {
+        t.resting = true;
+        if (!t.target?.isConnected) return;
+        const cancel = new PointerEvent("pointercancel", { bubbles: true, pointerId: id, pointerType: "touch", clientX: t.x, clientY: t.y });
+        cancel.fromRestingHand = true;
+        t.target.dispatchEvent(cancel);
+      };
       const down = (e) => {
         if (e.pointerType !== "touch") return;
         // A primary touch means no other one is left, even if its end was lost.
         if (e.isPrimary) touches.clear();
         const now = Date.now();
         const others = [...touches.values()];
-        const beside = !e.isPrimary && others.length > 0 && others.filter((t) => !t.beside).every((t) => !t.moved && now - t.at >= RESTING_MS) && !others.some((t) => t.beside);
-        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, moved: false, beside });
+        const beside = !e.isPrimary && others.length > 0 && !others.some((t) => t.beside) && others.every((t) => t.resting || (!t.moved && now - t.at >= RESTING_MS));
+        if (beside) for (const [id, t] of touches) if (!t.resting && t.y > e.clientY + BELOW) giveWay(id, t);
+        // Two touches at once are a hand, not a grown-up holding the corner dot.
+        this.handDown = others.some((t) => now - t.at < RESTING_MS);
+        if (others.length) this.cancelAdultHold?.();
+        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, target: e.target, moved: false, beside });
         if (beside) asOnly(e);
       };
       const move = (e) => {
@@ -347,8 +377,10 @@
       };
       const up = (e) => {
         const t = touches.get(e.pointerId);
-        if (!t) return;
+        if (!t || e.fromRestingHand) return;
         touches.delete(e.pointerId);
+        // What came down below a finger while it wrote is the hand holding it.
+        for (const o of touches.values()) if (t.moved && o.at >= t.at && o.y > t.y + BELOW) { o.resting = true; o.beside = false; }
         if (!t.beside) return;
         asOnly(e);
         if (e.type !== "pointerup" || t.moved || Date.now() - t.at > TAP_MS) return;
@@ -540,7 +572,7 @@
             return;
           }
           const el = t.el;
-          if (comeback) setTimeout(() => { try { this.sound.play("chime"); } catch {} }, 160);
+          if (comeback) setTimeout(() => { try { this.sound.encourage?.(); } catch {} }, 160);
           if (isSvgPart(el) || moving(el)) return;
           // A gentle acknowledgement; the game owns the retained success state.
           replay(el, "is-hit", 520);
@@ -591,7 +623,10 @@
         // speaker first, so the garden can talk again.
         const muted = idle && !this.sound.enabled && [...this.root.querySelectorAll(".lg-sound")].find(visible);
         if (muted) return this.feel.point(muted);
+        // A game or the hard-patch glow may already be lighting the answer; the
+        // hand used to point at "how to play" at the same moment (2026-12-31).
         const target = stage && ([...stage.querySelectorAll(".is-hint")].find(visible)
+          || (idle ? null : [...stage.querySelectorAll(".is-sprout-glow, .is-helpful")].find(visible))
           || (idle ? this.idleControls().replay
             || [...stage.querySelectorAll(".tb-sponge, .ff-help, .hunt-help, .together-help")].find(visible) : null)
           // The older chapter games mark no hint (they fade wrong options and
@@ -628,6 +663,30 @@
         window.addEventListener("resize", gone, { once: true });
         setTimeout(gone, 5000);
       };
+
+      // A tap while a letter is still being spoken (2026-12-31). Answers wait
+      // for the voice, and small children tap most while they are being told to
+      // listen; the tap used to get nothing back. Now whatever is speaking
+      // answers with a small nod. It makes no sound over the voice, points at no
+      // answer, and is never counted.
+      const speaking = () => {
+        const stage = this.root.querySelector(".lg-play .practice-stage, .lg-play .play-stage");
+        if (!stage) return null;
+        const waiting = stage.inert || (stage.querySelector(".burst-grid")?.inert && !stage.matches(".is-paused, .is-ready"));
+        const source = waiting ? this.root.querySelector(".play-bubble") : this.game?.listeningTo?.();
+        return source?.getClientRects?.().length ? { stage, source } : null;
+      };
+      this.root.addEventListener("pointerdown", (e) => {
+        const now = speaking();
+        if (!now) return;
+        const r = now.stage.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        now.source.classList.remove("is-listen-nod");
+        void now.source.offsetWidth;
+        now.source.classList.add("is-listen-nod");
+        clearTimeout(now.source._nod);
+        now.source._nod = setTimeout(() => now.source.classList.remove("is-listen-nod"), 620);
+      }, { passive: true });
 
       // Sliding off a button lets it rise without pressing it, like a real key.
       this.root.addEventListener("pointerout", (e) => {
@@ -905,14 +964,9 @@
       if (!hatched) {
         const eggBtn = el.querySelector(".hatch-egg");
         let n = cracks;
-        // Encouragement pass (v57): a brand-new child who doesn't know to tap
-        // the egg is shown — after 6s untouched, the helping hand points at it.
-        if (typeof eggBtn?.addEventListener === "function" && typeof setTimeout === "function") {
-          let tapped = false;
-          eggBtn.addEventListener("pointerdown", () => { tapped = true; }, { once: true });
-          const t = setTimeout(() => { try { if (!tapped && el.isConnected) this.feel?.point?.(eggBtn); } catch {} }, 6000);
-          t?.unref?.();
-        }
+        // A brand-new child who doesn't know to tap the egg is shown, and shown
+        // again after a pause between taps: it takes three to hatch (2027-01-01).
+        this.idlePoint?.(el, 6000, ".hatch-egg");
         eggBtn.addEventListener("click", () => {
           if(!el.isConnected || n>=3)return;
           n += 1;
@@ -951,20 +1005,13 @@
       if (this.hatchWoke) hatchling?.cheer();
       else { this.hatchWoke = true; hatchling?.wake(() => hatchling.wave()); }
       el.querySelector(".hatch-pet").addEventListener("click", () => { hatchling?.wave(); this.petRecite(null); });
-      // Encouragement pass (v57): if nothing is touched for 8s after hatching,
-      // the hand points at the big tick that opens the garden.
-      {
-        const go = el.querySelector(".hatch-go");
-        if (typeof el.addEventListener === "function" && typeof setTimeout === "function" && go) {
-          let touched = false;
-          el.addEventListener("pointerdown", () => { touched = true; }, { once: true });
-          const t = setTimeout(() => { try { if (!touched && el.isConnected) this.feel?.point?.(go); } catch {} }, 8000);
-          t?.unref?.();
-        }
-      }
+      // The hand points at the big tick that opens the garden whenever the child
+      // pauses, also after they stroked the pet (2027-01-01).
+      this.idlePoint?.(el, 8000, ".hatch-go");
       el.querySelector(".hatch-go").addEventListener("click", () => {
+        if (!el.isConnected) return;
         this.sound.play("page");
-        this.renderVillage();
+        this.withWholeGarden(() => this.renderVillage());
       });
     }
 
@@ -1118,9 +1165,31 @@
         });
       }
       el.querySelector(".vg-bud")?.addEventListener("click", (e) => { this.sound.play("seed"); rig?.inspect?.(e.currentTarget, 1200); });
-      // A brand-new child is shown the gate.
-      if (!this.progress.done.length) setTimeout(() => { if (el.isConnected) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]')); }, 5000);
+      this.greetInVillage(el, rig);
+      // Ten things to tap and nobody to say which (2026-12-31): a returning
+      // child who holds still is shown the gate too, never only a newcomer.
+      this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
       return el;
+    }
+
+    // The day's hello (2026-12-31). It used to wait on the map, one page past
+    // the village a child actually opens, so most visits began with no hello.
+    // It is once a day and shared with the map; a missed day is never mentioned.
+    greetInVillage(el, rig) {
+      const today = todayStr();
+      if (this._greetedDay === today || this.loadJSON(GREET_KEY, "") === today) return false;
+      setTimeout(() => {
+        if (!el.isConnected || this._greetedDay === today) return;
+        this._greetedDay = today;
+        this.saveJSON(GREET_KEY, today);
+        rig?.wave?.();
+        const call = () => { try { this.sound.voice?.(this.pet?.species); } catch {} };
+        // Phones stay silent until the first touch, so the call waits for it.
+        const state = (this.sound.base || this.sound).ctx?.state;
+        if (state === "running") return call();
+        el.addEventListener("pointerdown", () => setTimeout(() => { if (el.isConnected) { rig?.wave?.(); call(); } }, 60), { once: true });
+      }, 900);
+      return true;
     }
 
     // ---------- The Word Tree (v63, 2026-10-16) ----------
@@ -1143,7 +1212,7 @@
           <div class="wt-tree lg-panel" aria-label="The word tree">
             ${shown.map((f, i) => `<div class="wt-branch${i % 2 ? " is-left" : ""}${st.grew === i ? " is-new" : ""}" data-root="${f.root}">
               <button type="button" class="wt-seed" aria-label="The ${f.root} family">${W.seedHTML(f.root)}</button>
-              <div class="wt-leaves">${f.words.slice(0, 5).map((w, k) => `<button type="button" class="wt-leaf" data-k="${k}" aria-label="Hear ${w.arabic}">${W.wordHTML(w, f.root)}</button>`).join("")}</div>
+              <div class="wt-leaves">${f.words.slice(0, 5).map((w, k) => `<button type="button" class="wt-leaf" data-k="${k}" aria-label="Hear ${ns.shownWord(w.arabic)}">${W.wordHTML(w, f.root)}</button>`).join("")}</div>
             </div>`).join("")}
             ${st.branches < fams.length ? `<div class="wt-bud" role="img" aria-label="More branches will grow"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36V18" stroke="#70501b" stroke-width="4" stroke-linecap="round"/><path d="M20 22Q8 18 8 8Q20 8 20 22Z" fill="#b7e779" stroke="#4a3620" stroke-width="1.6"/><path d="M20 18Q32 12 32 4Q20 6 20 18Z" fill="#7fce54" stroke="#4a3620" stroke-width="1.6"/></svg></div>` : ""}
           </div>
@@ -1207,6 +1276,8 @@
       // A special day brings its own find first (once): Ramadan, then Eid.
       const special = { ramadan: "fanous", "eid-fitr": "crescent", "eid-adha": "crescent" }[Art.season?.()];
       if (special && !f.owned.includes(special)) return special;
+      // Eid's waits about a week for a child who was away, like its moon pin.
+      if (Art.giftSeason?.() && !f.owned.includes("crescent")) return "crescent";
       const left = ids.filter((id) => !f.owned.includes(id));
       if (!left.length) return null;
       if (!f.pending || !left.includes(f.pending)) { f.pending = left[Math.floor(Math.random() * left.length)]; this.saveJSON(FINDS_KEY, f); }
@@ -1850,6 +1921,13 @@
     // the child can genuinely decode now — the same honesty filter the word
     // chapters use (every letter and mark taught by a finished chapter). Read
     // it first, then tap to hear Mishary Alafasy recite that very word.
+    // Twin Crown's other card: real words made only of letters and signs a
+    // chapter teaches, and none that opens with its neighbour's doubling.
+    crownWords() {
+      return (this.worlds?.readableWords?.(2, 5, this.progress?.done || []) || [])
+        .filter((w) => !/[ٱأإآءئؤىةٰٓـ]/u.test(w.display) && !/^.[\u064b-\u0650]?\u0651/u.test(w.display.normalize("NFC")));
+    }
+
     shelfWords() {
       const pool = this.worlds?.wordPool?.(2, 5, this.progress?.done || []) || [];
       return pool.slice(0, 30);
@@ -1987,7 +2065,7 @@
         <div class="ayah-stage">
           <div class="ayah-title" dir="rtl" lang="ar">${surah.name}</div>
           <div class="ayah-dots" aria-hidden="true">${surah.ayahs.map((_, i) => `<i class="${i === index ? "is-on" : i < index ? "is-done" : ""}"></i>`).join("")}</div>
-          <div class="ayah-words lg-panel" dir="rtl" lang="ar">${ayah.words.map((w, i) => `<button type="button" class="ayah-word" data-word="${i}" aria-label="Hear ${w.arabic}">${w.arabic}</button>`).join("")}</div>
+          <div class="ayah-words lg-panel" dir="rtl" lang="ar">${ayah.words.map((w, i) => `<button type="button" class="ayah-word" data-word="${i}" aria-label="Hear ${ns.shownWord(w.arabic)}">${ns.shownWord(w.arabic)}</button>`).join("")}</div>
           <div class="ayah-controls">
             <button type="button" class="lg-round-btn ayah-prev" aria-label="Previous ayah" ${index === 0 ? "disabled" : ""}>${Art.icon("next", 26)}</button>
             <button type="button" class="lg-big-btn ayah-play" aria-label="Recite this ayah">${Art.icon("play", 40)}</button>
@@ -2104,7 +2182,7 @@
       r.el.onerror = fallback;
       // A clip that never starts (blocked, slow network) hands over quickly.
       setTimeout(() => { if (!started) fallback(); }, 2500);
-      r.playWord(item.audioPath);
+      this.afterNote(turn, () => r.playWord(item.audioPath));
       return job;
     }
 
@@ -2176,9 +2254,16 @@
         u.onstart = event => job.onstart?.(event);
         u.onend = event => job.onend?.(event);
         u.onerror = event => job.onerror?.(event);
-        speechSynthesis.speak(u);
+        this.afterNote(this.speechTurn, () => { try { speechSynthesis.speak(u); } catch (error) { job.onerror?.(error); } });
         return true;
       } catch { return false; }
+    }
+
+    // Let the answer's note fade first, unless something newer has spoken since.
+    afterNote(turn, speak) {
+      const wait = this.sound.noteLeft?.() || 0;
+      if (!(wait > 0)) return speak();
+      setTimeout(() => { if (turn === this.speechTurn) speak(); }, wait * 1000);
     }
 
     // A learning prompt is usable only after its utterance actually completes.
@@ -2368,16 +2453,19 @@
 
     idlePoint(screenEl, ms = 10000, pick = ".meet-bud, .meet-piece:not(.is-set), .stars-next, .meet-next, .party-next") {
       if (typeof screenEl?.addEventListener !== "function" || typeof setTimeout !== "function") return;
-      let touched = false;
-      screenEl.addEventListener("pointerdown", () => { touched = true; }, { once: true });
+      const again = ms >= 5000;
       // A brand-new child (nothing finished yet) is shown sooner; and a hand
       // that went unnoticed comes back once more before the screen goes quiet.
       if (!this.progress?.done?.length) ms = Math.min(ms, 5000);
-      let shown = 0;
+      // A touch starts the wait over (2026-12-31): it used to end the help for
+      // good, so a child who woke a letter and then sat still was never shown
+      // the arrow. A quick hint (the free sticker) is still given only once.
+      let shown = 0, timer = null, quiet = false;
       const arm = (wait) => {
-        const t = setTimeout(() => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
           try {
-            if (touched || !screenEl.isConnected) return;
+            if (quiet || !screenEl.isConnected) return;
             // Try each selector in order, so "an untried toy" wins over "any toy".
             let target = null;
             for (const sel of pick.split(/,\s*(?![^(]*\))/)) { target = [...screenEl.querySelectorAll(sel)].find((b) => !b.hidden && !b.disabled && b.getClientRects().length && (() => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight - 40; })()); if (target) break; }
@@ -2385,8 +2473,13 @@
             if (++shown < 2) arm(ms + 5000);
           } catch {}
         }, wait);
-        t?.unref?.();
+        timer?.unref?.();
       };
+      screenEl.addEventListener("pointerdown", () => {
+        if (!again) { quiet = true; return; }
+        shown = 0;
+        arm(ms);
+      });
       arm(ms);
     }
 
@@ -2523,7 +2616,7 @@
           held = null;
         };
         const start = source => {
-          if (held !== null || !el.isConnected) return;
+          if (held !== null || !el.isConnected || (typeof source === "number" && this.handDown)) return;
           held = source;
           const turn = ++generation;
           dot.classList.add("is-holding");
@@ -2532,7 +2625,7 @@
             cancel();
             if (!el.isConnected) return;
             this.sound.play("page");
-            this.renderGrownup();
+            ns.gardenLoading ? this.withWholeGarden(() => this.renderGrownup()) : this.renderGrownup();
           }, 3000);
         };
         dot.addEventListener("pointerdown", e => {if(e.button===0)start(e.pointerId);});
@@ -2555,6 +2648,27 @@
     // (strong / growing / needs love), the streak of play-days, and three
     // letters worth asking the child to read aloud — the app's own "try this"
     // that turns a strength number into a 30-second family moment.
+    // Apple's browsers clear a site nobody opens for seven days of use, and give a
+    // home screen copy its own storage (webkit.org, checked 2027-01-01). Other
+    // phones do neither, so their parents don't read about it.
+    appleNote() {
+      if (!/^Apple/.test(navigator.vendor || "")) return "";
+      const home = navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)")?.matches;
+      return `<p class="gu-sub">${home
+        ? "This home screen copy has its own gardens, apart from the ones in the browser."
+        : "On Apple devices, the browser can also clear a garden that isn't opened for a week or more. Opening it from the home screen avoids that, but the garden there starts with a new egg."}</p>`;
+    }
+
+    // Ask the browser not to clear the garden when the device runs short of room.
+    // Chrome and Safari decide on their own and show nothing. Firefox would stop
+    // the child with a question, so it is not asked there.
+    keepGarden() {
+      if (!this.pet || "mozInnerScreenX" in window) return;
+      const store = navigator.storage;
+      if (typeof store?.persist !== "function") return;
+      Promise.resolve(store.persisted?.()).then(kept => kept || store.persist()).catch(() => {});
+    }
+
     renderGrownup() {
       const strength = ns.LettersStrength;
       const letters = ns.LETTERS_DATA.packs.flatMap((p) => p.letters);
@@ -2614,6 +2728,7 @@
               <span><i class="gu-dot gu-new"></i>not yet met</span>
             </div>
             <div class="gu-grid">${grid}</div>
+            <p class="gu-sub gu-grid-note">Strong means mostly right lately, matching by eye or by ear. Hearing them read aloud is the real test.</p>
           </div>
           <div class="gu-section lg-panel">
             <h3>Try asking them to read these</h3>
@@ -2625,6 +2740,12 @@
             <p class="gu-sub">Each child keeps their own garden, pet and progress. Tap a pet to switch.</p>
             <div class="gu-family-pets">${(ns.LettersState?.profiles?.() || [{ id: "p1" }]).map((p, i) => `<button type="button" class="gu-family-pet${p.id === ns.LettersState?.activeProfile?.() ? " is-active" : ""}" data-profile="${p.id}" aria-label="Child ${i + 1}${p.id === ns.LettersState?.activeProfile?.() ? ", playing now" : ""}">${this.profilePet(p.id, 72)}</button>`).join("")}
               ${(ns.LettersState?.profiles?.() || []).length < 6 ? `<button type="button" class="gu-family-add" aria-label="Add a child">${Art.egg({ size: 56 })}<span>Add a child</span></button>` : ""}</div>
+          </div>
+          <div class="gu-section lg-panel gu-kept">
+            <h3>Where progress is kept</h3>
+            <p class="gu-sub">Every garden is kept only in this browser, on this device. We have no copy, so a lost garden can't be brought back.</p>
+            <p class="gu-sub">A child starts again with a new egg on a new phone, in another browser, or after someone clears this browser's website data.</p>
+            ${this.appleNote()}
           </div>
           <div class="gu-section lg-panel gu-read-together">
             <h3>Read together</h3>
@@ -2645,7 +2766,7 @@
           </div>
           <div class="gu-section lg-panel gu-privacy">
             <h3>Privacy</h3>
-            <p class="gu-sub">Progress stays on this device. To learn which activities help, the garden sends anonymous counts: which games are opened, when a letter becomes strong, and roughly how many days it has been played. No names, no answers, no cookies, nothing that identifies your child.</p>
+            <p class="gu-sub">Progress stays on this device. To learn which activities help, the garden sends anonymous counts: which games are opened, when a letter or word becomes strong, roughly how many days it has been played, and how long the page was open. They go to Plausible, a statistics service in Europe, which also notes the kind of device, the rough area (such as your city) and the site that led here. No names, no answers, no cookies, nothing that identifies your child. When this is off, nothing is sent to it.</p>
             <button type="button" class="lg-big-btn gu-analytics-toggle" aria-pressed="${!!ns.LettersAnalytics?.enabled()}">Anonymous counts ${ns.LettersAnalytics?.enabled() ? "are on" : "are off"}</button>
           </div>
         </div>`,
@@ -2857,15 +2978,16 @@
     }
 
     // Moon Calendar (v10): today's season, and its once-a-year Eid gift — the
-    // crescent pin, added to the wardrobe with a little show on the map.
+    // crescent pin, added to the wardrobe with a little show on the map. It
+    // waits about a week after Eid, with the same show.
     season() {
       if (this._seasonDay !== todayStr()) { this._seasonDay = todayStr(); this._season = Art.season ? Art.season() : null; }
       return this._season;
     }
 
     giveSeasonGift(el, rig) {
-      const kind = this.season();
-      if (!kind || !kind.startsWith("eid") || !this.pet) return;
+      const kind = Art.giftSeason?.();
+      if (!kind || !this.pet) return;
       const year = Art.hijri?.()?.year;
       const tag = `${year}-${kind}`;
       const given = this.loadJSON("quran-trainer:letters:season-gifts", []);
@@ -2906,9 +3028,10 @@
 
     switchProfile(id) {
       try { sessionStorage.setItem("lg-profile-chosen", "1"); } catch {}
-      ns.LettersState?.setActive?.(id);
       this.stopSpeech?.();
       this.sound?.setLand?.(null);
+      // Together, or something saved in between lands in the new child's garden.
+      setTimeout(() => ns.LettersState?.setActive?.(id), 120);
       setTimeout(() => location.reload(), 120);
     }
 
@@ -3262,6 +3385,7 @@
       // Seat the waterwheel once layout has settled (after paint and fonts).
       const settle = () => typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => requestAnimationFrame(placeWheel)) : setTimeout(placeWheel, 0);
       settle(); setTimeout(() => el.isConnected && placeWheel(), 400); document.fonts?.ready?.then(() => el.isConnected && placeWheel());
+      setTimeout(() => el.isConnected && ns.LettersMapArt.restOffscreen?.(pathEl, scroll), 900);
       };
       drawTrail();
       if(typeof ResizeObserver!=='undefined'){
@@ -3409,26 +3533,9 @@
       if (worldBtn) worldBtn.onclick = () => { if (el.isConnected) { this.sound.play("page"); this.openWorldOverview(el, scroll, yOf); } };
       if (welcome) this.playMapWelcome(el, scroll, { welcome, worlds, yOf, walkTo, rig: mapRig, then: () => this.arriveInLand(el, scroll, mapRig) });
       else this.arriveInLand(el, scroll, mapRig);
-      // Encouragement pass (v57): a child who sits on the map without touching
-      // anything for 10s is shown where to go — the hand points at the next
-      // chapter's stop.
-      if (typeof el.addEventListener === "function" && typeof window.innerHeight === "number" && this.feel?.point) {
-        let touched = false;
-        el.addEventListener("pointerdown", () => { touched = true; }, { once: true });
-        // v58: like the other screens' hand, it shows sooner for a brand-new
-        // child and comes back once if it went unnoticed.
-        const arm = (wait, again) => {
-          const idle = setTimeout(() => {
-            try {
-              const stop = el.querySelector(".map-stop.is-current");
-              const r = stop?.getBoundingClientRect?.();
-              if (!touched && el.isConnected && r && r.bottom > 60 && r.top < window.innerHeight - 60) { this.feel.point(stop); if (again) arm(15000, false); }
-            } catch {}
-          }, wait);
-          idle?.unref?.();
-        };
-        arm(this.progress?.done?.length ? 10000 : 5000, true);
-      }
+      // A child who pauses on the map is shown where to go: the hand points at
+      // the next chapter's stop. One touch used to end that help (2027-01-01).
+      this.idlePoint?.(el, 10000, ".map-stop.is-current");
       // 2026-10-16: between taps the map pet lives a little — every 12–20s it
       // sniffs a flower, waves, hops or wonders, so the map never feels like a
       // menu. Never while walking, dozing or busy; still under reduced motion
@@ -3919,10 +4026,32 @@
       return pair.every((card) => this.canSpeak(card)) ? pair : null;
     }
 
-    renderQuickFind(pair, then) {
+    // Two look-alikes are never asked side by side seconds after they are met
+    // (2027-01-01): preschoolers learned such letters in half the tries when
+    // they first stood beside one that looks different. Each new letter then
+    // gets its own question; the look-alikes meet later, in the chapter games.
+    quickFindSets(s, pair) {
+      const L = ns.LettersLearning;
+      if (!L?.lookAlike?.(pair[0], pair[1])) return [pair];
+      const n = s.meetIndex, met = s.world.meet;
+      // In a chapter of three the last pair holds only one letter not yet asked.
+      const fresh = n % 2 ? pair.slice(1) : pair;
+      const shuffled = (list) => list.map((card) => [Math.random(), card]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      const others = [...shuffled(met.slice(0, n - 2)), ...shuffled(s.extraItems || [])].filter((card) => this.canSpeak(card));
+      const sets = [];
+      for (const card of fresh) {
+        const fits = others.filter((other) => L.looksDifferent(card, other));
+        const other = fits.find((o) => !sets.some((set) => set[1] === o)) || fits[0];
+        if (other) sets.push([card, other]);
+      }
+      return sets;
+    }
+
+    // `more`: the sets still to come. With it, only the new letter is asked.
+    renderQuickFind(pair, then, more = null) {
       const s = this.session;
       const mixed = (list) => (Math.random() < 0.5 ? list.slice() : list.slice().reverse());
-      const shown = mixed(pair), asks = mixed(pair);
+      const shown = mixed(pair), asks = more ? pair.slice(0, 1) : mixed(pair);
       const el = this.screen(
         "lg-meet",
         `${this.topBar()}
@@ -3976,6 +4105,7 @@
         this.say(asks[turn]);
         turn += 1;
         if (turn < asks.length) return void setTimeout(() => { if (live()) begin(); }, 1700);
+        if (more?.length) return void setTimeout(() => { if (live()) this.renderQuickFind(more[0], then, more.slice(1)); }, 1700);
         const next = el.querySelector(".meet-next");
         next.hidden = false;
         next.classList.add("is-arriving");
@@ -3990,7 +4120,8 @@
         then();
       });
       this.idlePoint(el, 8000, ".find-piece.is-asked:not(.is-found)");
-      setTimeout(() => { if (live()) begin(); }, 450);
+      // A quick child may answer before the first question is asked; the answer then opens the next one.
+      setTimeout(() => { if (live() && turn === 0) begin(); }, 450);
       return el;
     }
 
@@ -4145,8 +4276,9 @@
         if (isReplay) return this.startGame();
         s.meetIndex += 1;
         const go = () => (s.meetIndex >= s.world.meet.length ? this.startGame() : this.renderMeet());
-        const pair = this.quickFindPair(s);
-        if (pair) this.renderQuickFind(pair, go);
+        const pair = this.quickFindPair(s), sets = pair ? this.quickFindSets(s, pair) : [];
+        if (sets[0] === pair && pair) this.renderQuickFind(pair, go);
+        else if (sets.length) this.renderQuickFind(sets[0], go, sets.slice(1));
         else go();
       });
 
@@ -4219,6 +4351,31 @@
         if(!el.isConnected || this.session!==session)return;
         session.items=this.introWordItems(session.world, session.world.items?.() || [], session.resumeWordItemIds);
         if(session.items.length)this.startGame();else retry.disabled=false;
+      };
+    }
+
+    // What a first trip through a letter chapter brings back, and what it asks
+    // by ear (see lookBack in MiniGames.js). A finished chapter, the daily and
+    // the check-up already choose for themselves.
+    chapterLook(s, gameName, easing = false) {
+      if (s.world.kind !== "letters" || s.daily || s.checkup || s.plan || this.progress.done.includes(s.world.id)
+        || !["pop", "catch", "feed"].includes(gameName)) return null;
+      const seen = (item) => {
+        const p = ns.LettersStrength?.skillProfile?.(item.id, "letter-name") || {};
+        const good = Math.max(p.matching?.last || 0, p.listening?.last || 0);
+        return { last: Math.max(good, p.assisted?.last || 0), unaided: good > 0 && good >= (p.assisted?.last || 0) };
+      };
+      const used = s.reviewedIds ||= [];
+      // The letter left alone the longest comes back first; ties go in taught order.
+      const review = (s.extraItems || []).filter(item => !used.includes(item.id))
+        .sort((a, b) => seen(a).last - seen(b).last)[0] || null;
+      if (review) used.push(review.id);
+      const gentle = this.sprout || easing;
+      const last = s.gameIndex === s.world.games.length - 1;
+      return {
+        review, reviewByEar: !!review && !gentle && seen(review).unaided && this.canSpeak(review),
+        close: last && !gentle,
+        byEar: last && !gentle ? [...(s.matchedIds || [])].filter(id => !s.supportedItemIds?.includes(id)) : [],
       };
     }
 
@@ -4379,7 +4536,9 @@
       petEl.addEventListener("click", () => {
         setPetPose("success", 900);
         pet?.wave();
-        this.petRecite(null);
+        // While a letter is being asked for, the pet repeats that one. It used
+        // to call out any letter it knew, which answered a different question.
+        if (currentTarget) sayWithPose(currentTarget); else this.petRecite(null);
       });
       // Learning evidence travels on its own explicit channel. Prompt replay
       // and sound effects remain presentation and cannot manufacture verdicts.
@@ -4412,6 +4571,11 @@
       };
       help.onclick = replayPrompt;
       this.onLearningSoundChange = () => {if (!this.sound.enabled) revealPrompt(presentation.hidden);};
+      // Six misses in three minutes used to ease only the toys. The chapters are
+      // where new letters are met, so they ease too (2026-12-31). A check-up
+      // stays as it is, because it measures.
+      const easing = () => !!this.easeUp && !s.checkup;
+      const chapterLook = this.chapterLook(s, gameName, easing());
       const firstAttempt = !(this.bests[`${s.world.id}:${gameName}`] > 0) && !s.daily && !s.checkup;
       const ctx = {
         stage,
@@ -4466,12 +4630,15 @@
         allowRecall: s.world.kind === 'letters' || s.daily || s.checkup,
         // Little Sprout: a two-year-old's attention is short, so every chapter
         // game ends a round sooner and they leave on a win, not on fatigue.
-        rounds: this.sprout ? Math.min(3, planStep?.rounds || 4) : planStep?.rounds || 4,
+        // A hard patch gets the same shorter game (2026-12-31).
+        rounds: this.sprout || easing() ? Math.min(3, planStep?.rounds || 4) : planStep?.rounds || 4,
+        easing,
+        chapterLook,
         hue: s.world.hue,
         level: 0,
         firstActionDemo: !Object.entries(this.bests || {}).some(([key, value]) => key.endsWith(`:${gameName}`) && Number(value) > 0),
         setupActionCue: options => this.teachAction(el, { ...options, control: el.querySelector(".lg-action-help"), onShow: options.onShow || (() => revealPrompt(true)) }),
-        beginner: firstAttempt || gameName === 'pairs' && gameItems.some(item => (ns.LettersLearning?.matchingProfile?.(item)?.pairCount || 2) < 3),
+        beginner: firstAttempt || easing() || gameName === 'pairs' && gameItems.some(item => (ns.LettersLearning?.matchingProfile?.(item)?.pairCount || 2) < 3),
         onPauseChange: paused => {if(paused && el.isConnected)this.stopSpeech();},
         say: (item) => sayWithPose(item),
         reportOutcome: (outcome) => {
@@ -4486,6 +4653,7 @@
             ...(prompted ? {evidence:presentation.hidden && presentation.heard && presentation.choiceIds.length>1 ? 'independent_listening' : 'supported_visible_matching',
               assisted:outcome.assisted || presentation.choiceIds.length===1} : {}),
           });
+          if(recorded && outcome.correct===true && !recorded.assisted && gameName!=='trace')(s.matchedIds ||= new Set()).add(recorded.itemId || outcome.itemId);
           if(recorded && (recorded.correct===false||recorded.assisted) && !s.supportedItemIds.includes(recorded.itemId))s.supportedItemIds.push(recorded.itemId);
           return recorded;
         },
@@ -4493,7 +4661,8 @@
         showLearningHint: (target, selected) => {
           revealPrompt(true);
           // Little Sprout: errorless — the right answer glows right away.
-          if (this.sprout && target) this.glowAnswer(el, target);
+          // In a hard patch every child gets it (2026-12-31).
+          if ((this.sprout || easing()) && target) this.glowAnswer(el, target);
           if (!selected || (target.id || target.display)===(selected.id || selected.display)) return;
           const feature=ns.LettersLearning?.contrast(target,selected) || 'shape';
           hint.hidden=false;hint.dataset.feature=feature;
@@ -4883,12 +5052,17 @@
       const tileOf=kind=>`<button type="button" class="tc-toy" data-kind="${kind}" aria-label="${({CostumeHouse:'The costume house: letters change shape in words',BeatDrum:'Beat drum: tap a beat for each part of the word',SameStart:'Same start: which picture begins with the same sound?',OddSound:'Odd sound out: which picture begins differently?',Feed:'Feed a friend',DotGarden:'Dot Garden: place the dots',GardenPaths:'Garden Paths: draw letters',WaterGarden:'Water Garden: open the letter gates',LetterDelivery:'Letter Delivery: familiar letters',Workshop:'Word Workshop: build familiar sounds',Burst:'Optional timed letter challenge',LetterHunt:'Letter Hunt: find the letter in the picture',SoundLab:'Sound Lab: join a letter and a mark',LetterStudio:'Letter Studio: make a picture',GardenTogether:'Garden Together: play with a brother or sister',LetterBalloons:'Letter Balloons: pop and hear the letters',FriendFind:'Find my friend',FriendBook:'The Letter Friends book',BookCorner:'The Book Corner: picture-book games',SandTable:'The Sand Table: write in the sand',PuzzleTree:'The Puzzle Tree: thinking games',HatShop:'The hat shop: dress a friend in its vowel',ListenFind:'Listen and find the Quran word',WordGap:'Fill the gap in a Quran word',TwinCrown:'Twin crown: is the letter said twice?',FriendPairs:'Friend pairs: match each friend to its letter',DotNests:'Dot nests: count the dots',FriendJigsaw:'Friend jigsaw',BathTime:'Bath time: scrub the muddy friend',LetterFishing:'Letter fishing: catch the letter you hear',ColourFriend:'Colour a friend',SpotChange:'Spot the change',FamilyBuses:'Family buses: same shape, different dots'})[kind]}">${kind==='LetterDelivery'?ns.LetterDelivery.icon(120):ns.LettersGardenArt.practicePicture(kind,{petArt:kind==='Feed'?this.petSVG(100):''})}${untried(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`;
       const el=this.screen(`lg-meet lg-practice-garden lg-toy-chest${this.sprout?' is-sprout':''}`,`${this.topBar()}<div class="tc-room"></div>`);
       this.wireTopBar(el);
-      this.practiceShelfState=this.practiceShelfState||{};
+      // Small children ask for the same toy again and again, and learn from it.
+      // The chest reopens tomorrow on the shelf they last played from (2026-12-31).
+      const shelf=this.loadJSON(SHELF_KEY,null);
+      this.practiceShelfState=this.practiceShelfState||(typeof shelf?.family==='string'?{family:shelf.family,positions:{[shelf.family]:Math.max(0,Number(shelf.top)||0)}}:{});
       this.game=ns.ToyChest.mount({host:el.querySelector('.tc-room'),groups,tile:tileOf,
         familyArt:id=>ns.ToyChestArt.family(id),state:this.practiceShelfState,
         onFamily:()=>this.sound.play('page'),reducedMotion:()=>this.prefersReducedMotion(),
         onLaunch:kind=>{
           if(!el.isConnected)return;
+          const {family,positions={}}=this.practiceShelfState;
+          this.saveJSON(SHELF_KEY,{family,top:Math.round(positions[family]||0)});
           if(kind==='Burst')return this.startDaily(true);
           if(kind==='Workshop')return this.renderWorkshop();
           if(kind==='GardenTogether')return this.startTogether();
@@ -5122,6 +5296,7 @@
         marks:kind==='SoundLab'||kind==='HatShop'||kind==='SandTable'?this.taughtMarks():undefined,
         // Word-stage games (v36–v37) draw on the decodable Quran word shelf.
         words:ns.WordGames?.KINDS?.includes(kind)?this.shelfWords():undefined,
+        realWords:kind==='TwinCrown'?this.crownWords():undefined,
         petA:kind==='GardenTogether'?this.petSVG(96):undefined,
         starter:kind==='LetterBalloons'?(ns.LETTERS_DATA?.packs?.[0]?.letters||[]).map(l=>({id:l.char,display:l.char,speak:l.arName})):undefined,
         petB:kind==='GardenTogether'&&this.partnerPet?Art.pet({hue:this.partnerPet.hue??200,species:this.partnerPet.species||'blob',stage:1,worn:this.partnerPet.worn||[],size:96}):undefined,
@@ -5659,7 +5834,11 @@
       };
       if (still) reveal();
       else { setTimeout(() => { if (el.isConnected) this.sound.play("hatch"); }, 1500); setTimeout(reveal, 1900); }
-      newPet.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
+      // Small children tap the pet and wait: a still child, or one who keeps
+      // tapping it, is shown the way on (2026-12-31).
+      this.idlePoint?.(el, 8000, ".grow-go");
+      let pats = 0;
+      newPet.addEventListener("click", () => { if (++pats % 4 === 0 && !go.hidden) this.feel?.point?.(go); rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
       go.addEventListener("click", () => { this.sound.play("page"); this.renderHome(); });
       el.querySelector(".grow-garden").addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderDecoratingGarden(); });
     }

@@ -83,7 +83,7 @@
     grid-template-areas: "machine history" "machine marks" "machine letters" "mix .";
     gap: 8px 12px;
   }
-  .lg-app .lab-workshop .lab-console { height: auto; width: min(100%, 360px, calc((100cqh - 66px) * 1.285714)); max-height: none; align-self: end; }
+  .lg-app .lab-workshop .lab-console { height: auto; width: min(100%, 360px, calc((calc(100 * var(--cqh)) - 66px) * 1.285714)); max-height: none; align-self: end; }
   .lg-app .lab-workshop .lab-mix { align-self: start; }
   .lg-app .lab-workshop .lab-strip { align-self: end; }
   .lg-app .lg-play[data-activity="lab"] .practice-heading { height: 64px; }

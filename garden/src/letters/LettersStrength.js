@@ -152,9 +152,13 @@
         const p = this.skillProfile(item.id, skill);
         const independent = p.listening || {};
         const matching = p.matching || {};
-        const last = independent.last || 0;
-        const days = last ? Math.max(0,Math.min(14,(Date.now()-last)/DAY)) : 14;
-        const score = days*.2 + Math.min(4,p.assisted?.r || 0)*.25 + Math.min(4,independent.w || 0)*.5 - Math.min(4,independent.streak || 0)*.3 - (recent.has(item.id)?5:0);
+        // Any answer counts as a visit. Counting only answers by ear left all
+        // the rest equally overdue for good, and about 18 of 540 items came
+        // round every third day while later chapters never returned
+        // (2026-12-31). What a child has met goes before what is still unseen.
+        const last = Math.max(independent.last || 0, matching.last || 0, p.assisted?.last || 0);
+        const days = last ? Math.max(0,Math.min(14,(Date.now()-last)/DAY)) : 3;
+        const score = days*.2 + (independent.last ? 0 : .25) + Math.min(4,p.assisted?.r || 0)*.25 + Math.min(4,independent.w || 0)*.5 - Math.min(4,independent.streak || 0)*.3 - (recent.has(item.id)?5:0);
         return {item,p,score,comfortable:(independent.r || 0)>=2 || (matching.r || 0)>=3,order:(index-cursor+items.length*100)%Math.max(1,items.length)};
       }).sort((a,b)=>b.score-a.score || a.order-b.order);
       const chosen=[];

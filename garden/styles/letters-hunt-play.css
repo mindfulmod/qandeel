@@ -1,8 +1,8 @@
 /* One complete picture, fitted without cropping its hiding places. */
 .lg-app .lg-play[data-activity="hunt"] .practice-stage { display: block; container-type: size; position: relative; overflow: hidden; }
 .lg-app .hunt-play { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; height: 100%; padding: 8px 12px 12px; }
-.lg-app .hunt-play .hunt-picture { flex: none; width: min(calc(100cqw - 28px), calc((100cqh - 94px) * 1.33333), 800px); aspect-ratio: 4 / 3; }
-.lg-app .hunt-play.is-portrait .hunt-picture { width: min(calc(100cqw - 28px), calc((100cqh - 94px) * .69767), 480px); aspect-ratio: 600 / 860; }
+.lg-app .hunt-play .hunt-picture { flex: none; width: min(calc(calc(100 * var(--cqw)) - 28px), calc((calc(100 * var(--cqh)) - 94px) * 1.33333), 800px); aspect-ratio: 4 / 3; }
+.lg-app .hunt-play.is-portrait .hunt-picture { width: min(calc(calc(100 * var(--cqw)) - 28px), calc((calc(100 * var(--cqh)) - 94px) * .69767), 480px); aspect-ratio: 600 / 860; }
 .lg-app .hunt-play .hunt-scene { display: block; width: 100%; height: 100%; min-height: 0; max-height: none; border: 4px solid #4a3620; border-radius: 28px; box-shadow: 0 6px 0 #70501b; background: #96ecff; overflow: hidden; }
 .lg-app .hunt-play .hunt-spot:not(.has-letter) .hunt-face { display: none; }
 .lg-app .hunt-play .hunt-letter { scale: none; stroke: none; stroke-width: 0; }
@@ -26,7 +26,7 @@
 .lg-app .hunt-play .hunt-found svg { width: 100%; height: 100%; display: block; }
 @media (orientation: landscape) and (max-height: 500px) {
   .lg-app .hunt-play { flex-direction: row; padding: 10px; gap: 20px; }
-  .lg-app .hunt-play .hunt-picture { width: min(calc(100cqw - 106px), calc((100cqh - 28px) * 1.33333), 800px); }
+  .lg-app .hunt-play .hunt-picture { width: min(calc(calc(100 * var(--cqw)) - 106px), calc((calc(100 * var(--cqh)) - 28px) * 1.33333), 800px); }
   .lg-app .hunt-play .hunt-tools { flex-direction: column; width: 58px; gap: 12px; }
   .lg-app .hunt-play .hunt-basket { flex-direction: column; width: 56px; height: auto; padding: 8px 6px; }
 }

@@ -470,5 +470,26 @@
       <g class="map-gate-roll" transform="translate(${d*22} 0)"><rect x="-17" y="-76" width="34" height="11" rx="5.5" fill="#fffaf0" ${K(3)}/><path d="M-12 -70.5H12" ${DL('#e5dcc8',1.6)}/></g>
     </g>`;
   }
-ns.LettersMapArt={gate,LAND_SIGNS,landscape,landmark,kind,TOYS,play,brooks,brookIndices,waterwheel,bridge,classic:{orchard:orchardClassic,reeds:reedsClassic,lantern:lanternClassic,peaks:peaksClassic,wildflowers:wildflowersClassic,landing:landingClassic,bridge:bridgeClassic,waterwheel:waterwheelClassic}};
+  /* The map is eight screens tall and every friend on it blinks. Only the
+     stretch on screen moves and is drawn; the rest waits, about half the work
+     for a slow phone (2026-12-31). */
+  function restOffscreen(path,scroller){
+    if(!path?.querySelectorAll||!scroller?.addEventListener)return;
+    // Measured here rather than with IntersectionObserver: Safari never reports
+    // a group inside a drawing as visible.
+    const from=path.getBoundingClientRect?.().top;if(from==null)return;
+    const items=[...path.querySelectorAll('.map-node,.map-landmark,.map-boat-landmark,.map-visitor,.map-here,.map-landscape-art > g,.map-trail > g')].map(el=>{
+      const r=el.getBoundingClientRect();return {el,top:r.top-from,bottom:r.bottom-from,away:null};}).filter(i=>i.bottom>i.top);
+    let last=null;
+    const look=()=>{
+      const h=scroller.clientHeight||0,at=scroller.scrollTop;
+      if(!h||(last!==null&&Math.abs(at-last)<h*.2))return;
+      last=at;
+      const top=scroller.getBoundingClientRect().top-path.getBoundingClientRect().top-h*.7,bottom=top+h*2.4;
+      for(const i of items){const away=i.bottom<top||i.top>bottom;if(away!==i.away){i.away=away;i.el.classList.toggle('is-away',away);}}
+    };
+    if(scroller.lgRest)scroller.removeEventListener('scroll',scroller.lgRest);
+    scroller.lgRest=look;scroller.addEventListener('scroll',look,{passive:true});look();
+  }
+ns.LettersMapArt={gate,restOffscreen,LAND_SIGNS,landscape,landmark,kind,TOYS,play,brooks,brookIndices,waterwheel,bridge,classic:{orchard:orchardClassic,reeds:reedsClassic,lantern:lanternClassic,peaks:peaksClassic,wildflowers:wildflowersClassic,landing:landingClassic,bridge:bridgeClassic,waterwheel:waterwheelClassic}};
 })(window.MiftahGame||(window.MiftahGame={}));

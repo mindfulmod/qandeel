@@ -37,7 +37,7 @@
     return `<g class="${newest ? "delivery-new-plant" : "delivery-grown-plant"}" transform="translate(${x} 0)">
       <path d="M0 139Q-2 122 0 ${top}" fill="none" stroke="${LEAF_DARK}" stroke-width="4" stroke-linecap="round"/>
       <path d="M-1 ${top + 22}Q-25 ${top + 22}-22 ${top + 3}Q-8 ${top + 1} 0 ${top + 18}Q13 ${top - 4} 27 ${top + 4}Q28 ${top + 22} 2 ${top + 24}Z" fill="${LEAF_LIGHT}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-      <path d="M-16 ${top + 6}Q-8 ${top + 10}-2 ${top + 19}M8 ${top + 18}Q17 ${top + 9}24 ${top + 8}" fill="none" stroke="${LEAF_DARK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M-16 ${top + 6}Q-8 ${top + 10}-2 ${top + 19}M8 ${top + 18}Q17 ${top + 9} 24 ${top + 8}" fill="none" stroke="${LEAF_DARK}" stroke-width="2.4" stroke-linecap="round"/>
     </g>`;
   }
 

@@ -129,6 +129,15 @@
     };
   }
 
+  // How often this letter was matched without help, in any game that asks for
+  // it. Nothing counts while the newest answer needed help.
+  function sightWins(strength, id) {
+    const p = strength?.skillProfile?.(id, "letter-name") || {}, pairs = strength?.skillProfile?.(id, "matching-memory") || {};
+    const good = [p.matching, p.listening], last = Math.max(0, ...good.map(b => b?.last || 0), pairs.matching?.last || 0);
+    if ((p.assisted?.last || 0) > last) return 0;
+    return good.reduce((n, b) => n + (b?.r || 0), pairs.matching?.r || 0);
+  }
+
   function planRounds(ctx = {}) {
     const items = unique(ctx.items);
     const count = Math.max(0, Math.min(12, ctx.rounds || 0));
@@ -203,6 +212,12 @@
       const pool = shuffle(unique([...items, ...extras]).filter(i => i.id !== target.id),random);
       const confused=strength?.skillProfile?.(target.id,config.skill)?.confusions || {};
       const targetSkill = skillFor(target);
+      // Matched a few times: now beside its look-alike, still with the letter in
+      // view (2027-01-01). It used to take four answers by ear, so a child could
+      // finish a chapter without ever needing the dots. Questions by ear,
+      // shortened games and letters that needed help today stay as they were.
+      const close = config.promptMode === 'match' && targetSkill === 'letter-name' && !ctx.challenge && (ctx.rounds || 0) >= 4
+        && !ctx.easing?.() && !ctx.supportedItemIds?.includes(target.id) && sightWins(strength, target.id) >= 2;
       const practiceFamily = item => skillFor(item) !== targetSkill ? 2
         : ['syllable','word-reading'].includes(targetSkill) && target.worldId && item.worldId !== target.worldId ? 1 : 0;
       pool.sort((a,b)=>{
@@ -212,12 +227,15 @@
           const family = practiceFamily(a) - practiceFamily(b);
           if (family) return family;
         }
+        if (close) return Number(lookAlike(target,b))-Number(lookAlike(target,a));
         return config.tier<2
           ? Number(contrast(target,a)!=='shape')-Number(contrast(target,b)!=='shape')
           : (confused[b.id] || 0)-(confused[a.id] || 0);
       });
       const options = shuffle([target, ...pool.slice(0, config.choiceCount - 1)], random);
-      return { target, options, ...config, promptMode: options.length > 1 ? config.promptMode : "match" };
+      // If help is needed before this round comes, it goes back to an easy pair.
+      const calm = close && options.some(i => lookAlike(target, i)) ? pool.find(i => looksDifferent(target, i)) : null;
+      return { target, options, ...config, ...(calm ? { calm } : {}), promptMode: options.length > 1 ? config.promptMode : "match" };
     });
   }
 
@@ -255,6 +273,14 @@
   }
 
   const dotFamilies = ["بتث", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ"];
+  // Letters a beginner can take for each other. `lookAlike` is one body with
+  // other dots; `looksDifferent` also keeps near shapes apart (2027-01-01).
+  const alikeFamilies = [...dotFamilies, "فق"];
+  const nearFamilies = ["بتثن", "جحخعغ", "دذرز", "سشصض", "صضطظ", "فقو"];
+  const together = (families, a, b) => !!a && !!b && a !== b && Array.from(a).length === 1 && Array.from(b).length === 1
+    && families.some(f => f.includes(a) && f.includes(b));
+  const lookAlike = (a, b) => together(alikeFamilies, a?.display, b?.display);
+  const looksDifferent = (a, b) => !!a && !!b && a.display !== b.display && !together(nearFamilies, a.display, b.display);
   function contrast(target, selected) {
     if (!target || !selected || (target.id || target.display) === (selected.id || selected.display)) return null;
     const a = target.display, b = selected.display;
@@ -264,5 +290,5 @@
     return "shape";
   }
 
-  ns.LettersLearning = { LearningSession, evidenceTypes: Array.from(TYPES), skillFor, profile, planRounds, matchingProfile, assemblyProfile, contrast };
+  ns.LettersLearning = { LearningSession, evidenceTypes: Array.from(TYPES), skillFor, profile, planRounds, matchingProfile, assemblyProfile, contrast, lookAlike, looksDifferent, sightWins };
 })(window.MiftahGame || (window.MiftahGame = {}));

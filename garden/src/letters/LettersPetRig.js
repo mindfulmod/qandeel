@@ -22,7 +22,9 @@
     // Blob pets: the face slides inside the body; two short arms wave and reach.
     blob: { unit: 1 / 3, style: 'squish', eye: [0, -4], blinkY: 0, cssBlink: true, gaze: [3, 3], head: [0, 40], tilt: 0, shift: 3,
       ground: [0, 66], lean: 3, hop: 13, ears: null,
-      arms: { L: { at: [-38, 14], rest: [-52, 26] }, R: { at: [38, 14], rest: [52, 26] } } },
+      arms: { L: { at: [-38, 14], rest: [-52, 26] }, R: { at: [38, 14], rest: [52, 26] } },
+      // The arm sits behind the body, so a wave swings out beside it, not up past it.
+      wave: { at: -58, swing: 26, out: 7 } },
   };
   const CHEER_MS = { bounce: 820, stomp: 740, flap: 820, squish: 720 };
   // Celebration keyframes per style: squash `sq`, `hop` (in units of the
@@ -158,6 +160,7 @@
         const swing = still ? 0 : Math.sin(t / 150);
         if (cfg.style === 'flap') { g.armL = 35 + 25 * swing; g.armR = -g.armL; }
         else if (!cfg.arms) g.lean = cfg.lean * 1.4 * swing;
+        else if (cfg.wave) { g.armR = cfg.wave.at + cfg.wave.swing * swing; g.out = cfg.wave.out; }
         else g.armR = -105 + 20 * swing;
         g.hy = -4 * u; tgt = [ex, ey + 600 * u];
       } else if (walking && !act) {
@@ -194,7 +197,7 @@
       // Arms: rotate each limb from its shoulder toward the reach target.
       for (const side of ['L', 'R']) {
         const arm = cfg.arms?.[side];
-        let goal = g['arm' + side], push = 0;
+        let goal = g['arm' + side], push = side === 'R' ? g.out || 0 : 0;
         if (arm && g.reach && (g.reachBoth || (side === 'L' ? g.reach[0] < ex : g.reach[0] >= ex))) {
           const rest = Math.atan2(arm.rest[1] - arm.at[1], arm.rest[0] - arm.at[0]);
           const want = Math.atan2(g.reach[1] - arm.at[1], g.reach[0] - arm.at[0]);

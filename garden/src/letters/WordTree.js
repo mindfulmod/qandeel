@@ -56,8 +56,8 @@
       .sort((a, b) => b.words.length - a.words.length || a.root.localeCompare(b.root));
   }
   const wordHTML = (w, root, cls = "") => {
-    const marks = rootMarks(w.arabic, root);
-    return `<span class="wt-word ${cls}" dir="rtl" lang="ar">${pieces(w.arabic).map((p, i) => `<span class="wt-l${marks[i] ? " is-root" : ""}">${p.text}</span>`).join("")}</span>`;
+    const shown = ns.shownWord?.(w.arabic) ?? w.arabic, marks = rootMarks(shown, root);
+    return `<span class="wt-word ${cls}" dir="rtl" lang="ar">${pieces(shown).map((p, i) => `<span class="wt-l${marks[i] ? " is-root" : ""}">${p.text}</span>`).join("")}</span>`;
   };
   const seedHTML = (root) => `<span class="wt-seed-letters" dir="rtl" lang="ar">${[...String(root)].map((c) => `<b>${c}</b>`).join("")}</span>`;
   // Give each isolated radical its own fitted ink box; Arabic ascenders and

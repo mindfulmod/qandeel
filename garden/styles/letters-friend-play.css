@@ -1,8 +1,8 @@
 /* A small puppet show, with an uncluttered learning stage and separate tools. */
 .lg-app .lg-play[data-activity="friend"] .practice-stage { display:block; position:relative; container-type:size; overflow:hidden; background:none; border:0; box-shadow:none; padding:0; }
-.lg-app .ff-play { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; gap:clamp(8px,2cqh,18px); padding:8px 10px 14px; }
+.lg-app .ff-play { display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; height:100%; gap:clamp(8px,calc(2 * var(--cqh)),18px); padding:8px 10px 14px; }
 .lg-app .ff-play .ff-top { flex:none; }
-.lg-app .ff-play .ff-theatre { display:block; position:relative; width:min(300px,70cqw,42cqh); aspect-ratio:6/5; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; cursor:pointer; touch-action:manipulation; }
+.lg-app .ff-play .ff-theatre { display:block; position:relative; width:min(300px,calc(70 * var(--cqw)),calc(42 * var(--cqh))); aspect-ratio:6/5; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; cursor:pointer; touch-action:manipulation; }
 .lg-app .ff-play .ff-booth { display:block; width:100%; height:100%; overflow:visible; }
 .lg-app .ff-play .ff-performer { position:absolute; left:27.5%; top:24.5%; width:45%; height:54%; opacity:0; transform:translateY(8px); transition:opacity var(--lg-t-tap) ease-out,transform var(--lg-t-move) var(--lg-spring); pointer-events:none; }
 .lg-app .ff-play .ff-performer > svg { width:100%; height:100%; }
@@ -15,9 +15,9 @@
 .lg-app .ff-play .ff-listen-symbol { position:absolute; left:41%; top:41%; width:18%; height:22%; display:grid; place-items:center; border-radius:50%; background:#fffaf0; pointer-events:none; }
 .lg-app .ff-play .ff-listen-symbol svg { width:75%; height:75%; }
 .lg-app .ff-play .is-open .ff-listen-symbol { display:none; }
-.lg-app .ff-play .ff-choices { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:clamp(8px,3cqw,20px); width:min(100%,640px); flex:none; }
-.lg-app .ff-play .ff-card { display:block; position:relative; flex:none; width:min(180px,26cqw,27cqh); aspect-ratio:9/7; min-width:54px; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; transition:transform var(--lg-t-tap) ease-out,opacity var(--lg-t-tap) ease-out; cursor:pointer; touch-action:manipulation; }
-.lg-app .ff-play .ff-choices[data-count="2"] .ff-card { width:min(200px,40cqw,30cqh); }
+.lg-app .ff-play .ff-choices { display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:clamp(8px,calc(3 * var(--cqw)),20px); width:min(100%,640px); flex:none; }
+.lg-app .ff-play .ff-card { display:block; position:relative; flex:none; width:min(180px,calc(26 * var(--cqw)),calc(27 * var(--cqh))); aspect-ratio:9/7; min-width:54px; padding:0; border:0; border-radius:24px; background:none; box-shadow:none; transition:transform var(--lg-t-tap) ease-out,opacity var(--lg-t-tap) ease-out; cursor:pointer; touch-action:manipulation; }
+.lg-app .ff-play .ff-choices[data-count="2"] .ff-card { width:min(200px,calc(40 * var(--cqw)),calc(30 * var(--cqh))); }
 .lg-app .ff-play .ff-perch { display:block; width:100%; height:100%; }
 .lg-app .ff-play .ff-choice-friend { position:absolute; left:20%; top:0; width:60%; height:72%; pointer-events:none; }
 .lg-app .ff-play .ff-choice-friend svg { width:100%; height:100%; }
@@ -39,9 +39,9 @@
 @media (orientation:landscape) and (max-height:500px) {
   .lg-app .ff-play { display:grid; grid-template-columns:minmax(130px,.8fr) minmax(220px,1.3fr); grid-template-rows:minmax(0,1fr) 60px; align-items:center; justify-items:center; gap:6px 12px; padding:12px; }
   .lg-app .ff-play .ff-top { grid-row:1/3; grid-column:1; }
-  .lg-app .ff-play .ff-theatre { width:min(260px,35cqw,72cqh); }
+  .lg-app .ff-play .ff-theatre { width:min(260px,calc(35 * var(--cqw)),calc(72 * var(--cqh))); }
   .lg-app .ff-play .ff-choices { grid-row:1; grid-column:2; width:100%; gap:8px; }
-  .lg-app .ff-play .ff-card { width:min(138px,18cqw,34cqh); }
+  .lg-app .ff-play .ff-card { width:min(138px,calc(18 * var(--cqw)),calc(34 * var(--cqh))); }
   .lg-app .ff-play .ff-tools { grid-row:2; grid-column:2; }
 }
 @media (prefers-reduced-motion:reduce) { .lg-app .ff-play * { transition:none!important; animation:none!important; } }

@@ -84,7 +84,23 @@
 
     // A true familiar opener requires at least one independent success. If no
     // item has that evidence, the stable first item opens without a memory claim.
-    const opener = rows.filter(row => row.state.familiar)
+    //
+    // Weeks of simulated play (2026-12-31) showed two letters taking the first
+    // two places in adventure after adventure: the letter with most successes
+    // kept earning more, and a missed one stayed due while it was only matched
+    // by eye. With a history, easy openers take turns, by ear or, for a child
+    // who rarely answers by ear, by eye; and a letter practised in the last two
+    // adventures lets the next one in line go first.
+    const history = cap === 3 && rows.length > 3 && Array.isArray(recentIds)
+      ? recentIds.filter(id => typeof id === "string") : [];
+    const turn = row => history.lastIndexOf(row.item.id);
+    const comfortable = row => row.state.familiar && row.state.evidence.listening.streak > 0
+      && row.state.independentSuccesses > row.state.independentMisses && !row.state.assistedNeedsSupport;
+    const steady = row => row.state.evidence.matching.successes >= 3 && row.state.evidence.matching.streak >= 2
+      && row.state.independentSuccesses >= row.state.independentMisses;
+    const easy = history.length ? rows.filter(row => comfortable(row) || steady(row)).sort((a, b) => turn(a) - turn(b) || byId(a, b)) : [];
+    const practised = row => ["listening", "matching", "assisted"].some(kind => row.state.evidence[kind].attempts > 0);
+    const opener = easy[0] || rows.filter(row => row.state.familiar)
       .sort((a, b) => b.state.independentSuccesses - a.state.independentSuccesses
         || (a.state.independentMisses - b.state.independentMisses)
         || (b.state.lastIndependent - a.state.lastIndependent)
@@ -100,13 +116,16 @@
       if (a.state.independentSuccesses !== b.state.independentSuccesses) return a.state.independentSuccesses - b.state.independentSuccesses;
       return rareFirst(a, b);
     });
+    const lately = new Set(history.slice(-6));
+    const second = rest.findIndex(row => !(lately.has(row.item.id) && practised(row)));
+    if (second > 0) rest.unshift(...rest.splice(second, 1));
     const selected = [opener, ...rest].slice(0, cap);
     // Adventures keep their familiar opener and first review priority. Their
     // third place can revisit another TAUGHT letter instead of starving the
     // rest of the garden while beginners still use visible matching support.
     // History is optional; all existing callers retain their original plan.
-    if (cap === 3 && rows.length > 3 && Array.isArray(recentIds) && recentIds.length) {
-      const recent = new Map(recentIds.filter(id => typeof id === "string").map((id, index) => [id, index]));
+    if (history.length) {
+      const recent = new Map(history.map((id, index) => [id, index]));
       const candidates = rest.filter(row => row !== selected[1]);
       candidates.sort((a, b) => (recent.get(a.item.id) ?? -1) - (recent.get(b.item.id) ?? -1));
       selected[2] = candidates[0];

@@ -220,7 +220,7 @@ test("v58 Landscape phones: decorating puts the shelf beside the garden; the fou
 });
 
 test("v58 Little Sprout: chapter games end a round sooner, never longer than the plan", () => {
-  assert.match(game, /rounds: this\.sprout \? Math\.min\(3, planStep\?\.rounds \|\| 4\) : planStep\?\.rounds \|\| 4,/);
+  assert.match(game, /rounds: this\.sprout \|\| easing\(\) \? Math\.min\(3, planStep\?\.rounds \|\| 4\) : planStep\?\.rounds \|\| 4,/);
 });
 
 test("v58 First screens on a phone: the story card fills the middle; the place buttons fit a 300px screen", () => {
@@ -308,7 +308,8 @@ test("v58 Dot Garden has no dead ends: exploring points the way on; three wrong 
 });
 
 test("v58 The map's idle hand shows sooner for a newcomer and comes back once", () => {
-  assert.match(game, /arm\(this\.progress\?\.done\?\.length \? 10000 : 5000, true\);/);
+  assert.match(game, /if \(!this\.progress\?\.done\?\.length\) ms = Math\.min\(ms, 5000\);/);
+  assert.match(game, /if \(\+\+shown < 2\) arm\(ms \+ 5000\);/);
 });
 
 test("v58 A finished trace or a fed friend carries on when tapped again — never a dead pad", () => {

@@ -5,168 +5,193 @@
     <!-- Letter Garden moved to qandeel.app (2026-10-03). Only the old GitHub Pages address redirects; local dev and the synced copy are unaffected. -->
     <script>if (location.hostname === "mindfulmod.github.io") location.replace("https://qandeel.app/garden/");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+    <script>
+      // The smallest phones (the first iPhone SE, old Androids) have no room
+      // for a whole toy. The page is laid out as on a common phone, 390 wide
+      // upright or 740 on its side, and the browser shrinks it to fit.
+      (function () {
+        var meta = document.querySelector('meta[name="viewport"]'), usual = meta.content;
+        var small = Math.min(screen.width, screen.height), long = Math.max(screen.width, screen.height);
+        if (small > 360 || long >= 740) return;
+        var upright = window.matchMedia('(orientation: portrait)');
+        var fit = function () {
+          var width = upright.matches ? (small < 350 ? 390 : 0) : 740;
+          meta.content = width ? 'width=' + width + ', viewport-fit=cover, user-scalable=no' : usual;
+        };
+        fit();
+        if (upright.addEventListener) upright.addEventListener('change', fit); else upright.addListener(fit);
+      })();
+    </script>
     <title>Letter Garden · حديقة الحروف · Qandeel</title>
     <meta name="description" content="حديقة الحروف — a wordless game that teaches children the Arabic letters, sounds and Noorani Qaida rules through play." />
-    <meta name="theme-color" content="#7cc9f2" />
+    <meta name="theme-color" content="#96ecff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta property="og:title" content="Letter Garden · Qandeel" />
     <meta property="og:description" content="A wordless letters game for kids: hatch a pet, learn every Arabic letter and sound, and read real Quran words." />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <link href="vendor/fonts/fonts.css" rel="stylesheet" />
-    <link rel="stylesheet" href="styles/letters.css?v=20261231-v432d" />
-    <link rel="stylesheet" href="styles/letters-animals.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-art-pass.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-map-world.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-activities.css?v=20261009-v58" />
-    <link rel="stylesheet" href="styles/letters-rooms.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-delivery.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-motion.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-learning.css?v=20261009-v58" />
-    <link rel="stylesheet" href="styles/letters-drawing.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-composition.css?v=20261025-v319" />
-    <link rel="stylesheet" href="styles/letters-journey.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-potting.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-craft.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-picnic.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-pond.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-water.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friends.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-toybox.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-materials.css?v=20261026-v323" />
-    <link rel="stylesheet" href="styles/letters-adventure.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-minigame-scenes.css?v=20261021-v268" />
-    <link rel="stylesheet" href="styles/letters-minigame-feel.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-action-cues.css?v=20261025-v319" />
-    <link rel="stylesheet" href="styles/letters-toy-scenes.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-sticker-cleanup.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-waterside.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-book-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-puzzle-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-workshop-shadow.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-word-wardrobe.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-toy-studio.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-look-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-form-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-ears-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-practice-finish.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-toy-chest.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-sand-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-studio-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-water-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-hunt-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friend-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-balloon-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-sound-lab.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-together-play.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-friend-book.css?v=20261023-v288" />
-    <link rel="stylesheet" href="styles/letters-living-book.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-attention.css?v=20261231-v431" />
-    <link rel="stylesheet" href="styles/letters-landscape.css?v=20261018-v174" />
-    <link rel="stylesheet" href="styles/letters-storybook.css?v=20261231-v432e" />
-    <link rel="stylesheet" href="styles/letters-storybook-motion.css?v=20261231-v431" />
+    <!-- The loading flower's own look, so it is on screen before the styles arrive. -->
+    <style>html,body{height:100%;margin:0;overflow:hidden}body{background:#96ecff}.lg-app{position:fixed;inset:0}.lg-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;height:100%}</style>
   </head>
   <body>
     <!-- v58: the loading flower is in the page itself, so a slow first visit
          shows it from the first paint instead of an empty sky; the app
          replaces it (showLoading) as soon as its scripts run. -->
     <div id="letters-app" class="lg-app"><div class="lg-screen lg-loading" role="status" aria-label="Preparing your garden"><div class="loading-flower"><svg class="art-icon" viewBox="0 0 64 64" width="80" height="80" aria-hidden="true"><path d="M32 40Q31 52 33 60" fill="none" stroke="#4e9677" stroke-width="4" stroke-linecap="round"/><path d="M33 52Q44 44 50 50Q43 58 33 54Z" fill="#7fce54" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><g stroke="#4a3620" stroke-width="2.4"><ellipse cx="32" cy="14" rx="8" ry="11" fill="#ffa798" transform="rotate(0 32 27)"/><ellipse cx="32" cy="14" rx="8" ry="11" fill="#ffa798" transform="rotate(72 32 27)"/><ellipse cx="32" cy="14" rx="8" ry="11" fill="#ffa798" transform="rotate(144 32 27)"/><ellipse cx="32" cy="14" rx="8" ry="11" fill="#ffa798" transform="rotate(216 32 27)"/><ellipse cx="32" cy="14" rx="8" ry="11" fill="#ffa798" transform="rotate(288 32 27)"/></g><circle cx="32" cy="27" r="7.5" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><circle cx="30" cy="25" r="2" fill="#ffe49a"/></svg></div><div class="loading-seeds" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+    <!-- The styles come after the flower: a phone paints what is above them
+         while they load, instead of a white screen (2026-12-31). Order matters.
+         data-later: only the egg and its pet are needed for a first visit, so
+         the toys, chapters and map arrive while the child is hatching it. A
+         "later" style waits with its own rel and a "later" script with its own type;
+         the start script at the end of the page turns both on, in this order. -->
+    <link href="vendor/fonts/fonts.css" rel="stylesheet" />
+    <link rel="stylesheet" href="styles/letters.css?v=20261231-v434" />
+    <link rel="stylesheet" href="styles/letters-animals.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-art-pass.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-map-world.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-activities.css?v=20261009-v58" />
+    <link rel="stylesheet" href="styles/letters-rooms.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-delivery.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-motion.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-learning.css?v=20261009-v58" />
+    <link rel="later" data-later href="styles/letters-drawing.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-composition.css?v=20261025-v319" />
+    <link rel="stylesheet" href="styles/letters-journey.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-potting.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-craft.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-picnic.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-pond.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-water.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-friends.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-toybox.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-materials.css?v=20261026-v323" />
+    <link rel="later" data-later href="styles/letters-adventure.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-minigame-scenes.css?v=20261021-v268" />
+    <link rel="later" data-later href="styles/letters-minigame-feel.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-action-cues.css?v=20261025-v319" />
+    <link rel="later" data-later href="styles/letters-toy-scenes.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-sticker-cleanup.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-waterside.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-book-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-puzzle-play.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-workshop-shadow.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-word-wardrobe.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-toy-studio.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-look-play.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-form-play.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-ears-play.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-practice-finish.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-toy-chest.css?v=20261231-v431" />
+    <link rel="later" data-later href="styles/letters-sand-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-studio-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-water-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-hunt-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-friend-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-balloon-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-sound-lab.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-together-play.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-friend-book.css?v=20261231-v433" />
+    <link rel="later" data-later href="styles/letters-living-book.css?v=20261231-v433" />
+    <link rel="stylesheet" href="styles/letters-attention.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-landscape.css?v=20261018-v174" />
+    <link rel="stylesheet" href="styles/letters-storybook.css?v=20261231-v434" />
+    <link rel="stylesheet" href="styles/letters-storybook-motion.css?v=20261231-v431" />
+    <link rel="stylesheet" href="styles/letters-devices.css?v=20261231-v433" />
 
-    <!-- Anonymous usage counts (Plausible: no cookies, no personal data). See src/letters/LettersAnalytics.js. -->
+    <!-- Anonymous usage counts (Plausible: no cookies, no personal data). src/letters/LettersAnalytics.js fetches its script, and only while a grown-up leaves the counts on. -->
     <script>window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments); };</script>
-    <script defer data-domain="qandeel.app" src="https://plausible.io/js/script.js"></script>
     <script src="src/data/letters.js?v=20261018-v174"></script>
     <script src="src/data/animals.js"></script>
-    <script src="src/core/SoundSystem.js?v=20261231-v430"></script>
+    <script src="src/core/SoundSystem.js?v=20270101-v434c"></script>
     <script src="src/core/RecitationAudio.js?v=20261009-v58"></script>
-    <script src="src/letters/LettersSound.js?v=20261009-v58"></script>
+    <script src="src/letters/LettersSound.js?v=20261231-v434"></script>
     <script src="src/core/Haptics.js?v=20261009-v58"></script>
     <script src="src/systems/ProgressionSystem.js"></script>
-    <script src="src/letters/LettersPetRig.js?v=20261231-v431"></script>
+    <script src="src/letters/LettersPetRig.js?v=20261231-v434"></script>
     <script src="src/letters/LettersAnimalArt.js?v=20261028-v359"></script>
     <script src="src/letters/DetailKit.js?v=20261028-v360"></script>
-    <script src="src/letters/LettersArt.js?v=20261231-v432d"></script>
+    <script src="src/letters/LettersArt.js?v=20261231-v433"></script>
     <script src="src/letters/LettersDecorations.js?v=20261029-v364"></script>
-    <script src="src/letters/LettersState.js?v=20261029-v364"></script>
+    <script src="src/letters/LettersState.js?v=20261231-v433"></script>
     <script src="src/letters/LettersBoot.js?v=20261009-v58"></script>
-    <script src="src/letters/LettersAnalytics.js?v=20261009-v58"></script>
-    <script src="src/letters/LettersStrength.js?v=20261021-v268"></script>
-    <script src="src/letters/LettersLearning.js?v=20261025-v317"></script>
-    <script src="src/letters/GardenLearning.js?v=20261231-v432"></script>
-    <script src="src/letters/PracticeLearning.js?v=20261021-v278"></script>
-    <script src="src/letters/GardenAdventurePlayArt.js?v=20261023-v290"></script>
-    <script src="src/letters/GardenHabitat.js?v=20261026-v342"></script>
-    <script src="src/letters/GardenAdventure.js?v=20261026-v349"></script>
-    <script src="src/letters/GardenBrain.js?v=20261009-v58"></script>
-    <script src="src/letters/LettersWorlds.js?v=20261026-v341"></script>
-    <script src="src/letters/GardenPractice.js?v=20261028-v361"></script>
-    <script src="src/letters/HuntPlayArt.js?v=20261026-v332"></script>
-    <script src="src/letters/LetterHunt.js?v=20261028-v362"></script>
-    <script src="src/letters/SoundLabArt.js?v=20261023-v286"></script>
-    <script src="src/letters/SoundLab.js?v=20261030-shadda-context"></script>
-    <script src="src/letters/LetterStudioArt.js?v=20261023-v282"></script>
-    <script src="src/letters/LetterStudio.js?v=20261231-v432d"></script>
-    <script src="src/letters/TogetherPlayArt.js?v=20261023-v287"></script>
-    <script src="src/letters/GardenTogether.js?v=20261028-v362"></script>
-    <script src="src/letters/BalloonPlayArt.js?v=20261026-v344"></script>
-    <script src="src/letters/LetterBalloons.js?v=20261026-v344"></script>
-    <script src="src/letters/FriendPlayArt.js?v=20261023-v285"></script>
-    <script src="src/letters/FriendFind.js?v=20261028-v362"></script>
-    <script src="src/letters/FriendBookArt.js?v=20261023-v288"></script>
-    <script src="src/letters/FriendBook.js?v=20261231-v432d"></script>
-    <script src="src/letters/PictureWords.js?v=20261009-v58"></script>
-    <script src="src/letters/BookPlayArt.js?v=20261026-v351"></script>
-    <script src="src/letters/BookGames.js?v=20261028-v361"></script>
-    <script src="src/letters/PuzzlePlayArt.js?v=20261026-v350"></script>
-    <script src="src/letters/PuzzleGames.js?v=20261028-v361"></script>
-    <script src="src/letters/WorkshopShadowArt.js?v=20261021-v273"></script>
-    <script src="src/letters/ShadowGames.js?v=20261028-v361"></script>
-    <script src="src/letters/WordWardrobeArt.js?v=20261021-v274"></script>
-    <script src="src/letters/VowelGames.js?v=20261021-v274"></script>
-    <script src="src/letters/WorkshopGames.js?v=20261231-v430"></script>
-    <script src="src/letters/WordGames.js?v=20261028-v361"></script>
-    <script src="src/letters/WatersideArt.js?v=20261028-v359"></script>
-    <script src="src/letters/ToyStudioArt.js?v=20261026-v329"></script>
-    <script src="src/letters/JigsawPicture.js?v=20261026-v339"></script>
-    <script src="src/letters/ToyBoxGames.js?v=20261029-v364"></script>
-    <script src="src/letters/LookPlayArt.js?v=20261021-v276"></script>
-    <script src="src/letters/LookGames.js?v=20261028-v362"></script>
-    <script src="src/letters/SandPlayArt.js?v=20261023-v281"></script>
-    <script src="src/letters/SandTable.js?v=20261026-v335"></script>
-    <script src="src/letters/LivingBookArt.js?v=20261023-v289"></script>
-    <script src="src/letters/LivingBooks.js?v=20261023-v289"></script>
-    <script src="src/letters/WaterPlayArt.js?v=20261023-v283"></script>
-    <script src="src/letters/WaterGarden.js?v=20261028-v362"></script>
-    <script src="src/letters/DeliveryPlayArt.js?v=20261023-v291"></script>
-    <script src="src/letters/LetterDelivery.js?v=20261023-v291"></script>
-    <script src="src/letters/LettersStrokes.js?v=20261026-v335"></script>
-    <script src="src/letters/LetterFriends.js?v=20261231-v431"></script>
+    <script src="src/letters/LettersAnalytics.js?v=20270101-v434c"></script>
+    <script src="src/letters/LettersStrength.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/LettersLearning.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/GardenLearning.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/PracticeLearning.js?v=20261021-v278"></script>
+    <script type="text/later" src="src/letters/GardenAdventurePlayArt.js?v=20261023-v290"></script>
+    <script type="text/later" src="src/letters/GardenHabitat.js?v=20261026-v342"></script>
+    <script type="text/later" src="src/letters/GardenAdventure.js?v=20261026-v349"></script>
+    <script type="text/later" src="src/letters/GardenBrain.js?v=20261009-v58"></script>
+    <script src="src/letters/LettersWorlds.js?v=20261231-v433"></script>
+    <script type="text/later" src="src/letters/GardenPractice.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/HuntPlayArt.js?v=20261026-v332"></script>
+    <script type="text/later" src="src/letters/LetterHunt.js?v=20261028-v362"></script>
+    <script type="text/later" src="src/letters/SoundLabArt.js?v=20261023-v286"></script>
+    <script type="text/later" src="src/letters/SoundLab.js?v=20261030-shadda-context"></script>
+    <script type="text/later" src="src/letters/LetterStudioArt.js?v=20261023-v282"></script>
+    <script type="text/later" src="src/letters/LetterStudio.js?v=20261231-v432d"></script>
+    <script type="text/later" src="src/letters/TogetherPlayArt.js?v=20261023-v287"></script>
+    <script type="text/later" src="src/letters/GardenTogether.js?v=20261028-v362"></script>
+    <script type="text/later" src="src/letters/BalloonPlayArt.js?v=20261026-v344"></script>
+    <script type="text/later" src="src/letters/LetterBalloons.js?v=20261026-v344"></script>
+    <script type="text/later" src="src/letters/FriendPlayArt.js?v=20261023-v285"></script>
+    <script type="text/later" src="src/letters/FriendFind.js?v=20261028-v362"></script>
+    <script type="text/later" src="src/letters/FriendBookArt.js?v=20261023-v288"></script>
+    <script type="text/later" src="src/letters/FriendBook.js?v=20261231-v432d"></script>
+    <script type="text/later" src="src/letters/PictureWords.js?v=20261009-v58"></script>
+    <script type="text/later" src="src/letters/BookPlayArt.js?v=20261026-v351"></script>
+    <script type="text/later" src="src/letters/BookGames.js?v=20261028-v361"></script>
+    <script type="text/later" src="src/letters/PuzzlePlayArt.js?v=20261026-v350"></script>
+    <script type="text/later" src="src/letters/PuzzleGames.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/WorkshopShadowArt.js?v=20261021-v273"></script>
+    <script type="text/later" src="src/letters/ShadowGames.js?v=20261028-v361"></script>
+    <script type="text/later" src="src/letters/WordWardrobeArt.js?v=20261021-v274"></script>
+    <script type="text/later" src="src/letters/VowelGames.js?v=20261021-v274"></script>
+    <script type="text/later" src="src/letters/WorkshopGames.js?v=20261231-v430"></script>
+    <script type="text/later" src="src/letters/WordGames.js?v=20261231-v433"></script>
+    <script type="text/later" src="src/letters/WatersideArt.js?v=20261028-v359"></script>
+    <script type="text/later" src="src/letters/ToyStudioArt.js?v=20261026-v329"></script>
+    <script type="text/later" src="src/letters/JigsawPicture.js?v=20261026-v339"></script>
+    <script type="text/later" src="src/letters/ToyBoxGames.js?v=20261029-v364"></script>
+    <script type="text/later" src="src/letters/LookPlayArt.js?v=20261021-v276"></script>
+    <script type="text/later" src="src/letters/LookGames.js?v=20261028-v362"></script>
+    <script type="text/later" src="src/letters/SandPlayArt.js?v=20261023-v281"></script>
+    <script type="text/later" src="src/letters/SandTable.js?v=20261026-v335"></script>
+    <script type="text/later" src="src/letters/LivingBookArt.js?v=20261023-v289"></script>
+    <script type="text/later" src="src/letters/LivingBooks.js?v=20261023-v289"></script>
+    <script type="text/later" src="src/letters/WaterPlayArt.js?v=20261023-v283"></script>
+    <script type="text/later" src="src/letters/WaterGarden.js?v=20261028-v362"></script>
+    <script type="text/later" src="src/letters/DeliveryPlayArt.js?v=20270101-v434c"></script>
+    <script type="text/later" src="src/letters/LetterDelivery.js?v=20261023-v291"></script>
+    <script type="text/later" src="src/letters/LettersStrokes.js?v=20261026-v335"></script>
+    <script type="text/later" src="src/letters/LetterFriends.js?v=20261231-v431"></script>
     <script src="src/letters/LettersActionCue.js?v=20261028-v360"></script>
-    <script src="src/letters/FeedPicnic.js?v=20261026-v338"></script>
-    <script src="src/letters/MiniGames.js?v=20261231-v432"></script>
+    <script type="text/later" src="src/letters/FeedPicnic.js?v=20261026-v338"></script>
+    <script type="text/later" src="src/letters/MiniGames.js?v=20261231-v434"></script>
     <script src="src/letters/LettersGardenArt.js?v=20261028-v359"></script>
     <script src="src/letters/LettersJourney.js?v=20261026-v327"></script>
     <script src="src/letters/LettersRoomArt.js?v=20261231-v430"></script>
-    <script src="src/letters/LettersMapArt.js?v=20261019-v250"></script>
-    <script src="src/letters/LettersActivityArt.js?v=20261028-v359"></script>
-    <script src="src/letters/DecoratingGarden.js?v=20261029-v365"></script>
+    <script type="text/later" src="src/letters/LettersMapArt.js?v=20261231-v433"></script>
+    <script type="text/later" src="src/letters/LettersActivityArt.js?v=20261028-v359"></script>
+    <script type="text/later" src="src/letters/DecoratingGarden.js?v=20261029-v365"></script>
     <script src="src/letters/LetterVoiceClips.js?v=marin-teacher-1b2fdbca8e"></script>
-    <script src="src/letters/LettersVoice.js?v=20261009-v58"></script>
-    <script src="src/letters/ToyChestArt.js?v=20261023-v280"></script>
-    <script src="src/letters/ToyChest.js?v=20261023-v280"></script>
-    <script src="src/letters/PracticeFinishArt.js?v=20261029-v365"></script>
-    <script src="src/letters/PracticeFinish.js?v=20261029-v365"></script>
+    <script src="src/letters/LettersVoice.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/ToyChestArt.js?v=20261023-v280"></script>
+    <script type="text/later" src="src/letters/ToyChest.js?v=20261023-v280"></script>
+    <script type="text/later" src="src/letters/PracticeFinishArt.js?v=20261029-v365"></script>
+    <script type="text/later" src="src/letters/PracticeFinish.js?v=20261029-v365"></script>
     <script src="src/letters/StoryStars.js?v=20261231-v431"></script>
-    <script src="src/letters/FirstShow.js?v=20261231-v430"></script>
-    <script src="src/letters/LettersGame.js?v=20261231-v432d"></script>
-    <script src="src/letters/StoryGarden.js?v=20261023-v301"></script>
-    <script src="src/letters/StickerScenes.js?v=20261023-v269-cleanup2"></script>
-    <script src="src/letters/EarsPlayArt.js?v=20261026-v358"></script>
-    <script src="src/letters/EarsGames.js?v=20261028-v362"></script>
-    <script src="src/letters/FormPlayArt.js?v=20261021-v277"></script>
-    <script src="src/letters/CostumeHouse.js?v=20261028-v361"></script>
-    <script src="src/letters/WordTree.js?v=20261021-v277"></script>
-    <script src="src/letters/VillageArt.js?v=20261028-v360"></script>
+    <script type="text/later" src="src/letters/FirstShow.js?v=20261231-v430"></script>
+    <script src="src/letters/LettersGame.js?v=20261231-v434b"></script>
+    <script type="text/later" src="src/letters/StoryGarden.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/StickerScenes.js?v=20261023-v269-cleanup2"></script>
+    <script type="text/later" src="src/letters/EarsPlayArt.js?v=20261026-v358"></script>
+    <script type="text/later" src="src/letters/EarsGames.js?v=20261231-v434"></script>
+    <script type="text/later" src="src/letters/FormPlayArt.js?v=20261021-v277"></script>
+    <script type="text/later" src="src/letters/CostumeHouse.js?v=20261028-v361"></script>
+    <script type="text/later" src="src/letters/WordTree.js?v=20261231-v433"></script>
+    <script type="text/later" src="src/letters/VillageArt.js?v=20261028-v360"></script>
     <script>
       // Up to v262 the offline copy ignored ?v=, so it could hand this page its old
       // files once, right after a release. Then drop that copy and write the page
@@ -174,7 +199,39 @@
       // enough: the browser reuses the old files it still holds in memory under the
       // same addresses, so this second page asks under new ones (2026-12-31).
       {
-        const start = () => { new window.MiftahGame.LettersGame(document.getElementById("letters-app")); };
+        let failed = false; // set when a late file could not be fetched
+        const later = () => {
+          const styles = [...document.querySelectorAll("link[data-later]")].map(link => new Promise(done => {
+            link.onload = done; link.onerror = () => { failed = true; done(); };
+            link.rel = "stylesheet";
+          }));
+          const scripts = [...document.querySelectorAll('script[type="text/later"]')].map(from => new Promise(done => {
+            const script = document.createElement("script");
+            script.src = from.getAttribute("src"); script.async = false;
+            script.onload = done; script.onerror = () => { failed = true; done(); };
+            document.body.appendChild(script);
+          }));
+          return Promise.all([...styles, ...scripts]);
+        };
+        // The offline copy is filled last, from files the page already has.
+        const keep = () => {
+          if(location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+        };
+        // A child with a pet opens in the village, which needs everything.
+        const hasPet = () => { try { return Object.keys(localStorage).some(key => /:letters:(@p\d+:)?(pet|profiles)$/.test(key)); } catch { return true; } };
+        const start = () => {
+          const ns = window.MiftahGame, begin = () => new window.MiftahGame.LettersGame(document.getElementById("letters-app"));
+          if (hasPet()) return void later().then(begin).then(keep);
+          // The egg comes first; the rest does not compete with it.
+          ns.gardenLoading = Promise.resolve(begin().ready).then(later).then(() => {
+            // The network dropped while the rest was arriving: fetch it again, once.
+            if (failed && !sessionStorage.getItem("garden-retry")) {
+              sessionStorage.setItem("garden-retry", "1");
+              return new Promise(() => { const go = () => location.reload(); navigator.onLine === false ? window.addEventListener("online", go) : setTimeout(go, 2000); });
+            }
+            ns.gardenLoading = null; keep();
+          });
+        };
         const older = !window.MiftahGame.LettersArt.storybook || !String(window.MiftahGame.LettersGame).includes("StoryStars");
         const again = async () => {
           if (window.gardenAgain) return false;
@@ -191,9 +248,6 @@
           return true;
         };
         if (older && "caches" in window) again().catch(() => false).then(going => { if (!going) start(); }); else start();
-      }
-      if(location.protocol === "https:" && "serviceWorker" in navigator){
-        navigator.serviceWorker.register("sw.js").catch(()=>{});
       }
     </script>
   </body>

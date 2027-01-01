@@ -156,6 +156,9 @@
       };
       pages[0]();
       el.querySelector(".sg-next").onclick = go;
+      // The first thing a new child meets: one who waits is shown the arrow, on
+      // every page (2026-12-31).
+      this.idlePoint?.(el, 6000, ".sg-next");
       return el;
     },
 

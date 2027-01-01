@@ -38,13 +38,14 @@
       if (!this.ctx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return false;
-        this.ctx = new Ctx();
+        // Never in the way of the game: some browsers refuse a new one.
+        try { this.ctx = new Ctx(); } catch { return false; }
         this.master = this.ctx.createGain();
         this.master.gain.value = this.enabled ? 1 : 0;
         this.master.connect(this.ctx.destination);
       }
       // "interrupted" is Safari's own state after a call, Siri or the lock screen.
-      if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume();
+      if (this.ctx.state === "suspended" || this.ctx.state === "interrupted") this.ctx.resume()?.catch?.(() => {});
       this.playOnSilent();
       return true;
     }

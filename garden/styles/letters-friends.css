@@ -265,23 +265,23 @@
 .sg-glade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sg-wind { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity var(--lg-t-move) var(--lg-out); pointer-events: none; }
 .sg-friends { position: absolute; inset: 0; pointer-events: none; }
-.sg-friend { position: absolute; left: 50%; bottom: 14%; width: min(22cqw, 168px); transform: translateX(-50%); transition: transform var(--lg-t-beat) var(--lg-out), opacity var(--lg-t-beat) var(--lg-out); transition-delay: calc(var(--i) * 60ms); }
+.sg-friend { position: absolute; left: 50%; bottom: 14%; width: min(calc(22 * var(--cqw)), 168px); transform: translateX(-50%); transition: transform var(--lg-t-beat) var(--lg-out), opacity var(--lg-t-beat) var(--lg-out); transition-delay: calc(var(--i) * 60ms); }
 .sg-friend:nth-child(3n + 1) { left: 22%; }
 .sg-friend:nth-child(3n) { left: 78%; }
 .sg-friend:nth-child(n + 4) { bottom: 42%; }
 .sg-friend::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 6%; border-radius: 50%; background: #4a3620; opacity: .13; }
 .sg-friend:first-child::before { bottom: 19%; }
-.sg-pet { position: absolute; left: 50%; bottom: 14%; width: min(38cqw, 320px); transform: translateX(-50%); opacity: 0; transition: opacity var(--lg-t-arrive) var(--lg-out), left var(--lg-t-arrive) var(--lg-out); }
+.sg-pet { position: absolute; left: 50%; bottom: 14%; width: min(calc(38 * var(--cqw)), 320px); transform: translateX(-50%); opacity: 0; transition: opacity var(--lg-t-arrive) var(--lg-out), left var(--lg-t-arrive) var(--lg-out); }
 .sg-pet svg { display: block; width: 100%; height: auto; }
 .sg-scene.is-page-1 .sg-wind { opacity: 1; animation: sg-gust 1.6s ease-in-out 2; }
-.sg-scene.is-page-1 .sg-friend, .sg-scene.is-page-2 .sg-friend { transform: translate(calc(-50% + (var(--i) - 2.5) * 18cqw), -90cqw) rotate(calc((var(--i) - 2.5) * 12deg)); opacity: 0; }
+.sg-scene.is-page-1 .sg-friend, .sg-scene.is-page-2 .sg-friend { transform: translate(calc(-50% + (var(--i) - 2.5) * calc(18 * var(--cqw))), calc(-90 * var(--cqw))) rotate(calc((var(--i) - 2.5) * 12deg)); opacity: 0; }
 .sg-scene.is-page-1 .sg-sky, .sg-scene.is-page-2 .sg-sky { filter: saturate(.7) brightness(1.03); }
 /* The child always has a companion to follow, including in the still panels. */
 .sg-scene.is-page-1 .sg-pet, .sg-scene.is-page-2 .sg-pet, .sg-scene.is-page-3 .sg-pet { opacity: 1; }
 .sg-scene.is-page-3 .sg-friend { display: none; }
-.sg-scene.is-page-3 .sg-friend:first-child { display: block; left: 68%; bottom: calc(14% - 4cqw); width: min(32cqw, 270px); opacity: 1; transform: translateX(-50%); animation: sg-home var(--lg-t-arrive) var(--lg-out) both; }
+.sg-scene.is-page-3 .sg-friend:first-child { display: block; left: 68%; bottom: calc(14% - calc(4 * var(--cqw))); width: min(calc(32 * var(--cqw)), 270px); opacity: 1; transform: translateX(-50%); animation: sg-home var(--lg-t-arrive) var(--lg-out) both; }
 .sg-scene.is-page-3 .sg-pet { left: 32%; }
-@keyframes sg-home { from { transform: translate(calc(-50% + 10cqw), 0) scale(.94); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
+@keyframes sg-home { from { transform: translate(calc(-50% + calc(10 * var(--cqw))), 0) scale(.94); opacity: 0; } to { transform: translateX(-50%); opacity: 1; } }
 @keyframes sg-gust { 50% { transform: translateX(14px); } }
 
 /* The Friends' Garden. */
@@ -327,10 +327,10 @@
 @media (orientation: portrait) {
   .lg-story .sg-story { margin-block: auto; }
   .lg-story .sg-scene { aspect-ratio: 4 / 5; width: min(100%, calc((100dvh - 200px) * 4 / 5)); }
-  .lg-story .sg-friend { width: 27cqw; }
-  .lg-story .sg-pet { width: min(48cqw, 320px); }
+  .lg-story .sg-friend { width: calc(27 * var(--cqw)); }
+  .lg-story .sg-pet { width: min(calc(48 * var(--cqw)), 320px); }
   .lg-story .sg-scene.is-page-3 .sg-pet { left: 26%; }
-  .lg-story .sg-scene.is-page-3 .sg-friend:first-child { left: 74%; width: min(42cqw, 270px); }
+  .lg-story .sg-scene.is-page-3 .sg-friend:first-child { left: 74%; width: min(calc(42 * var(--cqw)), 270px); }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   /* v58: was 100vh - 30px, which ignored the 76px top bar — the friends stood below the screen. */

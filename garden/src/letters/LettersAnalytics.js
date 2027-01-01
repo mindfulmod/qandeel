@@ -1,7 +1,9 @@
 // Anonymous usage signals for the Letter Garden (Plausible, added 2026-10-03).
 //
 // What leaves the device, and nothing else:
-//   • the page view Plausible counts itself (no cookies, no personal data);
+//   • the page view and time on the page that Plausible counts itself, with the
+//     kind of device and browser, the rough area and the site that led here
+//     (no cookies, no personal data);
 //   • "Visit"     once per load, with coarse buckets for days played and strong letters;
 //   • "Activity"  when a mini-game opens, with the game's id;
 //   • "Item Strong" the first time an item's mastery crosses 0.7, with the item
@@ -9,10 +11,19 @@
 //   • "Graduated" when the Bismillah graduation is reached.
 // No names, no profiles, no free text, no answers. A grown-up can switch it off
 // (the grown-up page), which also sets Plausible's own plausible_ignore flag.
+// Off means off: the script is not even fetched, and one already running can
+// send nothing more (its last "time on page" note ignores that flag).
 (function (ns) {
   const OFF_KEY = "quran-trainer:analytics-off";
   const STRONG_KEY = "quran-trainer:letters:analytics-strong";
   const STRONG_AT = 0.7;
+
+  const HOST = "https://plausible.io/";
+  let loaded = false;
+  // A full or closed storage cannot keep the answer or the list of letters
+  // already counted. This visit still obeys both (2027-01-01).
+  let off = null;
+  const counted = new Set();
 
   function store() {
     try { return window.localStorage; } catch { return null; }
@@ -20,17 +31,33 @@
 
   const LettersAnalytics = {
     enabled() {
+      if (off !== null) return !off;
       const s = store();
       return !(s && s.getItem(OFF_KEY) === "1");
     },
 
+    load() {
+      if (loaded || !this.enabled() || !window.document?.head) return;
+      loaded = true;
+      const send = window.fetch;
+      if (send) window.fetch = (url, ...rest) => (String(url?.url || url).startsWith(HOST) && !this.enabled()
+        ? Promise.resolve(new Response(null, { status: 204 })) : send.call(window, url, ...rest));
+      const script = window.document.createElement("script");
+      script.defer = true;
+      script.dataset.domain = "qandeel.app";
+      script.src = `${HOST}js/script.js`;
+      window.document.head.appendChild(script);
+    },
+
     setEnabled(on) {
       const s = store();
-      if (!s) return;
-      try {
+      if (s) try {
         if (on) { s.removeItem(OFF_KEY); s.removeItem("plausible_ignore"); }
         else { s.setItem(OFF_KEY, "1"); s.setItem("plausible_ignore", "true"); }
       } catch {}
+      off = null;
+      if (this.enabled() !== !!on) off = !on;
+      if (on) this.load();
     },
 
     track(name, props) {
@@ -60,7 +87,8 @@
       const s = store();
       let sent = [];
       try { sent = JSON.parse((s && s.getItem(STRONG_KEY)) || "[]"); } catch {}
-      if (!Array.isArray(sent) || sent.includes(id)) return;
+      if (!Array.isArray(sent) || sent.includes(id) || counted.has(id)) return;
+      counted.add(id);
       sent.push(id);
       try { s && s.setItem(STRONG_KEY, JSON.stringify(sent)); } catch {}
       const kind = [...id].length === 1 ? "letter" : / /.test(id) || [...id].length > 3 ? "word" : "syllable";
@@ -73,4 +101,5 @@
   };
 
   ns.LettersAnalytics = LettersAnalytics;
+  LettersAnalytics.load();
 })(window.MiftahGame || (window.MiftahGame = {}));
