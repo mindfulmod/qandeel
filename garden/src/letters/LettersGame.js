@@ -240,6 +240,7 @@
         ns.LettersBoot.settle(this.worlds.loadWords(),5500)
       ]).then(() => {
         if ((this.screenRevision || 0)!==initialRevision)return;
+        this.keepGarden?.();
         // Family Garden (v9): with more than one child, ask who is playing first.
         let chosen = false;
         try { chosen = sessionStorage.getItem("lg-profile-chosen") === "1"; } catch {}
@@ -2662,6 +2663,27 @@
     // (strong / growing / needs love), the streak of play-days, and three
     // letters worth asking the child to read aloud — the app's own "try this"
     // that turns a strength number into a 30-second family moment.
+    // Apple's browsers clear a site nobody opens for seven days of use, and give a
+    // home screen copy its own storage (webkit.org, checked 2027-01-01). Other
+    // phones do neither, so their parents don't read about it.
+    appleNote() {
+      if (!/^Apple/.test(navigator.vendor || "")) return "";
+      const home = navigator.standalone === true || window.matchMedia?.("(display-mode: standalone)")?.matches;
+      return `<p class="gu-sub">${home
+        ? "This home screen copy has its own gardens, apart from the ones in the browser."
+        : "On Apple devices, the browser can also clear a garden that isn't opened for a week or more. Opening it from the home screen avoids that, but the garden there starts with a new egg."}</p>`;
+    }
+
+    // Ask the browser not to clear the garden when the device runs short of room.
+    // Chrome and Safari decide on their own and show nothing. Firefox would stop
+    // the child with a question, so it is not asked there.
+    keepGarden() {
+      if (!this.pet || "mozInnerScreenX" in window) return;
+      const store = navigator.storage;
+      if (typeof store?.persist !== "function") return;
+      Promise.resolve(store.persisted?.()).then(kept => kept || store.persist()).catch(() => {});
+    }
+
     renderGrownup() {
       const strength = ns.LettersStrength;
       const letters = ns.LETTERS_DATA.packs.flatMap((p) => p.letters);
@@ -2733,6 +2755,12 @@
             <p class="gu-sub">Each child keeps their own garden, pet and progress. Tap a pet to switch.</p>
             <div class="gu-family-pets">${(ns.LettersState?.profiles?.() || [{ id: "p1" }]).map((p, i) => `<button type="button" class="gu-family-pet${p.id === ns.LettersState?.activeProfile?.() ? " is-active" : ""}" data-profile="${p.id}" aria-label="Child ${i + 1}${p.id === ns.LettersState?.activeProfile?.() ? ", playing now" : ""}">${this.profilePet(p.id, 72)}</button>`).join("")}
               ${(ns.LettersState?.profiles?.() || []).length < 6 ? `<button type="button" class="gu-family-add" aria-label="Add a child">${Art.egg({ size: 56 })}<span>Add a child</span></button>` : ""}</div>
+          </div>
+          <div class="gu-section lg-panel gu-kept">
+            <h3>Where progress is kept</h3>
+            <p class="gu-sub">Every garden is kept only in this browser, on this device. We have no copy, so a lost garden can't be brought back.</p>
+            <p class="gu-sub">A child starts again with a new egg on a new phone, in another browser, or after someone clears this browser's website data.</p>
+            ${this.appleNote()}
           </div>
           <div class="gu-section lg-panel gu-read-together">
             <h3>Read together</h3>
