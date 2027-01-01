@@ -221,6 +221,10 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 .lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece { flex: 0 1 46%; }
 .lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece .art-blob { width: 100%; }
 
+/* The stamp studio's rows are paper too, like every other tool row. */
+.lg-app.lg-app.lg-app .studio :is(.studio-inks, .studio-tray) { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); border-radius: 20px; box-shadow: none; }
+.lg-app.lg-app.lg-app .studio-tools :is(.studio-undo, .studio-hang):disabled { background: var(--sb-cream); }
+
 /* ---------- menus: the same framed cards on the same hills ---------- */
 body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.lg-home, .lg-village) > :is(.lg-year, .lg-season) { display: none; }
 .lg-app.lg-app.lg-app .practice-garden-hub:not(.tc-shelf-scroll), .lg-app.lg-app.lg-app .workshop-picker { width: min(760px, 100%); max-height: none; margin: auto; padding: 14px 10px 22px; background: none; border: 0; box-shadow: none; }
