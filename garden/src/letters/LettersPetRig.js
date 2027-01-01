@@ -73,13 +73,45 @@
     }
     return g;
   }
+  // Asleep (2027-01-01): a pressed-flat eye left a white slit under an open
+  // smile, which looked more like fainting than sleep. While it dozes the eyes
+  // and mouth give way to two closed lids and a small quiet mouth, measured
+  // from the pet's own face, so every kind gets them in the right place.
+  const INK = '#4a3620', NS = 'http://www.w3.org/2000/svg';
+  function sleepFace(svg, blink) {
+    const whites = [...blink.querySelectorAll('.eye-white, .art-eyes > g > ellipse')];
+    if (whites.length !== 2) return null;
+    const n = (el, a) => Number(el.getAttribute(a)), line = (d, w, parent, next, ink = INK) => {
+      const p = document.createElementNS(NS, 'path');
+      for (const [k, v] of Object.entries({ class: 'rig-asleep', d, fill: 'none', 'stroke-width': w, 'stroke-linecap': 'round' })) p.setAttribute(k, v);
+      p.style.stroke = ink;
+      parent.insertBefore(p, next); return p;
+    };
+    // The bird's face is dark and its beak stands between the eyes: light, shorter lids.
+    const bird = svg.dataset.rigSpecies === 'lumi', lid = bird ? 'var(--highlight)' : INK, reach = bird ? 0.66 : 0.84;
+    const wide = n(whites[0], 'rx'), w = (wide * 0.29).toFixed(1);
+    const added = whites.map(e => { const x = n(e, 'cx'), y = n(e, 'cy') + n(e, 'ry') * 0.3, a = wide * reach;
+      return line(`M${x - a} ${y}Q${x} ${y + a * 0.95} ${x + a} ${y}`, w, blink.parentNode, blink.nextSibling, lid); });
+    const hidden = [blink];
+    // A beak closes: only what is open behind it goes. A mouth becomes a small line.
+    const art = svg.querySelector('.art-mouth'), open = svg.querySelectorAll('.mouth-fill:not(.mouth-o), .tongue');
+    const beak = bird || svg.dataset.rigKind === 'chick';
+    if (beak && art) { if (art.children.length > 2) hidden.push(art.children[0]); }
+    else if (beak) hidden.push(...open);
+    else {
+      const from = art ? [...art.children] : [...open], box = from[0]?.getBBox?.();
+      if (box?.width) { const x = box.x + box.width / 2, y = box.y + 1, a = wide * 0.34, at = from[0].parentNode;
+        added.push(line(`M${x - a} ${y}Q${x} ${y + a * 0.9} ${x + a} ${y}`, w, at, from[0])); hidden.push(...from); }
+    }
+    return on => { hidden.forEach(e => { e.style.display = on ? 'none' : ''; }); added.forEach(e => { e.style.display = on ? '' : 'none'; }); };
+  }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const deg = r => r * 180 / Math.PI;
   const wrap = a => ((a + 540) % 360) - 180;
 
   function attach(host, { reducedMotion = () => false } = {}) {
     if (!host) return null;
-    let svg = null, P = {}, cfg = SPECIES.blob, alive = true, frame = null, nap = null, last = 0;
+    let svg = null, asleep = null, shut = false, P = {}, cfg = SPECIES.blob, alive = true, frame = null, nap = null, last = 0;
     const sp = (x = 0) => ({ x, v: 0 });
     const S = { lx: sp(), ly: sp(), head: sp(), hx: sp(), hy: sp(), lean: sp(), hop: sp(), sq: sp(1),
       earL: sp(), earR: sp(), armL: sp(), armR: sp(), reachL: sp(), reachR: sp(), brow: sp(), browTilt: sp(), o: sp(), loose: sp(), wing: sp() };
@@ -88,7 +120,7 @@
     function bind() {
       const next = host.querySelector('svg');
       if (next === svg) return !!svg;
-      svg = next; P = {}; written = {};
+      svg = next; P = {}; written = {}; asleep = null; shut = false;
       if (!svg) return false;
       svg.querySelectorAll('[data-rig]').forEach(el => { (P[el.dataset.rig] ||= []).push(el); });
       cfg = SPECIES[svg.dataset.rigKind] || SPECIES[svg.dataset.rigSpecies] || SPECIES.blob;
@@ -276,6 +308,9 @@
         if (!blinkAt || now > blinkAt + 140) blinkAt = now + 2600 + Math.random() * 2600;
         else if (now > blinkAt) blink = Math.max(0.08, Math.abs(now - blinkAt - 70) / 70);
       }
+      // The lids stay shut for the first moment of waking, then open.
+      const sleeping = act?.kind === 'doze' || (act?.kind === 'wake' && t < 350 && shut);
+      if (sleeping !== shut && P.blink) { shut = sleeping; asleep ||= sleepFace(svg, P.blink[0]); asleep?.(shut); }
       const by = cfg.blinkY ?? ey;
       set('blink', `translate(0 ${by}) scale(1 ${blink.toFixed(3)}) translate(0 ${-by})`);
       set('browL', `translate(0 ${(S.brow.x - S.browTilt.x * 8).toFixed(2)}) rotate(${(-S.browTilt.x * 8).toFixed(2)} 162 130)`);
@@ -328,5 +363,5 @@
     };
   }
 
-  ns.LettersPetRig = { attach, SPECIES };
+  ns.LettersPetRig = { sleepFace, attach, SPECIES };
 })(window.MiftahGame || (window.MiftahGame = {}));
