@@ -36,7 +36,7 @@
 .dot-discoveries i { display:block; width:12px; height:12px; background:#fffaf0; border:2px solid #4e9677; border-radius:50% 50% 40% 40%; }
 .dot-discoveries i.is-found { background:#7fce54; box-shadow:inset 0 3px 0 #b7e779; }
 .lg-app .dot-garden .dot-discovery-card { display:grid; place-items:center; padding:22px; flex:1 1 220px; max-height:280px; min-height:112px; cursor:pointer; touch-action:none; }
-.dot-discovery-card > svg { display:block; width:100%; height:100%; max-height:230px; pointer-events:none; animation:dot-label-settle 220ms ease-out; }
+.dot-discovery-card > svg { display:block; width:100%; height:100%; max-height:230px; pointer-events:none; animation:dot-label-settle var(--lg-t-quick) ease-out; }
 .dot-discovery-card.is-receiving { outline:4px solid #4e9677; outline-offset:4px; }
 .dot-explore-tray { display:flex; justify-content:center; gap:14px; flex:0 0 auto; }
 .lg-app .dot-garden .dot-pattern-choice { position:relative; width:76px; height:82px; min-width:56px; padding:5px; border:3px solid #4a3620; background:linear-gradient(#fffdf7,#fffaf0 75%,#e5dcc8); border-radius:18px; box-shadow:0 5px 0 #a89478; touch-action:none; }
@@ -89,6 +89,6 @@
 .dot-discovery-speaker { position:absolute; right:12px; bottom:10px; width:25px; height:25px; opacity:.55; pointer-events:none; }
 .dot-discovery-speaker > svg { display:block; width:100%; height:100%; }
 
-.potting-leaves { transform:scale(var(--potting-growth,1)); transform-origin:61px 61px; transition:transform 240ms ease-out; }
+.potting-leaves { transform:scale(var(--potting-growth,1)); transform-origin:61px 61px; transition:transform var(--lg-t-quick) ease-out; }
 .lg-reduce-motion .potting-leaves { transition:none; }
 @media(prefers-reduced-motion:reduce) { .potting-leaves { transition:none; } }

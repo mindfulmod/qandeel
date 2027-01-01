@@ -16,8 +16,8 @@
 .lg-app .lg-play > .lg-topbar button:not(.lg-grownup-dot),
 .lg-app .lg-play .play-stage button,
 .lg-app .lg-play .play-stage [data-tap] {
-  transition: transform var(--lg-t-tap, 140ms) var(--lg-spring, ease-out),
-    filter var(--lg-t-tap, 140ms) ease-out;
+  transition: transform var(--lg-t-tap, var(--lg-t-tap)) var(--lg-spring, ease-out),
+    filter var(--lg-t-tap, var(--lg-t-tap)) ease-out;
 }
 
 .lg-app .lg-play > .lg-topbar button:not(.lg-grownup-dot):active,

@@ -1,0 +1,331 @@
+/* Inked storybook (2026-12-31). Loaded last: the one place that decides what a
+   page, card, answer, button and speech bubble look like in every lesson and
+   game. Game sheets keep their own scenes and motion; they don't own frames.
+   Palette, ink and stroke widths: docs/garden/ART.md. */
+
+:root {
+  --sb-ink: #4a3620; --sb-paper: #fffdf7; --sb-cream: #fffaf0;
+  --sb-wood: #c69434; --sb-wood-lit: #ffe49a; --sb-wood-deep: #70501b;
+  /* The wooden picture frame: paper, ink line, honey wood with a lit top edge, ink line, drop. */
+  --sb-frame: 0 0 0 6px var(--sb-wood), 0 -2px 0 6px var(--sb-wood-lit), 0 0 0 9px var(--sb-ink), 0 7px 0 9px var(--sb-ink);
+  --sb-frame-s: 0 0 0 5px var(--sb-wood), 0 -1.6px 0 5px var(--sb-wood-lit), 0 0 0 8px var(--sb-ink), 0 5px 0 8px var(--sb-ink);
+  --sb-frame-down: 0 0 0 5px var(--sb-wood), 0 -1.6px 0 5px var(--sb-wood-lit), 0 0 0 8px var(--sb-ink), 0 1px 0 8px var(--sb-ink);
+  --sb-btn: 0 5px 0 var(--sb-wood-deep);
+  --sb-nav: 60px; --sb-tile: clamp(96px, 34vw, 150px);
+}
+@media (min-width: 700px) and (min-height: 600px) { :root { --sb-nav: 76px; --sb-tile: clamp(130px, 17vw, 176px); } }
+
+/* ---------- page ---------- */
+.lg-app.lg-app.lg-app .art-storybook { position: absolute; inset: 0; width: 100%; height: 100%; }
+body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { display: none; }
+.lg-app.lg-app.lg-app .lg-screen:is(.lg-play, .lg-meet) { padding-inline: 14px; }
+
+/* ---------- top bar: home, stars, sound ---------- */
+.lg-app.lg-app.lg-app .lg-topbar { align-items: center; min-height: var(--sb-nav); }
+.lg-app.lg-app.lg-app .lg-round-btn { border: 3px solid var(--sb-ink); border-radius: 50%; background: var(--sb-paper); color: var(--sb-ink); box-shadow: var(--sb-btn); }
+.lg-app.lg-app.lg-app .lg-round-btn:active { box-shadow: 0 1px 0 var(--sb-wood-deep); }
+.lg-app.lg-app.lg-app .lg-round-btn.lg-home-btn { background: #4e9677; color: var(--sb-paper); box-shadow: 0 5px 0 #2f5c46; }
+.lg-app.lg-app.lg-app .lg-topbar .lg-round-btn { width: var(--sb-nav); height: var(--sb-nav); flex: 0 0 auto; }
+.lg-app.lg-app.lg-app .lg-topbar .lg-round-btn > svg { width: 56%; height: 56%; }
+.lg-app.lg-app.lg-app .lg-big-btn { border: 3px solid var(--sb-ink); background: #e8743c; color: var(--sb-paper); box-shadow: var(--sb-btn); }
+.lg-app.lg-app.lg-app .sb-stars { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; gap: clamp(2px, 1vw, 8px); }
+.lg-app.lg-app.lg-app .sb-stars[hidden] { display: none; }
+.lg-app.lg-app.lg-app .sb-stars svg { width: clamp(16px, calc(44vw / var(--n, 4)), 34px); height: auto; aspect-ratio: 1; flex: 0 1 auto; overflow: visible; }
+.lg-app.lg-app.lg-app .sb-stars path { fill: var(--sb-paper); stroke: var(--sb-ink); stroke-width: 3; stroke-linejoin: round; }
+.lg-app.lg-app.lg-app .sb-stars .is-won path { fill: #f3c955; }
+.lg-app.lg-app.lg-app .sb-stars .is-next path { fill: #ffe49a; }
+.lg-app.lg-app.lg-app .sb-stars .is-new { animation: sb-star var(--lg-t-arrive) var(--lg-spring-big) both; }
+@keyframes sb-star { 0% { transform: scale(.4) rotate(-40deg); } 60% { transform: scale(1.35); } }
+/* The stars replace every other counter in a lesson or game. */
+.lg-app.lg-app.lg-app :is(.lg-play, .lg-meet) :is(.play-dots,.meet-dots,.bk-progress,.pz-progress,.tb-progress,.ff-progress,.wg-progress,.dot-progress,.dot-discoveries,.path-progress,.delivery-progress,.sand-progress,.lb-progress),
+.lg-app.lg-app.lg-app :is(.lg-play, .lg-meet) :is(.journey-route, .adventure-route) { display: none; }
+
+/* ---------- who is asking, and what ---------- */
+/* A phone on its side keeps its rail (letters-landscape.css). */
+@media (min-height: 501px), (orientation: portrait) {
+.lg-app.lg-app.lg-app .lg-play :is(.play-prompt, .practice-heading):not([hidden]) {
+  display: flex; align-items: center; justify-content: center; gap: 18px;
+  width: 100%; height: auto; min-height: 0; margin: 6px auto 14px; padding: 0; flex: 0 0 auto;
+  background: none; border: 0; box-shadow: none; position: relative;
+}
+.lg-app.lg-app.lg-app .lg-play .play-prompt .play-pet { width: 96px; height: 106px; padding: 0; flex: 0 0 auto; align-self: auto; }
+.lg-app.lg-app.lg-app .lg-play .practice-heading > :first-child:not(button) { width: 96px !important; height: 106px !important; max-height: none; flex: 0 0 auto; }
+.lg-app.lg-app.lg-app .lg-play :is(.play-bubble, .practice-replay):not([hidden]) {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-width: 132px; width: auto; max-width: 56vw; height: auto; min-height: 88px; padding: 8px 18px;
+  background: var(--sb-paper); color: var(--sb-ink); border: 3px solid var(--sb-ink); border-radius: 24px;
+  box-shadow: 0 5px 0 #a89478; font-family: "Amiri Quran", serif; font-size: 54px; line-height: 1;
+}
+.lg-app.lg-app.lg-app .lg-play :is(.play-bubble, .practice-replay)::before {
+  content: ""; display: block; position: absolute; left: -11px; top: 50%; width: 17px; height: 17px; margin: -10px 0 0;
+  background: var(--sb-paper); border: solid var(--sb-ink); border-width: 0 0 3px 3px; border-radius: 0 0 0 5px; transform: rotate(45deg);
+}
+.lg-app.lg-app.lg-app .lg-play .play-bubble-glyph { font-size: 56px; }
+.lg-app.lg-app.lg-app .lg-play .play-bubble-glyph.is-latin { font-size: 26px; }
+.lg-app.lg-app.lg-app .lg-play .practice-replay > svg:only-child { width: 46px; height: 46px; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .practice-replay > svg:only-child { width: 120px; height: 74px; }
+.lg-app.lg-app.lg-app .lg-play :is(.lg-action-help, .learning-help):not([hidden]) {
+  display: grid; place-items: center; width: 52px; height: 56px; padding: 6px; flex: 0 0 auto;
+  background: var(--sb-paper); border: 3px solid var(--sb-ink); border-radius: 18px; box-shadow: 0 4px 0 #a89478;
+}
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .lg-app.lg-app.lg-app .lg-play .play-prompt .play-pet { width: 126px; height: 138px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-heading > :first-child:not(button) { width: 126px !important; height: 138px !important; }
+  .lg-app.lg-app.lg-app .lg-play :is(.play-bubble, .practice-replay):not([hidden]) { min-width: 190px; min-height: 116px; font-size: 72px; border-radius: 30px; }
+  .lg-app.lg-app.lg-app .lg-play .play-bubble-glyph { font-size: 74px; }
+  .lg-app.lg-app.lg-app .lg-play :is(.lg-action-help, .learning-help):not([hidden]) { width: 68px; height: 72px; border-radius: 22px; }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .lg-app.lg-app.lg-app .lg-play .play-prompt .play-pet { width: 72px; height: 80px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-heading > :first-child:not(button) { width: 72px !important; height: 80px !important; }
+  .lg-app.lg-app.lg-app .lg-play :is(.play-bubble, .practice-replay):not([hidden]) { min-height: 70px; font-size: 42px; }
+  .lg-app.lg-app.lg-app .lg-play .play-bubble-glyph { font-size: 42px; }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --sb-nav: 48px; --sb-tile: min(27vh, 112px); }
+  .lg-app.lg-app.lg-app .lg-play :is(.play-bubble, .practice-replay):not([hidden]) { background: var(--sb-paper); border: 3px solid var(--sb-ink); border-radius: 20px; box-shadow: 0 4px 0 #a89478; }
+  .lg-app.lg-app.lg-app .lg-play .practice-replay > .practice-glyph { width: 66px; height: 44px; }
+  .lg-app.lg-app.lg-app .lg-play .practice-replay > .play-bubble-icon { display: none; }
+  .lg-app.lg-app.lg-app .lg-play .sb-stars { position: fixed; left: 8px; bottom: 60px; width: 96px; flex-wrap: wrap; gap: 2px; z-index: 30; }
+  .lg-app.lg-app.lg-app .lg-play .sb-stars svg { width: 20px; }
+}
+
+/* ---------- one letter shape ---------- */
+.lf .lf-type { opacity: 0; transition: opacity .4s ease; }
+.lf .lf-body { transition: opacity .4s ease; }
+.lf.is-plain .lf-type { opacity: 1; }
+.lf.is-plain .lf-body { opacity: 0; }
+
+/* ---------- playfield: no tables, books or chalkboards behind the letters ---------- */
+.lg-app.lg-app.lg-app .lg-play :is(.play-stage, .practice-stage):not(.catch-still) { background: none; border: 0; box-shadow: none; overflow: visible; }
+.lg-app.lg-app.lg-app .lg-play .lg-activity-art:is(.is-joinery, .is-pairs, .is-parade, .is-storybook, .is-toytable, .is-naturetable, .is-tailor, .is-potting) { display: none; }
+/* Cards stand straight on the hills, each in its own wooden frame. */
+.lg-app.lg-app.lg-app .lg-play .play-stage { margin-block: auto; }
+.lg-app.lg-app.lg-app .lg-play :is(.build-scene, .blend-scene, .unfuse-scene, .build-scene.is-ready) { background: none; box-shadow: none; border: 0; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-scene { inset: 0; gap: 34px; justify-content: center; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-slots { gap: 18px; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-slot { width: clamp(72px, 24vw, 132px); border: 3px dashed var(--sb-wood-deep); border-radius: 20px; background: #fffdf7b3; box-shadow: none; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-slot.is-next { border-color: #e8743c; background: var(--sb-paper); }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-slot.is-filled { border: 0; background: none; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-tray { gap: 18px; padding: 0; background: none; box-shadow: none; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-tile { width: clamp(76px, 27vw, 144px); filter: none; }
+.lg-app.lg-app.lg-app .lg-play:is([data-activity="blend"],[data-activity="fuse"],[data-activity="chain"]) .blend-scene { inset: 0; }
+.lg-app.lg-app.lg-app .lg-play:is([data-activity="blend"],[data-activity="fuse"],[data-activity="chain"]) .blend-part { width: clamp(104px, 36vw, 180px); filter: none; }
+.lg-app.lg-app.lg-app .lg-play .chain-scene .chain-base { width: clamp(120px, 42vw, 210px); }
+.lg-app.lg-app.lg-app .lg-play:is([data-activity="blend"],[data-activity="fuse"],[data-activity="chain"]) .blend-glow { border: 3px dashed var(--sb-paper); opacity: .8; background: #fffdf766; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="unfuse"] .unfuse-scene { inset: 0; grid-template-rows: minmax(0,1fr) 72px; }
+.lg-app.lg-app.lg-app .lg-play .unfuse-whole { width: clamp(150px, 48vw, 240px); }
+.lg-app.lg-app.lg-app .lg-play .unfuse-half { width: clamp(110px, 36vw, 180px); filter: none; }
+.lg-app.lg-app.lg-app .lg-play .unfuse-arrow { color: var(--sb-ink); width: 32px; flex-basis: 32px; }
+.lg-app.lg-app.lg-app .lg-play .discovery-tool { width: 112px; height: 66px; border-radius: 22px; background: var(--sb-paper); box-shadow: var(--sb-btn); }
+.lg-app.lg-app.lg-app .lg-play .discovery-tool > svg { width: 70px; height: 44px; }
+.lg-app.lg-app.lg-app .lg-play .discovery-next { width: 112px; height: 66px; border-radius: 22px; background: #e8743c; color: var(--sb-paper); box-shadow: var(--sb-btn); }
+.lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .play-stage { max-height: min(560px, 122vw); }
+.lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .pairs-grid[data-pair-count] { inset: 0 3% 88px; gap: 18px; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .pairs-grid[data-pair-count] .pairs-card { max-height: 176px; filter: none; }
+.lg-app.lg-app.lg-app .lg-play .pairs-garden { bottom: 0; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="parade"] .play-stage { max-height: min(620px, 128vw); }
+.lg-app.lg-app.lg-app .lg-play[data-activity="parade"] .parade-scene { inset: 0; grid-template-rows: minmax(72px,1fr) auto 66px; }
+.lg-app.lg-app.lg-app .lg-play .parade-star { width: clamp(130px, 42vw, 220px); filter: none; }
+.lg-app.lg-app.lg-app .lg-play .parade-star::before, .lg-app.lg-app.lg-app .lg-play .parade-reference::before { display: none; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="parade"] .parade-spot { max-width: 140px; border-radius: 20px; background: var(--sb-cream); box-shadow: 0 5px 0 var(--sb-ink); }
+.lg-app.lg-app.lg-app .lg-play .build-listen { width: 38px; height: 38px; background: var(--sb-paper); border: 3px solid var(--sb-ink); }
+
+/* Practice answers: the same frame, drawn by the button itself. */
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-board:not(.pz-turntables), .bk-pieces, .bk-waiting, .wd-pieces, .wd-cards, .ch-choice-tray, .vh-shelf, .ws-tray, .tb-guess) {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px;
+  width: 100%; max-width: 640px; height: auto; margin-inline: auto; padding: 14px 10px 18px; background: none; border: 0; box-shadow: none;
+}
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-board:not(.pz-turntables) > .pz-tile, .bk-piece, .bk-friend, .wd-piece, .wd-card, .ch-choice-tray > button, .vh-choice, .tb-guess-letter):not([hidden]):not([hidden]) {
+  flex: 0 1 var(--sb-tile); width: var(--sb-tile); min-width: 72px; max-width: 30%; height: auto; min-height: 0; max-height: none; aspect-ratio: 1; margin: 0; padding: 6px;
+  display: grid; place-items: center; overflow: visible;
+  background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s); color: var(--sb-ink);
+}
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-board:not(.pz-turntables), .bk-pieces, .bk-waiting, .wd-pieces, .wd-cards, .ch-choice-tray, .vh-shelf, .tb-guess):not(:has(> :nth-child(3))) > button:not([hidden]):not([hidden]) { max-width: 42%; }
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-tile, .bk-piece, .bk-friend, .wd-piece, .wd-card, .ch-choice-tray > button, .vh-choice, .tb-guess-letter):active { box-shadow: var(--sb-frame-down); }
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-tile, .bk-piece, .bk-friend, .tb-guess-letter) > svg { display: block; width: 100%; height: 100%; }
+/* Boards behind them are gone; the picture or place being looked at keeps one frame. */
+.lg-app.lg-app.lg-app .practice-stage > :is(.pz, .bk, .sh, .tb, .vh, .wd, .ws, .ch, .ea) { background: none; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .practice-stage :is(.bk-missing, .bk-ask .bk-pic, .pz-singers, .ch-pic, .ch-friend, .vh-reference, .wd-reference, .bk-sort-tray, .lk-rider, .ea-card) {
+  background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 20px; box-shadow: var(--sb-frame-s);
+}
+
+/* Places to play in: a pond, a night garden, a market. One frame each. */
+.lg-app.lg-app.lg-app .lg-play :is(.practice-stage :is(.water-garden, .path-workbook, .dot-discovery-card, .bk-trip, .bk-hedge, .pz-train, .tb-bath-room, .tb-pond, .sh-night, .bk-scene, .hunt-picture, .studio-easel, .sand-tray, .ts-easel), .practice-stage > .balloons, .trace-wrap) {
+  border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame);
+}
+.lg-app.lg-app.lg-app .lg-play[data-activity="pop"] .play-stage, .lg-app.lg-app.lg-app .lg-play .play-stage.catch-still { border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); overflow: hidden; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="pop"] .play-stage { background: linear-gradient(#96ecff, #62cdf4 60%, #3a8fc4); }
+.lg-app.lg-app.lg-app .practice-stage .bk-trip { background: #ccfbef; }
+.lg-app.lg-app.lg-app .practice-stage .pz-train { background: #ccfbef; }
+.lg-app.lg-app.lg-app .practice-stage .bk-hedge { background: #7fce54; }
+.lg-app.lg-app.lg-app .lg-play .trace-wrap { background: var(--sb-wood); }
+.lg-app.lg-app.lg-app .lg-play .trace-wrap::before, .lg-app.lg-app.lg-app .lg-play .trace-wrap::after { display: none; }
+.lg-app.lg-app.lg-app .lg-play .trace-paper { border: 2.4px solid var(--sb-ink); box-shadow: none; }
+.lg-app.lg-app.lg-app .lg-play[data-activity="feed"] .feed-tray { background: var(--sb-wood); border: 3px solid var(--sb-ink); border-radius: 26px; box-shadow: inset 0 4px 0 var(--sb-wood-lit), 0 6px 0 var(--sb-ink); }
+/* Tool rows are paper, never another colour of tray. */
+.lg-app.lg-app.lg-app .practice-stage :is(.tb-crayons, .drawing-palette, .practice-tools, .cf-pages, .tb-catch-tray, .tb-bath-tools, .pz-slots, .lk-row, .lk-road, .bk-bag, .balloon-modes) { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); box-shadow: 0 4px 0 #a89478; }
+
+/* ---------- meeting a letter: one letter, its friend, then onwards ---------- */
+.lg-app.lg-app.lg-app .lg-meet .lesson-furniture { display: none; }
+.lg-app.lg-app.lg-app .lg-meet .meet-stage { flex: 1 1 0; width: min(680px, 100%); margin: 0 auto; padding: 8px 0 18px; gap: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display { position: relative; display: grid; place-items: center; width: min(82vw, 50vh, 460px); height: auto; max-width: none; max-height: none; aspect-ratio: 250 / 268; margin: 0; }
+.lg-app.lg-app.lg-app .lg-meet .meet-card:not([hidden]) { display: block; width: 100%; height: 100%; padding: 0; }
+.lg-app.lg-app.lg-app .lg-meet .meet-card .art-blob { display: block; width: 100%; height: 100%; max-width: none; max-height: none; }
+.lg-app.lg-app.lg-app .lg-meet .meet-bud:not([hidden]) { width: min(52vw, 260px); height: auto; }
+.lg-app.lg-app.lg-app .lg-meet .meet-bud > svg { width: 100%; height: auto; }
+.lg-app.lg-app.lg-app .lg-meet .meet-friend { inset: auto -5% -11% auto; width: 40%; aspect-ratio: 1; padding: 3%; background: #ccfbef; border: 3px solid var(--sb-ink); box-shadow: var(--sb-btn); }
+.lg-app.lg-app.lg-app .lg-meet .meet-friend svg { width: 100%; height: 100%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-nav { width: 100%; min-height: 112px; gap: 0; justify-content: space-between; padding-inline: 4%; margin-top: 12px; }
+.lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear { width: 104px; height: 108px; }
+.lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > svg, .lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > .lg-animal { width: 100%; height: 100%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-nav .meet-hear > span { width: 44px; height: 44px; display: grid; place-items: center; background: var(--sb-paper); border: 3px solid var(--sb-ink); border-radius: 50%; right: -12px; bottom: 0; }
+.lg-app.lg-app.lg-app :is(.lg-meet .meet-next, .lg-stars .stars-next, .lg-party .party-next) { min-width: 104px; min-height: 88px; border-radius: 44px; }
+.lg-app.lg-app.lg-app .lg-meet .meet-next.is-arriving { animation: sb-arrive var(--lg-t-enter) var(--lg-spring) both; }
+@keyframes sb-arrive { from { opacity: 0; transform: translateX(-26px) scale(.7); } }
+@media (max-height: 520px) and (orientation: landscape) {
+  .lg-app.lg-app.lg-app .lg-meet .meet-stage { flex-direction: row; }
+  .lg-app.lg-app.lg-app .lg-meet .meet-display { width: min(44vw, 66vh); }
+  .lg-app.lg-app.lg-app .lg-meet .meet-nav { width: auto; gap: 22px; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) { .lg-app.lg-app.lg-app .sb-stars .is-new, .lg-app.lg-app.lg-app .lg-meet .meet-next.is-arriving { animation: none; } }
+.lg-reduce-motion .sb-stars .is-new, .lg-reduce-motion .meet-next.is-arriving { animation: none !important; }
+
+.lg-app.lg-app.lg-app .lg-play .practice-replay::after { display: none; }
+.lg-app.lg-app.lg-app .lg-play .practice-replay > .practice-glyph { width: 108px; height: 72px; flex: 0 0 auto; }
+.lg-app.lg-app.lg-app .lg-play .practice-heading .play-dots { display: none; }
+.lg-app.lg-app.lg-app .lg-play .pz-turntables { background: none; box-shadow: none; border: 0; }
+.lg-app.lg-app.lg-app .lg-play .path-workbook { background: var(--sb-wood); }
+.lg-app.lg-app.lg-app .lg-play:is([data-activity="trace"], [data-activity="pop"]) .play-stage { width: calc(100% - 14px); }
+@media (min-width: 700px) and (min-height: 600px) { .lg-app.lg-app.lg-app .lg-play .practice-replay > .practice-glyph { width: 156px; height: 100px; } }
+.lg-app.lg-app.lg-app .lg-meet .meet-display :is(.meet-card, .meet-bud):not([hidden]) { position: relative; inset: auto; left: auto; bottom: auto; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display .meet-make { position: relative; inset: auto; width: 100%; gap: 14px; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece { flex: 0 1 46%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece .art-blob { width: 100%; }
+
+/* ---------- menus: the same framed cards on the same hills ---------- */
+body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.lg-home, .lg-village) > :is(.lg-year, .lg-season) { display: none; }
+.lg-app.lg-app.lg-app .practice-garden-hub:not(.tc-shelf-scroll), .lg-app.lg-app.lg-app .workshop-picker { width: min(760px, 100%); max-height: none; margin: auto; padding: 14px 10px 22px; background: none; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .practice-garden-hub:not(.tc-shelf-scroll)::before, .lg-app.lg-app.lg-app .practice-garden-hub:not(.tc-shelf-scroll)::after, .lg-app.lg-app.lg-app .practice-garden-choices::before, .lg-app.lg-app.lg-app .practice-garden-choices::after, .lg-app.lg-app.lg-app .workshop-chapters::before, .lg-app.lg-app.lg-app .workshop-chapters::after { display: none; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 32px; width: 100%; max-width: 420px; height: auto; margin: 0 auto; padding: 10px 12px 14px;
+  background: none; border: 0; box-shadow: none;
+}
+.lg-app.lg-app.lg-app .practice-garden-hub.tc-shelf-scroll .practice-garden-choices { padding: 12px 10px 16px; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button {
+  position: relative; display: grid; place-items: center; width: 100%; height: auto; min-height: 0; aspect-ratio: 10 / 8.4; margin: 0; padding: 8px; overflow: visible;
+  background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s);
+}
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button:active { box-shadow: var(--sb-frame-down); }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button > svg { width: 100%; height: 100%; max-height: none; min-height: 0; }
+/* The whole card is the button; a second arrow on every card only adds noise. */
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) .practice-play { display: none; }
+.lg-app.lg-app.lg-app .tc-cabinet { background: none; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .tc-cabinet::before, .lg-app.lg-app.lg-app .tc-cabinet::after, .lg-app.lg-app.lg-app .tc-cabinet-feet { display: none; }
+.lg-app.lg-app.lg-app .shelf-case { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .shelf-case .shelf-words > * { background: var(--sb-paper); }
+.lg-app.lg-app.lg-app:has(.pet-room) .room-floor { display: none; }
+.lg-app.lg-app.lg-app .lg-adventure { background: none; }
+@media (min-width: 700px) {
+  .lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 860px; gap: 36px; }
+  .lg-app.lg-app.lg-app .practice-garden-hub:not(.tc-shelf-scroll), .lg-app.lg-app.lg-app .workshop-picker { width: min(920px, 100%); }
+}
+
+/* ---------- journey map: the path and its stops lead; scenery steps back ---------- */
+.lg-app.lg-app.lg-app .lg-home :is(.sg-wash, .map-plant) { display: none; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button > :is(svg:first-child, .practice-friend-picture) { width: 100% !important; height: 100% !important; max-height: none !important; flex: 1 1 auto !important; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button .practice-picture { width: 100% !important; height: 100% !important; max-height: none !important; }
+.lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) > button::before { display: none; }
+.lg-app.lg-app.lg-app .practice-garden-hub.tc-shelf-scroll, .lg-app.lg-app.lg-app .practice-garden-hub .tc-panel { background: none !important; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .shelf-case.shelf-case { background: var(--sb-cream) !important; border: 2.4px solid var(--sb-ink); box-shadow: var(--sb-frame) !important; }
+.lg-app.lg-app.lg-app .practice-stage .ch-choice-tray .ch-costumes { display: contents; }
+.lg-app.lg-app.lg-app .practice-stage .ch-choice-tray .ch-rail-art { display: none; }
+.lg-app.lg-app.lg-app .practice-stage .ch-choice-tray .ch-costume:not([hidden]) { flex: 0 1 var(--sb-tile); width: var(--sb-tile); max-width: 30%; height: auto; aspect-ratio: 1; padding: 6px; border: 2.4px solid var(--sb-ink); border-radius: 18px; background: var(--sb-paper); box-shadow: var(--sb-frame-s); }
+.lg-app.lg-app.lg-app .water-play .water-garden::after { border: 0; }
+.lg-app.lg-app.lg-app .water-play .water-garden .wg-scene { border-radius: 23px; box-shadow: none; }
+.lg-app.lg-app.lg-app .practice-stage .ch-choice-tray .ch-costume:not([hidden]) { box-shadow: var(--sb-frame-s) !important; }
+.lg-app.lg-app.lg-app .tc-toys { gap: 28px 30px; padding: 12px 10px 18px; }
+@media (max-width: 699px) { .lg-app.lg-app.lg-app .tc-toys .tc-toy:not(:only-child) { flex-basis: calc(50% - 16px); } }
+.lg-app.lg-app.lg-app .tc-toys .tc-toy { background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s); }
+.lg-app.lg-app.lg-app .tc-toys .tc-toy:active { box-shadow: var(--sb-frame-down); }
+.lg-app.lg-app.lg-app .shelf-case.shelf-case { width: calc(100% - 22px); margin-inline: auto; }
+.lg-app.lg-app.lg-app .practice-stage :is(.wd-piece, .ch-piece, .ch-costume):not([hidden]) { font-size: clamp(38px, 11.5vw, 62px); line-height: 1.6; }
+.lg-app.lg-app.lg-app .practice-stage .ch-word .ch-piece:not([hidden]) { font-size: inherit; line-height: inherit; }
+.lg-app.lg-app.lg-app .practice-stage .wd-card:not([hidden]) { font-size: clamp(28px, 8.4vw, 48px); line-height: 1.2; }
+.lg-app.lg-app.lg-app .practice-stage .bk-baskets { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); border-radius: 20px; box-shadow: 0 4px 0 #a89478; }
+.lg-app.lg-app.lg-app .practice-stage .ws-tray > .ws-piece:not([hidden]) { flex: 0 1 var(--sb-tile); width: var(--sb-tile); max-width: 30%; height: auto; aspect-ratio: 1; margin: 0; background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s); }
+@media (min-width: 700px) { .lg-app.lg-app.lg-app .tc-toys { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; margin-inline: auto; } }
+@media (min-width: 700px) { .lg-app.lg-app.lg-app .tc-toys > .tc-toy { grid-column: auto; width: 100%; } }
+
+/* Phones on their side: cards take their size from the height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .lg-app.lg-app.lg-app .lg-play[data-activity="build"] :is(.build-tile, .build-slot) { width: 27vh; }
+  .lg-app.lg-app.lg-app .lg-play[data-activity="build"] .build-scene { gap: 26px; }
+  .lg-app.lg-app.lg-app .lg-play:is([data-activity="blend"],[data-activity="fuse"],[data-activity="chain"]) .blend-part { width: 38vh; }
+  .lg-app.lg-app.lg-app .lg-play .chain-scene .chain-base { width: 44vh; }
+  .lg-app.lg-app.lg-app .lg-play :is(.unfuse-whole, .parade-star) { width: 40vh; }
+  .lg-app.lg-app.lg-app .lg-play .unfuse-half { width: 34vh; }
+  .lg-app.lg-app.lg-app .lg-play .parade-scene .parade-spot { max-width: 22vh; }
+  .lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .play-stage { max-height: none; }
+  .lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .pairs-grid[data-pair-count] { inset: 8px 20%; gap: 10px 26px; }
+  .lg-app.lg-app.lg-app .lg-play[data-activity="pairs"] .pairs-grid[data-pair-count] .pairs-card { height: 100%; width: auto; max-height: 42vh; }
+  .lg-app.lg-app.lg-app .lg-play .pairs-garden { left: 6%; }
+  .lg-app.lg-app.lg-app :is(.practice-garden-choices, .workshop-chapters) { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; gap: 24px 28px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .lg-app.lg-app.lg-app .practice-stage :is(.ws-tray, .ws .pz-board):not([hidden]) > button:not([hidden]):not([hidden]) { max-width: none; flex: 0 0 auto; }
+  .lg-app.lg-app.lg-app .practice-stage .wd-crown { zoom: .84; }
+}
+.lg-app.lg-app.lg-app .lg-play .practice-glyph { overflow: visible; }
+
+/* ---------- answers respond on the paper and the frame ---------- */
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-tile, .bk-piece, .bk-friend, .wd-piece, .wd-card, .ch-piece, .ch-costume, .vh-choice, .ws-piece, .tb-guess-letter):is(.is-hint, .is-picked, .is-selected):not([hidden]) {
+  background: var(--sb-wood-lit); box-shadow: 0 0 0 5px #f3c955, 0 0 0 8px var(--sb-ink), 0 5px 0 8px var(--sb-ink), 0 0 0 14px #ffe49acc !important;
+}
+.lg-app.lg-app.lg-app .practice-stage :is(.pz-tile, .bk-piece, .bk-friend, .wd-piece, .wd-card, .ch-choice-tray button, .vh-choice, .ws-piece, .tb-guess-letter):is(.is-right, .is-found, .is-correct):not([hidden]) { background: #b7e779; }
+
+/* ---------- one way forward: the round orange arrow ---------- */
+.lg-app.lg-app.lg-app .lg-play :is(.ea-next, .wd-next, .delivery-next, .ff-next, .hunt-next, .wg-next, .pond-next, .catch-next, .pairs-next, .feed-next, .trace-next, .build-next, .unfuse-next, .parade-next, .parade-continue, .path-continue, .sand-next, .sh-next, .pz-echo-next, .pz-same-next, .bk-peek-next, .bk-shape-next, .bk-trip-next, .bk-market-finish, .bk-sort-finish, .tb-bath-next, .dot-explore-next):not([hidden]):not(:disabled) {
+  display: grid; place-items: center; width: 88px; height: 72px; min-width: 72px; min-height: 64px; padding: 8px; border-radius: 36px;
+  background: #e8743c; color: var(--sb-paper); border: 3px solid var(--sb-ink); box-shadow: var(--sb-btn);
+}
+.lg-app.lg-app.lg-app .lg-play :is(.ea-next, .wd-next, .delivery-next, .ff-next, .hunt-next, .wg-next, .sh-next, .pz-echo-next, .pz-same-next, .bk-peek-next, .bk-shape-next, .bk-trip-next, .tb-bath-next, .sand-next) > svg { width: 40px; height: 40px; }
+.lg-app.lg-app.lg-app .lg-play :is(.ea-next, .wd-next, .delivery-next, .ff-next, .hunt-next, .wg-next, .sh-next, .pz-echo-next, .pz-same-next, .bk-peek-next, .bk-shape-next, .bk-trip-next, .tb-bath-next, .sand-next) > svg > path { stroke: var(--sb-paper); }
+.lg-app.lg-app.lg-app .practice-stage .wd-tools { justify-content: center; }
+.lg-app.lg-app.lg-app .practice-stage .tb-visible-pairs { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); box-shadow: 0 4px 0 #a89478; }
+.lg-app.lg-app.lg-app .practice-stage .wd-tools { display: flex; }
+.lg-app.lg-app.lg-app .practice-stage .wd-tools .wd-next { transform: none; margin: 0; }
+.lg-app.lg-app.lg-app .lg-meet .meet-card.is-your-turn::after { inset: 5% 5% auto auto; width: 18%; height: 16%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display:has(.meet-bud:not([hidden])) { align-items: end; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .lg-app.lg-app.lg-app .lg-party .party-actions { gap: 10px; }
+  .lg-app.lg-app.lg-app .lg-party .party-actions .party-next { min-width: 76px; width: 76px; min-height: 68px; height: 68px; }
+}
+
+/* ---------- letter friends ---------- */
+.lg-app.lg-app.lg-app .lf.is-plain .lf-lit { display: none; }
+
+/* ---------- drawings may reach past their box ---------- */
+.lg-app.lg-app.lg-app .art-pet { overflow: visible; }
+@media (orientation: landscape) and (max-height: 500px) { .lg-app.lg-app.lg-app .lg-party .party-stage { overflow: visible; } }
+
+/* ---------- phone browsers: their bars leave about 660px (2026-12-31) ----------
+   The tallest toys gave no ground, so they climbed over the speech bubble. */
+@media (orientation: portrait) and (max-height: 760px) and (max-width: 600px) {
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) { --sb-tile: min(30vw, 16.4vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .vh .vh-nook { width: min(100%, 33vh); }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd) > :is(.vh-reference, .wd-reference) { min-height: 0; height: 9.4vh; padding-block: 0; }
+  .lg-app.lg-app.lg-app .practice-stage > .vh > .vh-reference, .lg-app.lg-app.lg-app .practice-stage > .wd-crown > .wd-reference { font-size: 28px; line-height: 1; padding-bottom: .5em; }
+  .lg-app.lg-app.lg-app .practice-stage > .wd-gap > .wd-reference [data-fit-ink] { font-size: 34px; }
+  .lg-app.lg-app.lg-app .practice-stage > .wd .wd-book { width: min(100%, 43vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .wd .wd-crown-stage { width: min(100%, 43vh); }
+  .lg-app.lg-app.lg-app .practice-stage > .wd > .wd-tools:not(:has(button:not([hidden]))) { min-height: 20px; }
+  .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) :is(.wd-pieces, .wd-cards, .vh-shelf, .pz-board) { padding-block: 8px 12px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ws-gap .ws-easel { width: min(100%, 30vh); margin-inline: auto; }
+  .lg-app.lg-app.lg-app .practice-stage > .sh-lantern .sh-night.is-tall { width: min(100%, calc((100dvh - 326px) * .75)); }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum { padding-block: 2px; gap: 6px; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
+  .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
+}

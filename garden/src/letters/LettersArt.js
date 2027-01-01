@@ -156,6 +156,42 @@
     return out;
   }
 
+  // Where a text's ink really lands, in em from its centred anchor (2026-12-31).
+  // Safari's measureText misplaces the marks under a letter: a jeem with kasra
+  // came back far too short and was cropped to a sliver. So the text is painted
+  // once and its pixels are read. The metrics only stand in without a canvas.
+  const INK_EM = 64;
+  const paintedInk = new Map();
+  let inkPad = null;
+  function inkBox(text, { family = AMIRI, weight = '', direction = 'rtl' } = {}) {
+    const key = `${weight}|${family}|${direction}|${text}`;
+    const known = paintedInk.get(key);
+    if (known) return known;
+    const font = `${weight ? weight + ' ' : ''}${INK_EM}px ${family}`;
+    const dress = (ctx) => { ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = direction; };
+    dress(inkCtx);
+    const m = inkCtx.measureText(text);
+    const guess = { width: m.width / INK_EM, left: m.actualBoundingBoxLeft / INK_EM, right: m.actualBoundingBoxRight / INK_EM, up: m.actualBoundingBoxAscent / INK_EM, down: m.actualBoundingBoxDescent / INK_EM };
+    try {
+      inkPad ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const w = Math.ceil(m.width) + INK_EM * 2, h = INK_EM * 5, x0 = Math.round(w / 2), y0 = INK_EM * 3;
+      inkPad.canvas.width = w; inkPad.canvas.height = h; // also clears it
+      dress(inkPad); inkPad.fillStyle = '#000'; inkPad.fillText(text, x0, y0);
+      const { data } = inkPad.getImageData(0, 0, w, h);
+      let l = w, r = -1, t = h, b = -1;
+      for (let i = 3, n = 0; i < data.length; i += 4, n += 1) {
+        if (data[i] < 24) continue;
+        const x = n % w, y = (n - x) / w;
+        if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y;
+      }
+      if (r < 0) return guess;
+      const box = { width: guess.width, left: (x0 - l) / INK_EM, right: (r + 1 - x0) / INK_EM, up: (y0 - t) / INK_EM, down: (b + 1 - y0) / INK_EM };
+      // A box read before the font arrived belongs to another font.
+      if (!document.fonts?.check || document.fonts.check(font, text)) paintedInk.set(key, box);
+      return box;
+    } catch { return guess; }
+  }
+
   // Measure the loaded font's ink rather than its em box. SVG getBBox includes
   // Amiri's very tall font box; a raster SVG image may substitute another font.
   function fitStickerArt(root) {
@@ -173,12 +209,8 @@
       if(!el.isConnected)continue;
       const [cx,cy,w,h,maxSize]=el.dataset.fitBox.split(',').map(Number);
       const family=el.getAttribute('font-family');
-      const measure=size=>{
-        const weight=el.getAttribute('font-weight');
-        inkCtx.font=`${weight?weight+' ':''}${size}px ${family}`;inkCtx.textAlign='center';inkCtx.textBaseline='alphabetic';inkCtx.direction=el.getAttribute('direction')||'ltr';
-        const m=inkCtx.measureText(el.textContent);
-        return {left:m.actualBoundingBoxLeft,right:m.actualBoundingBoxRight,up:m.actualBoundingBoxAscent,down:m.actualBoundingBoxDescent};
-      };
+      const ink=inkBox(el.textContent,{family,weight:el.getAttribute('font-weight')||'',direction:el.getAttribute('direction')||'ltr'});
+      const measure=size=>({left:ink.left*size,right:ink.right*size,up:ink.up*size,down:ink.down*size});
       let b=measure(maxSize);const width=b.left+b.right,height=b.up+b.down;
       if(!width||!height)continue;
       const size=maxSize*Math.min(1,w/width,h/height);b=measure(size);
@@ -192,15 +224,13 @@
       if (!(size > 0)) continue;
       const label = el.textContent, latin = el.classList.contains('is-latin');
       const family = latin ? LATIN_FONT : AMIRI, direction = latin ? 'ltr' : 'rtl';
-      inkCtx.font = `${latin ? 800 : 400} ${size}px ${family}`;
-      inkCtx.textAlign = 'center'; inkCtx.textBaseline = 'alphabetic'; inkCtx.direction = direction;
-      const metrics = inkCtx.measureText(label);
+      const metrics = inkBox(label, { family, weight: latin ? 800 : 400, direction });
       // Give the ink a real frame. An HTML line box's baseline does not agree
       // with Canvas fontBoundingBox metrics for Amiri's stacked vowel marks.
-      const width = Math.max(size * 1.15, Math.min(size * 4.4, metrics.width + size * .2));
+      const width = Math.max(size * 1.15, Math.min(size * 4.4, Math.max(metrics.width, metrics.left + metrics.right) * size + size * .2));
       const inset = size * .1;
       const height = Math.max(size * 1.15, Math.min(size * 1.75,
-        metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent + inset * 2));
+        (metrics.up + metrics.down) * size + inset * 2));
       let svg = el.querySelector('svg');
       if (!svg) {
         svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -287,8 +317,8 @@
   // Returns the lid as a FILL plus a separate crease stroke. Stroking the whole
   // closed shape outlines the chord too, which on a round eye reads as goggles
   // rather than an eyelid — so only the crease carries ink.
-  const lidParts = (cx, kind) => {
-    const { rx, ry } = EYE;
+  const lidParts = (cx, kind, E = EYE) => {
+    const { rx, ry } = E;
     const build = (y, bulge, sweep) => ({
       fill: `M${cx - rx} ${y} A${rx} ${ry} 0 0 ${sweep} ${cx + rx} ${y} Q${cx} ${y + bulge} ${cx - rx} ${y} Z`,
       crease: `M${cx + rx} ${y} Q${cx} ${y + bulge} ${cx - rx} ${y}`,
@@ -315,24 +345,32 @@
     small: `<ellipse cx="0" cy="15" rx="2.6" ry="2.6" fill="#8a3a2d" stroke="${INK}" stroke-width="1.6"/>`,
   };
 
-  const face = (x, y, s, mood = "happy", bodyFill = "#b7e779") => {
+  // `look` tunes the same expressions for a hero body: `cx` spreads the eyes,
+  // `r` is the pupil, `toe` how far pupils turn in, `ring: false` draws solid
+  // eyes without a white, `mouth` scales the mouth.
+  const face = (x, y, s, mood = "happy", bodyFill = "#b7e779", showMouth = true, look = {}) => {
     const st = FACE_STATES[FACE_ALIAS[mood] || mood] || FACE_STATES.neutral;
-    const E = EYE;
+    const E = { ...EYE, ...look };
+    const spread = E.cx - EYE.cx, drop = look.drop || 0;
     const eye = (sign) => {
       const cx = sign * E.cx;
       const tilt = sign * 3; // outward tilt, ART.md §6
-      const px = cx - sign * 4.4 + st.pd[0]; // -sign = inward: eye contact
-      const py = 2.6 + st.pd[1];
-      const pr = 4.9 * st.ps;
+      const px = cx - sign * (look.toe ?? 4.4) + st.pd[0]; // -sign = inward: eye contact
+      const py = (look.toe == null ? 2.6 : 1.2) + st.pd[1];
+      const pr = (look.r || 4.9) * st.ps;
+      if (look.ring === false) {
+        const lid = st.lid ? `<path d="M${cx - 7} 1Q${cx} 8 ${cx + 7} 1" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` : "";
+        return lid || `<g data-rig="gaze"><ellipse class="art-pupil" cx="${cx + st.pd[0] * 0.5}" cy="${st.pd[1] * 0.5}" rx="${(6.6 * st.ps).toFixed(2)}" ry="${(8.6 * st.ps).toFixed(2)}" fill="${INK}"/><circle cx="${cx - 2 + st.pd[0] * 0.5}" cy="${-3 + st.pd[1] * 0.5}" r="2.7" fill="#fffdf7"/><circle cx="${cx + 2.4 + st.pd[0] * 0.5}" cy="${3.4 + st.pd[1] * 0.5}" r="1.3" fill="#fffdf7" opacity=".85"/></g>`;
+      }
       return `
         <g transform="rotate(${tilt} ${cx} 0)">
           <ellipse cx="${cx}" cy="0" rx="${E.rx}" ry="${E.ry}" fill="#fffdf7" stroke="${INK}" stroke-width="2.4"/>
           <g data-rig="gaze"><circle class="art-pupil" cx="${px}" cy="${py}" r="${pr.toFixed(2)}" fill="${INK}"/>
-          <circle cx="${(px - 1.8).toFixed(2)}" cy="${(py - 2).toFixed(2)}" r="${(1.8 * st.ps).toFixed(2)}" fill="#fffdf7"/>
+          <circle cx="${(px - 1.8).toFixed(2)}" cy="${(py - 2).toFixed(2)}" r="${((look.r ? look.r * 0.38 : 1.8) * st.ps).toFixed(2)}" fill="#fffdf7"/>
           <circle cx="${(px + 1.6).toFixed(2)}" cy="${(py + 2.6).toFixed(2)}" r="${(0.9 * st.ps).toFixed(2)}" fill="#fffdf7" opacity="0.85"/></g>
           ${st.lid && (st.lid !== "halfL" || sign < 0)
             ? (() => {
-                const L = lidParts(cx, st.lid === "halfL" ? "half" : st.lid);
+                const L = lidParts(cx, st.lid === "halfL" ? "half" : st.lid, E);
                 return `<g class="art-lid art-lid-${sign < 0 ? "l" : "r"}">
             <path d="${L.fill}" fill="${bodyFill}"/>
             <path d="${L.crease}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
@@ -343,24 +381,16 @@
     };
     return `
     <g class="art-face" data-mood="${FACE_ALIAS[mood] || mood}" transform="translate(${x} ${y}) scale(${s}) rotate(${st.tilt})">
-      <g class="art-cheeks" opacity="${st.cheeks}">
-        <ellipse cx="-22" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
-        <ellipse cx="22" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
+      <g class="art-cheeks" opacity="${look.cheek ? Math.max(look.cheek, st.cheeks) : st.cheeks}">
+        <ellipse cx="${-22 - spread * 1.6}" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
+        <ellipse cx="${22 + spread * 1.6}" cy="9" rx="${st.cheeks > 0.6 ? 6 : 5}" ry="${st.cheeks > 0.6 ? 4.2 : 3.6}" fill="#ffa798"/>
       </g>
       <g data-rig="blink"><g class="art-eyes">${eye(-1)}${eye(1)}</g></g>
-      <path class="art-brow art-brow-l" d="${st.browL}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      <path class="art-brow art-brow-r" d="${st.browR}" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      <g class="art-mouth">${MOUTHS[st.mouth] || MOUTHS.smile}</g>
+      <path class="art-brow art-brow-l" d="${st.browL}"${spread ? ` transform="translate(${-spread} 0)"` : ""} fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path class="art-brow art-brow-r" d="${st.browR}"${spread ? ` transform="translate(${spread} 0)"` : ""} fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      ${showMouth ? `<g class="art-mouth"${look.mouth ? ` transform="translate(0 ${13 + drop}) scale(${look.mouth}) translate(0 -13)"` : ""}>${MOUTHS[st.mouth] || MOUTHS.smile}</g>` : ""}
     </g>`;
   };
-
-  // Shared body lighting: a restrained two-tone wash rather than a glossy
-  // candy gradient, matching the flatter card and scenery system.
-  const bodyGrad = (id, hue, sat = 78, lum = 62) => `
-    <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="hsl(${hue} ${sat}% ${lum + 8}%)"/>
-      <stop offset="1" stop-color="hsl(${hue} ${sat - 8}% ${lum - 6}%)"/>
-    </linearGradient>`;
 
   // Blob palette: the hero family. Saturation pushed up (kids voted) while
   // the dark ink stays shared across hues so accessories can move between
@@ -413,26 +443,15 @@
   // The mascot: a round-headed golden key with a face. He hops on the map,
   // asks the questions from his speech bubble, and dances at every party.
   function keyMascot({ size = 120, mood = "happy" } = {}) {
-    const id = gradId();
     return `
-    <svg class="art-mascot" viewBox="-60 -60 120 150" width="${size}" height="${size * 1.25}" aria-hidden="true">
-      <defs>
-        <radialGradient id="${id}" cx="0.38" cy="0.3" r="0.95">
-          <stop offset="0" stop-color="#ffe49a"/>
-          <stop offset="0.7" stop-color="#f3c955"/>
-          <stop offset="1" stop-color="#c69434"/>
-        </radialGradient>
-      </defs>
+    <svg class="art-mascot" viewBox="-60 -60 120 156" width="${size}" height="${size * 1.3}" aria-hidden="true">
       <g class="art-mascot-body">
         <ellipse cx="0" cy="86" rx="32" ry="7" fill="${SHADOW}"/>
-        <rect x="-9" y="28" width="18" height="52" rx="9" fill="#c69434"/>
-        <rect x="-9" y="62" width="30" height="11" rx="5.5" fill="#c69434"/>
-        <rect x="-9" y="78" width="24" height="11" rx="5.5" fill="#c69434"/>
-        <circle r="40" fill="url(#${id})"/>
-        <path d="M-38 -8 A40 40 0 0 1 4 -40" fill="none" stroke="${GOLD.glow}" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+        <path d="M-9 28H9V62H16Q23 62 23 68Q23 74 16 74H9V78H12Q20 78 20 84Q20 90 12 90H0Q-9 90 -9 81Z" fill="#f3c955" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+        <circle r="40" fill="#f3c955" stroke="${INK}" stroke-width="4"/>
+        <path d="M-30 -18 A35 35 0 0 1 -7 -34" fill="none" stroke="${GOLD.glow}" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
         <circle cy="-6" r="13" fill="#fffaf0"/>
         <circle cy="-6" r="13" fill="none" stroke="${GOLD.mid}" stroke-width="4"/>
-        <circle cx="-13" cy="-24" r="6" fill="#fffdf7" opacity="0.55"/>
         ${face(0, 16, 1.05, mood)}
       </g>
     </svg>`;
@@ -443,12 +462,10 @@
   // one squishy silhouette, mascot eyes, sprout on top, feet peeking out
   // under the card so it stands instead of floats.
   function blobCard({ hue = 150, label = "", size = 230, latin = false } = {}) {
-    const id = gradId();
     const p = sprigPalette(hue);
-    const b = blobBody(84, `url(#${id})`, INK, { feet: false, sw: 7 });
+    const b = blobBody(84, `hsl(${hue} 74% 60%)`, INK, { feet: false, sw: 7 });
     return `
     <svg class="art-blob" viewBox="0 0 250 280" width="${size}" height="${size * 1.12}" aria-hidden="true">
-      <defs>${bodyGrad(id, hue, 74, 60)}</defs>
       <g class="art-blob-body">
         <ellipse cx="125" cy="267" rx="76" ry="10" fill="${SHADOW}"/>
         <g transform="translate(125 128)">
@@ -483,32 +500,21 @@
   // left for Arabic — with a little reed pen travelling the edge.
   function letterSign({ hue = 150, label = "", latin = false, size = 230 } = {}) {
     const id = gradId();
-    const p = sprigPalette(hue);
     const len = [...(label || "").replace(/[ً-ْٰٓ-ٟؐ-ؚۖ-ۭ]/g, "")].length;
-    const fontSize = latin ? Math.min(70, 400 / Math.max(4, len)) : len <= 1 ? 118 : len <= 3 ? 88 : len <= 5 ? 64 : 42;
+    const fontSize = latin ? Math.min(70, 400 / Math.max(4, len)) : len <= 1 ? 158 : len <= 3 ? 116 : len <= 5 ? 78 : 50;
     const s = inkShift(label || "", fontSize, latin);
-    const cx = 125, cy = 130;
+    const cx = 125, cy = 128;
     return `
-    <svg class="art-blob art-sign" data-dir="${latin ? "ltr" : "rtl"}" viewBox="0 0 250 280" width="${size}" height="${size * 1.12}" aria-hidden="true">
-      <defs><clipPath id="${id}"><rect class="sign-wipe" x="24" y="40" width="202" height="196"/></clipPath></defs>
-      <ellipse cx="125" cy="270" rx="86" ry="8" fill="${SHADOW}"/>
-      <!-- 2026-10-18 (construction detail): a real easel — splayed front
-           legs, a back leg, a crossbar, and a chalk tray under the board. -->
-      <path d="M125 30L125 262" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M125 30L125 262" stroke="#70501b" stroke-width="10" stroke-linecap="round"/>
-      <path d="M100 20L62 266M150 20L188 266" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M100 20L62 266M150 20L188 266" stroke="#c69434" stroke-width="10" stroke-linecap="round"/>
-      <path d="M98 26L64 250M152 26L186 250" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-      <path d="M76 252H174" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M76 252H174" stroke="#c69434" stroke-width="4" stroke-linecap="round"/>
-      <rect x="12" y="38" width="226" height="196" rx="28" fill="${p.clothDark}"/>
-      <rect x="12" y="30" width="226" height="196" rx="28" fill="#fffdf7" stroke="${INK}" stroke-width="6"/>
-      <rect x="28" y="46" width="194" height="164" rx="18" fill="#fffaf0"/>
-      <path d="M44 196H206" stroke="${p.body}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M40 54H150" stroke="#fffdf7" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
-      <g transform="translate(125 26)">${sproutArt(1.35, p.leaf, p.leafDark)}</g>
-      <rect x="26" y="218" width="198" height="14" rx="7" fill="#c69434" stroke="${INK}" stroke-width="3"/><path d="M36 222H120" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/>
-      <rect x="150" y="210" width="26" height="9" rx="4.5" fill="#fffdf7" stroke="${INK}" stroke-width="2.4"/><rect x="182" y="210" width="20" height="9" rx="4.5" fill="${p.body}" stroke="${INK}" stroke-width="2.4"/>
-      <rect x="52" y="206" width="30" height="13" rx="4" fill="#ee806f" stroke="${INK}" stroke-width="2.4"/><rect x="52" y="206" width="12" height="13" rx="4" fill="#fffaf0" stroke="${INK}" stroke-width="2.4"/>
+    <svg class="art-blob art-sign" data-dir="${latin ? "ltr" : "rtl"}" viewBox="0 0 250 268" width="${size}" height="${size * 1.072}" aria-hidden="true">
+      <!-- Storybook (2026-12-31): the letter's own picture frame, paper in
+           honey wood. The letter is the only thing on it. -->
+      <defs><clipPath id="${id}"><rect class="sign-wipe" x="22" y="22" width="206" height="212"/></clipPath></defs>
+      <rect x="4" y="16" width="242" height="248" rx="38" fill="${INK}"/>
+      <rect x="4" y="4" width="242" height="248" rx="38" fill="#c69434" stroke="${INK}" stroke-width="4"/>
+      <path d="M34 10H216" stroke="#ffe49a" stroke-width="4" stroke-linecap="round"/>
+      <rect x="17" y="18" width="216" height="220" rx="26" fill="#fffdf7" stroke="${INK}" stroke-width="3"/>
       <g clip-path="url(#${id})">
-        <text class="sign-ink" data-fit-box="${cx},${cy},176,128,${fontSize}" x="${(cx + s.dx).toFixed(1)}" y="${(cy + s.dy).toFixed(1)}" text-anchor="middle"
+        <text class="sign-ink" data-fit-box="${cx},${cy},184,178,${fontSize}" x="${(cx + s.dx).toFixed(1)}" y="${(cy + s.dy).toFixed(1)}" text-anchor="middle"
           font-family="${latin ? LATIN_FONT : AMIRI}" font-size="${fontSize}" fill="${INK}" ${latin ? "" : `direction="rtl"`}>${label}</text>
       </g>
       ${(() => {
@@ -525,7 +531,7 @@
             ? `<circle cx="${st.dot[0]}" cy="${st.dot[1]}" r="4.6" fill="${INK}" style="--d:${delay.toFixed(2)}s"/>`
             : `<path d="${st.d}" pathLength="100" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" style="--d:${delay.toFixed(2)}s"/>`;
         }).join("");
-        return `<g class="sign-strokes" style="--t:${t.toFixed(2)}s" transform="translate(57 62) scale(1.36)">${parts}</g>`;
+        return `<g class="sign-strokes" style="--t:${t.toFixed(2)}s" transform="translate(33 36) scale(1.84)">${parts}</g>`;
       })()}
       <g class="sign-pen" transform="translate(${latin ? 30 : 220} 120)">
         <path d="M0 0L10-34L16-32L6 2Z" fill="#c69434" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -550,22 +556,20 @@
 
   // The hungry creature for the feeding game — mouth wide open, pure appetite.
   function creature({ hue = 275, size = 210 } = {}) {
-    const id = gradId();
     return `
     <svg class="art-creature" viewBox="0 0 220 226" width="${size}" height="${size * 1.03}" aria-hidden="true">
-      <defs>${bodyGrad(id, hue, 72, 60)}</defs>
       <g class="art-creature-body">
         <ellipse cx="110" cy="216" rx="72" ry="9" fill="${SHADOW}"/>
         <path d="M110 12 C176 12 206 62 204 118 C202 178 168 208 110 208 C52 208 18 178 16 118 C14 62 44 12 110 12 Z"
-          fill="url(#${id})"/>
+          fill="hsl(${hue} 72% 60%)" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
         <path d="M52 20 L64 46 L40 44 Z" fill="hsl(${hue} 62% 40%)"/>
         <path d="M168 20 L156 46 L180 44 Z" fill="hsl(${hue} 62% 40%)"/>
         <ellipse cx="70" cy="42" rx="14" ry="10" fill="#fffdf7" opacity="0.35"/>
-        ${face(110, 74, 1.25, "happy")}
+        ${face(110, 78, 2.05, "happy", `hsl(${hue} 72% 60%)`, false)}
         <g class="art-creature-mouth">
           <ellipse cx="110" cy="152" rx="44" ry="34" fill="#8a3a2d"/>
           <ellipse cx="110" cy="168" rx="26" ry="14" fill="#ffa798"/>
-          <path d="M74 134 L86 148 L98 132 L110 148 L122 132 L134 148 L146 134" fill="#fffdf7"/>
+          <rect x="92" y="120" width="14" height="17" rx="5" fill="#fffdf7"/><rect x="114" y="120" width="14" height="17" rx="5" fill="#fffdf7"/>
         </g>
       </g>
     </svg>`;
@@ -683,12 +687,14 @@
 
   const PHASES = {
     morning: { hi: "#ffe49a", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
-    day: { hi: "#62cdf4", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
+    day: { hi: "#96ecff", lo: "#ccfbef", far: "#b7e779", mid: "#7fce54", near: "#7fce54", accent: "#f3c955" },
     sunset: { hi: "#ffa798", lo: "#e5dcc8", far: "#b7e779", mid: "#7fce54", near: "#4e9677", accent: "#ee806f" },
     night: { hi: "#34375f", lo: "#6064a0", far: "#4e9677", mid: "#2f5c46", near: "#2f5c46", accent: "#f3c955" },
   };
 
-  function dayPhase(hour = new Date().getHours()) {
+  // 2026-12-31 (storybook): the garden is one sunny book at any hour. Following
+  // the clock turned every page dark and muddy at bedtime, when children play.
+  function dayPhase(hour = 12) {
     if (hour >= 5 && hour < 10) return "morning";
     if (hour >= 10 && hour < 16) return "day";
     if (hour >= 16 && hour < 19) return "sunset";
@@ -881,7 +887,14 @@
       const leaf = (y, d, k, c) => `<svg class="wx-leaf" style="top:${y}%;animation-delay:${d}s;--k:${k}" viewBox="-12 -8 24 16" aria-hidden="true"><path d="M-10 0Q0-9 10 0Q0 9-10 0Z" fill="${c}" stroke="#4a3620" stroke-width="1.6"/><path d="M-8 0H8" stroke="#4e9677" stroke-width="1.6"/></svg>`;
       return `<div class="lg-weather" data-weather="breezy" aria-hidden="true">${leaf(18, 0, 1, "#7fce54")}${leaf(34, 3.4, .8, "#b7e779")}${leaf(52, 6.1, 1.1, "#f3c955")}${leaf(26, 8.8, .9, "#7fce54")}</div>`;
     }
-    if (weather === "drizzle") return `<div class="lg-weather" data-weather="drizzle" aria-hidden="true"><i class="wx-rain"></i><i class="wx-rain is-far"></i></div>`;
+    if (weather === "drizzle") {
+      // Fixed, irregular anchors keep each short fall local to the scenery.
+      // The outer eight remain in lessons; the map also gets the middle drops.
+      const anchors = [[6, 10], [17, 38], [8, 72], [21, 14], [86, 21], [94, 54], [80, 66], [91, 84],
+        [32, 9], [46, 32], [61, 12], [72, 48], [35, 66], [53, 82], [67, 70], [28, 47]];
+      const drops = anchors.map(([x, y], i) => `<i class="wx-drop${i >= 8 ? " is-middle" : ""}" style="--wx-x:${x}%;--wx-y:${y}%;--wx-length:${i % 3 === 0 ? 16 : 11}px;--wx-duration:${3.2 + (i % 4) * .3}s;--wx-delay:-${(i * .73 % 4).toFixed(2)}s"></i>`).join("");
+      return `<div class="lg-weather" data-weather="drizzle" data-phase="${phase === "night" ? "night" : "day"}" aria-hidden="true"><div class="wx-rain">${drops}</div></div>`;
+    }
     if (weather === "rainbow" && phase !== "night") {
       const bands = ["#ee806f", "#f3c955", "#7fce54", "#62cdf4"].map((c, i) => `<path d="M${20 + i * 14} 200A${180 - i * 14} ${180 - i * 14} 0 0 1 ${380 - i * 14} 200" fill="none" stroke="${c}" stroke-width="14" data-ribbon/>`).join("");
       return `<div class="lg-weather" data-weather="rainbow" aria-hidden="true"><svg class="wx-rainbow" viewBox="0 0 400 210">${bands}<path d="M0 200Q20 176 48 186Q66 168 88 184Q100 196 96 206H0Z" fill="#fffdf7"/><path d="M304 206Q300 188 322 184Q338 168 360 184Q388 176 400 200V206Z" fill="#fffdf7"/></svg></div>`;
@@ -944,6 +957,45 @@
     if (kind === "autumn") return `<div class="lg-year" data-year="autumn" aria-hidden="true">${fall(7, (i) => `<svg viewBox="-10 -8 20 16"><path d="M-8 0Q0-8 8 0Q0 8-8 0Z" fill="${["#e8743c", "#f3c955", "#c25a49"][i % 3]}" stroke="#70501b" stroke-width="1.6"/><path d="M-6 0H6" stroke="#70501b" stroke-width="1.6"/></svg>`)}</div>`;
     if (kind === "winter") return `<div class="lg-year" data-year="winter" aria-hidden="true">${fall(12, () => `<svg viewBox="-6 -6 12 12"><circle r="4" fill="#fffdf7" stroke="#ccfbef" stroke-width="1.6"/></svg>`)}</div>`;
     return "";
+  }
+
+  // The storybook page behind every learning screen and menu: open sky, two
+  // clouds and three quiet hills. Nothing here can be tapped, counted or read,
+  // so the letter is always the most detailed thing on the page.
+  function storybook(biome = "meadow") {
+    const id = gradId(), land = BIOMES.includes(biome) ? biome : "meadow";
+    // Far things are soft and carry no ink; only the near corners are inked.
+    // Phones show x 262–538 of this drawing, so each side repeats its frame.
+    const cloud = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M8 40Q-8 40 -8 26Q-6 12 12 14Q18 -4 38 0Q54 4 56 16Q74 12 78 26Q80 40 64 40Z" fill="#fffaf0"/><path d="M8 40Q-8 40 -8 26Q0 34 14 31Q30 38 44 31Q62 37 78 26Q80 40 64 40Z" fill="#ccfbef"/></g>`;
+    const far = (x, y, k, fill = "#4e9677") => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".46"><path d="M-2.4 0V-20H2.4V0Z" fill="#70501b" opacity=".6"/><path d="M0-52C13-52 19-41 18-32C24-22 13-12 0-13C-13-12-24-22-18-32C-19-41-13-52 0-52Z" fill="${fill}"/><path d="M-3-48C-12-47-15-39-13-33C-9-39-6-43 1-46Z" fill="#b7e779"/></g>`;
+    const pine = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" opacity=".6"><path d="M-2.4 0V-10H2.4V0Z" fill="#70501b" opacity=".6"/><path d="M0-62L13-38H8L17-22H10L20-8H-20L-10-22H-17L-8-38H-13Z" fill="#4e9677"/></g>`;
+    const blossom = (x, y, k) => far(x, y, k, "#ffa798");
+    const tuft = (x, y, k = 1) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-9 0Q-10-9-15-13M-3 0Q-4-14-6-20M3 0Q4-12 9-17M9 0Q10-7 15-9" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/>`;
+    const flower = (x, y, k, fill) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 22Q-1 12 0 0M0 15Q8 14 10 7" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/>${[0, 72, 144, 216, 288].map((r) => `<ellipse cy="-6.6" rx="4.6" ry="6" transform="rotate(${r})" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`).join("")}<circle r="4" fill="#fffaf0" stroke="${INK}" stroke-width="1.6"/></g>`;
+    const bush = (x, y, k, flip = 1) => `<g transform="translate(${x} ${y}) scale(${k * flip} ${k})"><path d="M-46 34Q-54 6-30 4Q-28-18-6-14Q12-26 24-6Q46-6 44 34Z" fill="#7fce54" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-46 34Q-48 22-40 16Q-22 30 0 24Q26 30 43 18Q45 26 44 34Z" fill="#4e9677" opacity=".5"/><path d="M-26 8Q-22-6-10-7M8-9Q16-12 20-2" fill="none" stroke="#b7e779" stroke-width="4" stroke-linecap="round"/></g>`;
+    const tree = { orchard: blossom, peaks: pine, night: pine }[land] || far;
+    const trees = [[-120, 356, 1.1], [40, 350, .9], [92, 356, 1.2], [272, 372, .74], [292, 375, .95], [512, 360, .9], [532, 356, 1.15], [690, 343, 1], [730, 342, 1.3], [930, 352, 1.1]];
+    const mountains = land === "peaks" ? `<path d="M-400 400L-60 250L60 330L250 214L372 330L470 262L640 352L800 226L1200 400Z" fill="#62cdf4" opacity=".35"/><path d="M250 214L290 252L266 262L244 248L218 256ZM800 226L838 254L806 264L772 250ZM470 262L496 280L472 288L446 280Z" fill="#fffdf7" opacity=".8"/>` : "";
+    const water = land === "lagoon" || land === "river";
+    const middle = water
+      ? `<path d="M-400 452Q-60 404 210 434Q470 462 800 420Q1000 398 1200 440V600H-400Z" fill="#96ecff"/><path d="M-400 462Q-60 414 210 444Q470 472 800 430Q1000 408 1200 450" fill="none" stroke="#fffdf7" stroke-width="4" opacity=".7"/><path d="M250 482h34M300 496h20M492 474h30M470 500h38M80 480h40M640 470h44M700 492h26" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity=".7"/>`
+      : `<path d="M-400 470Q-60 400 210 446Q470 490 800 428Q1000 400 1200 452V600H-400Z" fill="#93ab6c" opacity=".28"/><path d="M-400 474Q-60 404 210 450Q470 494 800 432Q1000 404 1200 456V600H-400Z" fill="#b7e779"/><path d="M-400 474Q-60 404 210 450Q470 494 800 432Q1000 404 1200 456V600H-400Z" fill="#7fce54" opacity=".55"/>`;
+    return `
+    <svg class="art-backdrop art-storybook" data-biome="${land}" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0.1" stop-color="#96ecff"/><stop offset="0.66" stop-color="#ccfbef"/><stop offset="1" stop-color="#ccfbef"/></linearGradient></defs>
+      <rect x="-400" y="0" width="1600" height="600" fill="url(#${id})"/>
+      <g class="art-clouds">${cloud(118, 96, 1.05)}${cloud(268, 182, .56)}${cloud(486, 214, .44)}${cloud(640, 118, 1.1)}</g>
+      ${mountains}
+      <path d="M-400 408Q-160 332 120 350Q330 372 520 338Q760 300 1200 372V600H-400Z" fill="#93ab6c" opacity=".32"/>
+      ${trees.map(([x, y, k]) => tree(x, y + 6, k)).join("")}
+      <path d="M-400 420Q-120 330 170 362Q400 388 560 350Q760 312 1200 380V600H-400Z" fill="#b7e779"/>
+      ${middle}
+      <path d="M-400 543Q0 481 330 523Q620 557 1200 495V600H-400Z" fill="#4e9677" opacity=".3"/>
+      <path d="M-400 548Q0 486 330 528Q620 562 1200 500V600H-400Z" fill="#7fce54"/>
+      <g class="art-near">${bush(60, 566, 1.3)}${bush(268, 576, .62)}${bush(536, 580, .7, -1)}${bush(742, 562, 1.4, -1)}
+      ${tuft(140, 556)}${tuft(306, 592, .62)}${tuft(494, 594, .62)}${tuft(650, 566)}${tuft(400, 586, .5)}
+      ${flower(124, 556, 1.1, "#ffa798")}${flower(296, 574, .62, "#ffa798")}${flower(507, 576, .66, "#ffe49a")}${flower(676, 556, 1.1, "#ffe49a")}</g>
+    </svg>`;
   }
 
   function backdrop(phase = dayPhase(), biome = "meadow") {
@@ -1268,30 +1320,64 @@
     }),
   };
 
-  function pet({ hue = 200, species = "blob", stage = 1, worn = [], size = 140, mood = "happy" } = {}) {
+  // The child's own pet (2026-12-31). One body, drawn once: two short arms that
+  // wave and reach (LettersPetRig pivots), a shaded side, a light, and feet that
+  // sit on the ground. `look` picks the silhouette; the face system is shared.
+  const PET_LOOKS = {
+    // rounder and tidier: the pet children already know
+    round: { shape: "M0-42C27-42 46-22 46 5C46 32 28 50 0 50C-28 50-46 32-46 5C-46-22-27-42 0-42Z", shade: "M38-18C52 14 34 50 0 50C-20 50-34 41-41 27C-18 46 34 38 38-18Z", belly: [0, 28, 25, 17],
+      face: { y: -3, s: 1.12, cx: 14, rx: 10.4, ry: 12.6, r: 6.6, toe: 1.6, mouth: 1.35, cheek: 0.8 }, arm: 12, feet: 17 },
+    // a seed: narrow crown, wide seat, solid shiny eyes
+    seed: { shape: "M0-44C17-44 26-30 32-14C38 2 48 10 48 26C48 43 30 50 0 50C-30 50-48 43-48 26C-48 10-38 2-32-14C-26-30-17-44 0-44Z", shade: "M32-14C38 2 48 10 48 26C48 43 30 50 0 50C-22 50-38 46-45 36C-14 46 36 34 32-14Z", belly: [0, 31, 27, 15],
+      face: { y: -2, s: 1.06, cx: 15, ring: false, mouth: 1.3, cheek: 1 }, arm: 18, feet: 20 },
+    // a tall bean: long body, big open eyes high up
+    bean: { shape: "M0-50C24-50 37-34 37-8V20C37 42 24 50 0 50C-24 50-37 42-37 20V-8C-37-34-24-50 0-50Z", shade: "M30-32C38-24 37-8 37 20C37 42 24 50 0 50C-16 50-28 46-34 34C-8 46 32 30 30-32Z", belly: [0, 28, 21, 17],
+      face: { y: -10, s: 1.02, cx: 12.6, rx: 10.4, ry: 12.6, r: 6.4, toe: 1.4, mouth: 1.35, cheek: 0.8 }, arm: 10, feet: 14 },
+    // a flower bud: round body in a leafy collar, solid shiny eyes
+    bud: { shape: "M0-42C27-42 46-22 46 5C46 32 28 50 0 50C-28 50-46 32-46 5C-46-22-27-42 0-42Z", shade: "M38-18C52 14 34 50 0 50C-20 50-34 41-41 27C-18 46 34 38 38-18Z", belly: null, collar: true,
+      face: { y: -6, s: 1.08, cx: 15, ring: false, mouth: 1.3, cheek: 1 }, arm: 18, feet: 17 },
+  };
+  const PET_LOOK = "round";
+  function petBody(L, hue, mood, stage) {
+    const body = `hsl(${hue} 72% 62%)`, rim = `hsl(${hue} 62% 40%)`, belly = `hsl(${hue} 78% 82%)`;
+    const side = L.shape === PET_LOOKS.bean.shape ? 34 : L.shape === PET_LOOKS.seed.shape ? 41 : 42;
+    const arm = (k) => `<g data-rig="arm${k < 0 ? "L" : "R"}"><path d="M${k * (side - 6)} ${L.arm - 5}Q${k * (side + 9)} ${L.arm - 3} ${k * (side + 14)} ${L.arm + 9}Q${k * (side + 15)} ${L.arm + 18} ${k * (side + 7)} ${L.arm + 17}Q${k * (side - 1)} ${L.arm + 15} ${k * (side - 7)} ${L.arm + 7}Z" fill="${body}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+    const foot = (k) => `<path d="M${k * L.feet - 12} 57Q${k * L.feet - 12} 46 ${k * L.feet} 46Q${k * L.feet + 12} 46 ${k * L.feet + 12} 57Q${k * L.feet} 61 ${k * L.feet - 12} 57Z" fill="${rim}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    const { y, s, ...look } = L.face;
+    return `<g transform="translate(0 ${L.shape === PET_LOOKS.bean.shape ? -49 : -42})">${sproutArt(0.9)}</g>
+        ${arm(-1)}${arm(1)}${foot(-1)}${foot(1)}
+        <path d="${L.shape}" fill="${body}"/>
+        <path d="${L.shade}" fill="${rim}" opacity=".26"/>
+        ${L.belly ? `<ellipse cx="${L.belly[0]}" cy="${L.belly[1]}" rx="${L.belly[2]}" ry="${L.belly[3]}" fill="${belly}"/>` : ""}
+        <path d="${L.shape}" fill="none" stroke="${INK}" stroke-width="3"/>
+        <path d="M${-side + 11} -10Q${-side + 14} -23 ${-side + 24} -29" fill="none" stroke="#fffdf7" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+        ${L.collar ? `<path d="M-45 16Q-36 12-28 22Q-18 14-9 26Q0 16 9 26Q18 14 28 22Q36 12 45 16Q45 34 30 43Q16 51 0 50Q-16 51-30 43Q-45 34-45 16Z" fill="#7fce54" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-28 28Q-26 36-20 41M0 32V44M28 28Q26 36 20 41" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/>` : ""}
+        <g data-rig="head">${face(0, y, s, mood, body, true, look)}</g>`;
+  }
+
+  function pet({ hue = 200, species = "blob", stage = 1, worn = [], size = 140, mood = "happy", look = PET_LOOK } = {}) {
     if (ns.LettersAnimalArt?.characters[species]) return ns.LettersAnimalArt.render(species, {hue, items: worn, size, stage, mood});
     const scale = stage >= 3 ? 1.14 : stage >= 2 ? 1 : 0.86;
-    const id = gradId();
     const body = `hsl(${hue} 72% 62%)`;
     const rim = `hsl(${hue} 62% 40%)`;
     const belly = `hsl(${hue} 78% 82%)`;
     const parts = (SPECIES[species] || SPECIES.blob)(body, rim, belly);
     return `
     <svg class="art-pet" viewBox="-70 -74 140 152" width="${size}" height="${size * 1.09}" aria-hidden="true" data-rig-species="blob">
-      <defs>${bodyGrad(id, hue, 72, 62)}</defs>
       <ellipse cy="66" rx="36" ry="7.5" fill="${SHADOW}" transform="scale(${scale})"/>
       <g data-rig="root"><g class="art-pet-body" transform="scale(${scale})">
         ${stage >= 3 ? `<g opacity="0.9">${[-46, 46].map((x) => `<circle cx="${x}" cy="-40" r="3.4" fill="#f3c955"/>`).join("")}<circle cx="0" cy="-58" r="4" fill="#f3c955"/></g>` : ""}
+        ${species === "blob" ? petBody(PET_LOOKS[look] || PET_LOOKS.round, hue, mood, stage) : `
         ${parts.back}
         ${stage >= 2 ? `<path d="M-40 8 Q-58 2 -50 22 Q-44 30 -36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/><path d="M40 8 Q58 2 50 22 Q44 30 36 24 Z" fill="${belly}" stroke="${INK}" stroke-width="3"/>` : ""}
-        <circle cy="4" r="46" fill="url(#${id})" stroke="${INK}" stroke-width="3"/>
+        <circle cy="4" r="46" fill="hsl(${hue} 72% 62%)" stroke="${INK}" stroke-width="3"/>
         <ellipse cy="22" rx="26" ry="20" fill="${belly}"/>
         <ellipse cx="-17" cy="-17" rx="10" ry="8" fill="#fffdf7" opacity="0.45"/>
         <ellipse cx="-18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
         <ellipse cx="18" cy="52" rx="11" ry="7" fill="${rim}" stroke="${INK}" stroke-width="2.4"/>
         <g data-rig="head">${face(0, -4, 1.1, mood, body)}</g>
-        ${parts.front}
-        ${worn.map((wid) => ACCESSORY_ART[wid] || "").join("")}
+        ${parts.front}`}
+        ${worn.map((wid) => species === "blob" && wid === "glasses" ? `<g transform="translate(0 2) scale(1.2)">${ACCESSORY_ART.glasses}</g>` : ACCESSORY_ART[wid] || "").join("")}
       </g></g>
     </svg>`;
   }
@@ -1448,43 +1534,43 @@
   // tilt playfully in the album; unowned slots are grey question blanks.
 
   const STICKER_ART = {
-    sun: `<g fill="none" stroke="#c69434" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-22V-27" transform="rotate(${a})"/>`).join('')}</g><circle r="17" fill="#f3c955" stroke="#a89478" stroke-width="2.4"/><path d="M-14 7Q0 20 14 7Q9 20-3 17Z" fill="#c69434"/><path d="M-11-6Q-8-13-1-13" fill="none" stroke="#ffe49a" stroke-width="3"/><g fill="#4a3620"><circle cx="-6" cy="-1" r="2"/><circle cx="6" cy="-1" r="2"/></g><path d="M-4 6Q0 10 4 6" fill="none" stroke="#4a3620" stroke-width="2.4"/>`,
-    moon: `<path d="M11-22C-7-27-24-11-21 7C-18 25 6 30 21 12C5 17-6 5-3-8C-1-14 4-19 11-22Z" fill="#ffe49a" stroke="#a89478" stroke-width="2.4"/><path d="M-17 2Q-18 17-4 21" fill="none" stroke="#c9bda4" stroke-width="4"/><path d="M-17-7Q-13-17-5-19" fill="none" stroke="#fffaf0" stroke-width="3"/><circle cx="-12" cy="8" r="3" fill="#c9bda4"/><circle cx="-7" cy="16" r="1.7" fill="#c9bda4"/>`,
-    star: `<path d="M0-24Q2-24 4-19L9-8L22-6Q28-5 23 0L13 9L16 22Q17 28 11 24L0 17L-12 24Q-18 27-16 20L-13 9L-23 0Q-28-5-22-6L-9-8L-4-19Q-2-24 0-24Z" fill="#f3c955" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-15 1L-8 7L-10 17L0 11L10 17L8 6L16-1L7 0L0 7Z" fill="#c69434" opacity=".55"/><path d="M-15-3L-6-4L0-17" fill="none" stroke="#ffe49a" stroke-width="3" stroke-linecap="round"/>`,
-    rainbow: `<g fill="none" stroke-width="6"><path d="M-23 13A23 23 0 0 1 23 13" stroke="#ee806f"/><path d="M-17 13A17 17 0 0 1 17 13" stroke="#f3c955"/><path d="M-11 13A11 11 0 0 1 11 13" stroke="#4e9677"/></g><g fill="#fffaf0" stroke="#c9bda4" stroke-width="1.6"><path d="M-28 14Q-30 7-24 7Q-20 0-15 8Q-7 9-11 16Q-18 20-28 17Z"/><path d="M11 16Q7 9 15 8Q20 0 24 7Q30 7 28 14L28 17Q18 20 11 16Z"/></g>`,
-    palm: `<path d="M-6 24Q-1 8-4-8L3-10Q8 8 2 24Z" fill="#a89478" stroke="#70501b" stroke-width="2.4"/><path d="M-3 4L3 7M-3 13L2 16" stroke="#a89478" stroke-width="2.4"/><g stroke="#2f5c46" stroke-width="1.6" stroke-linejoin="round"><path d="M0-10Q-23-19-26 0Q-14-9 0-10Z" fill="#4e9677"/><path d="M0-10Q-14-31-26-17Q-12-19 0-10Z" fill="#7fce54"/><path d="M0-10Q-7-31 5-28Q11-19 0-10Z" fill="#4e9677"/><path d="M0-10Q13-32 26-17Q12-20 0-10Z" fill="#7fce54"/><path d="M0-10Q24-15 27 4Q12-7 0-10Z" fill="#4e9677"/></g><circle cx="-4" cy="-7" r="4" fill="#a89478" stroke="#70501b" stroke-width="1.6"/><circle cx="3" cy="-6" r="4" fill="#c69434" stroke="#70501b" stroke-width="1.6"/>`,
-    flower: `<path d="M1 3Q-3 15 0 26" fill="none" stroke="#4e9677" stroke-width="3"/><path d="M0 21Q-17 19-16 9Q-5 7 0 21M0 17Q13 4 18 9Q17 21 0 23" fill="#7fce54" stroke="#4e9677" stroke-width="1.6"/><g transform="translate(0 -8)">${[0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="6" ry="10" transform="rotate(${a})" fill="#ffa798" stroke="#c25a49" stroke-width="1.6"/>`).join('')}<circle r="7" fill="#f3c955" stroke="#c69434" stroke-width="1.6"/><circle cx="-2" cy="-2" r="2" fill="#ffe49a"/></g>`,
+    sun: `<g fill="none" stroke="#c69434" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-22V-27" transform="rotate(${a})"/>`).join('')}</g><circle r="17" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><path d="M-14 7Q0 20 14 7Q9 20-3 17Z" fill="#c69434"/><path d="M-11-6Q-8-13-1-13" fill="none" stroke="#ffe49a" stroke-width="3"/><g fill="#4a3620"><circle cx="-6" cy="-1" r="2"/><circle cx="6" cy="-1" r="2"/></g><path d="M-4 6Q0 10 4 6" fill="none" stroke="#4a3620" stroke-width="2.4"/>`,
+    moon: `<path d="M11-22C-7-27-24-11-21 7C-18 25 6 30 21 12C5 17-6 5-3-8C-1-14 4-19 11-22Z" fill="#ffe49a" stroke="#4a3620" stroke-width="2.4"/><path d="M-17 2Q-18 17-4 21" fill="none" stroke="#c9bda4" stroke-width="4"/><path d="M-17-7Q-13-17-5-19" fill="none" stroke="#fffaf0" stroke-width="3"/><circle cx="-12" cy="8" r="3" fill="#c9bda4"/><circle cx="-7" cy="16" r="1.7" fill="#c9bda4"/>`,
+    star: `<path d="M0-24Q2-24 4-19L9-8L22-6Q28-5 23 0L13 9L16 22Q17 28 11 24L0 17L-12 24Q-18 27-16 20L-13 9L-23 0Q-28-5-22-6L-9-8L-4-19Q-2-24 0-24Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-15 1L-8 7L-10 17L0 11L10 17L8 6L16-1L7 0L0 7Z" fill="#c69434" opacity=".55"/><path d="M-15-3L-6-4L0-17" fill="none" stroke="#ffe49a" stroke-width="3" stroke-linecap="round"/>`,
+    rainbow: `<g fill="none" stroke-width="6"><path d="M-23 13A23 23 0 0 1 23 13" stroke="#ee806f"/><path d="M-17 13A17 17 0 0 1 17 13" stroke="#f3c955"/><path d="M-11 13A11 11 0 0 1 11 13" stroke="#4e9677"/></g><g fill="#fffaf0" stroke="#4a3620" stroke-width="1.6"><path d="M-28 14Q-30 7-24 7Q-20 0-15 8Q-7 9-11 16Q-18 20-28 17Z"/><path d="M11 16Q7 9 15 8Q20 0 24 7Q30 7 28 14L28 17Q18 20 11 16Z"/></g>`,
+    palm: `<path d="M-6 24Q-1 8-4-8L3-10Q8 8 2 24Z" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><path d="M-3 4L3 7M-3 13L2 16" stroke="#a89478" stroke-width="2.4"/><g stroke="#2f5c46" stroke-width="1.6" stroke-linejoin="round"><path d="M0-10Q-23-19-26 0Q-14-9 0-10Z" fill="#4e9677"/><path d="M0-10Q-14-31-26-17Q-12-19 0-10Z" fill="#7fce54"/><path d="M0-10Q-7-31 5-28Q11-19 0-10Z" fill="#4e9677"/><path d="M0-10Q13-32 26-17Q12-20 0-10Z" fill="#7fce54"/><path d="M0-10Q24-15 27 4Q12-7 0-10Z" fill="#4e9677"/></g><circle cx="-4" cy="-7" r="4" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><circle cx="3" cy="-6" r="4" fill="#c69434" stroke="#4a3620" stroke-width="2.4"/>`,
+    flower: `<path d="M1 3Q-3 15 0 26" fill="none" stroke="#4e9677" stroke-width="3"/><path d="M0 21Q-17 19-16 9Q-5 7 0 21M0 17Q13 4 18 9Q17 21 0 23" fill="#7fce54" stroke="#4a3620" stroke-width="2.4"/><g transform="translate(0 -8)">${[0,72,144,216,288].map(a=>`<ellipse cy="-8" rx="6" ry="10" transform="rotate(${a})" fill="#ffa798" stroke="#4a3620" stroke-width="2.4"/>`).join('')}<circle r="7" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><circle cx="-2" cy="-2" r="2" fill="#ffe49a"/></g>`,
     butterfly: `<g stroke="#4a3620" stroke-width="1.6"><path d="M-2-8C-29-37-31-2-9 3C-28 8-13 30-2 11Z" fill="#62cdf4"/><path d="M2-8C29-37 31-2 9 3C28 8 13 30 2 11Z" fill="#62cdf4"/><path d="M-3 2Q-22 3-15 15Q-7 24-2 10M3 2Q22 3 15 15Q7 24 2 10" fill="#ffa798"/></g><g fill="#ccfbef"><ellipse cx="-15" cy="-10" rx="4" ry="6" transform="rotate(-28 -15 -10)"/><ellipse cx="15" cy="-10" rx="4" ry="6" transform="rotate(28 15 -10)"/></g><path d="M-2-13L-7-21M2-13L7-21" fill="none" stroke="#70501b" stroke-width="2.4"/><rect x="-3" y="-14" width="6" height="30" rx="3" fill="#70501b"/>`,
-    bee: `<g fill="#ccfbef" stroke="#62cdf4" stroke-width="1.6"><path d="M-3-7C-24-34-27-7-3-3Z"/><path d="M0-7C10-31 23-13 5-2Z"/></g><path d="M-21 2L-27 6L-20 10Z" fill="#70501b"/><ellipse cx="-3" cy="6" rx="19" ry="13" fill="#f3c955" stroke="#70501b" stroke-width="2.4"/><path d="M-11-5Q-16 7-10 18M-1-7Q-6 6-1 19" fill="none" stroke="#70501b" stroke-width="4"/><path d="M-17-1Q-12-6-7-5" fill="none" stroke="#ffe49a" stroke-width="2.4"/><circle cx="15" cy="3" r="9" fill="#ffe49a" stroke="#70501b" stroke-width="2.4"/><circle cx="17" cy="1" r="1.8" fill="#4a3620"/><path d="M14-5L13-13M18 8Q21 9 22 6" fill="none" stroke="#4a3620" stroke-width="1.6"/>`,
-    dove: `<path d="M-13 8L-26 4L-22 17L-12 14" fill="#e5dcc8" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17 7Q-12-2 0-2Q2-16 13-14Q23-13 21-2Q22 12 9 17Q-10 23-17 7Z" fill="#fffaf0" stroke="#a89478" stroke-width="2.4"/><path d="M-10 4Q-16-5-13-15Q-2-10 5 4Q-2 15-10 4Z" fill="#e5dcc8" stroke="#a89478" stroke-width="1.6"/><path d="M21-6L28-2L21 1" fill="#f3c955" stroke="#a89478" stroke-width="1.6"/><circle cx="15" cy="-7" r="1.8" fill="#2f5c46"/><path d="M4 17L2 22M10 17L9 22" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/>`,
-    fish: `<path d="M-13 0Q-24-12-27-10L-24 0L-27 11Q-20 12-13 3" fill="#f3c955" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-2-10Q1-22 12-16L10-9M0 10L5 19L12 10" fill="#62cdf4" stroke="#3a8fc4" stroke-width="1.6"/><path d="M-17 0Q-8-15 9-12Q25-10 26 0Q25 11 9 13Q-8 15-17 0Z" fill="#96ecff" stroke="#3a8fc4" stroke-width="2.4"/><path d="M-10 5Q5 15 20 5" fill="none" stroke="#4e9677" stroke-width="4" stroke-linecap="round"/><path d="M0-6Q-5 0 0 6L7 0Z" fill="#ffe49a" stroke="#a89478" stroke-width="1.6"/><circle cx="17" cy="-3" r="2.3" fill="#2f5c46"/><circle cx="17.5" cy="-3.8" r=".7" fill="#fffdf7"/><path d="M24 4L26 3M1-9Q6-11 10-9" fill="none" stroke="#ccfbef" stroke-width="2.4" stroke-linecap="round"/>`,
-    boat: `<path d="M-26 7L-7 21L16 21L27 7L2 12Z" fill="#e5dcc8" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-26 7L4 16L16 21L-7 21Z" fill="#c9bda4"/><path d="M2 10L4-25L-18 6Z" fill="#fffaf0" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M4-25L-6 7L2 10Z" fill="#e5dcc8"/><path d="M7-16L7 7L24 7Z" fill="#fffaf0" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-23 26Q-17 23-11 26M4 27Q13 24 22 26" fill="none" stroke="#62cdf4" stroke-width="2.4" stroke-linecap="round"/>`,
-    lantern: `<path d="M-6-18V-23Q0-30 6-23V-18" fill="none" stroke="#a89478" stroke-width="2.4"/><path d="M-12-15L12-15L16-8L13 17L-13 17L-16-8Z" fill="#ffe49a" stroke="#a89478" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6-14L-8 17M6-14L8 17M-15-7H15" fill="none" stroke="#c69434" stroke-width="2.4"/><path d="M0-4Q-8 5-3 10Q5 16 6 7Q5 2 2 0Q3 6 0 5Z" fill="#ffa06e"/><path d="M0 4Q-4 9 0 11Q4 10 0 4Z" fill="#fffaf0"/><path d="M-12-16L-7-20H7L12-16M-14 17H14V22H-14Z" fill="#c9bda4" stroke="#4e9677" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10-11L-11 1" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/>`,
-    key: `<g transform="rotate(28)"><path d="M-4-5H4V8H12V14H4V19H10V25H-4Z" fill="#f3c955" stroke="#c69434" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1 0V20" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/><circle cy="-13" r="12" fill="#ffe49a" stroke="#c69434" stroke-width="2.4"/><circle cy="-13" r="6" fill="#e5dcc8" stroke="#c69434" stroke-width="1.6"/><path d="M-8-17Q-6-22-1-22" fill="none" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/></g>`,
-    egg: `<path d="M0-26C9-26 21-8 21 7C21 22 12 28 0 28C-12 28-21 22-21 7C-21-8-9-26 0-26Z" fill="#e5dcc8" stroke="#a89478" stroke-width="2.4"/><path d="M15-6C22 17 7 27-7 22Q7 33 18 19Q24 9 15-6Z" fill="#c9bda4"/><path d="M-12-8Q-10-16-4-19" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><g fill="#c9bda4" opacity=".75"><ellipse cx="-11" cy="7" rx="2" ry="2.7" transform="rotate(24 -11 7)"/><ellipse cx="7" cy="0" rx="1.8" ry="2.4"/><circle cx="2" cy="13" r="2"/><circle cx="-5" cy="-4" r="1.3"/><circle cx="10" cy="17" r="1.2"/></g>`,
-    cat: `<path d="M-20-6L-23-25Q-12-24-8-16Q0-20 8-16Q15-26 23-25L20-6Q26 10 16 21Q0 30-16 21Q-26 10-20-6Z" fill="#c9bda4" stroke="#a89478" stroke-width="2.4"/><path d="M-17-10L-19-19L-11-14M17-10L19-19L11-14" fill="#c9bda4" stroke="#a89478" stroke-width="1.6"/><path d="M-10 5Q0 1 10 5Q19 19 0 22Q-19 19-10 5Z" fill="#e5dcc8"/><g fill="#4a3620"><ellipse cx="-9" cy="1" rx="3" ry="4"/><ellipse cx="9" cy="1" rx="3" ry="4"/></g><g fill="#fffaf0"><circle cx="-10" cy="0" r="1"/><circle cx="8" cy="0" r="1"/></g><path d="M-3 8H3L0 11Z" fill="#ee806f"/><path d="M0 11V14Q-4 18-7 14M0 14Q4 18 7 14M-14 10L-24 8M-14 15L-24 17M14 10L24 8M14 15L24 17" fill="none" stroke="#a89478" stroke-width="1.6" stroke-linecap="round"/>`,
-    cloud: `<path d="M-20 13Q-31 12-28 1Q-26-7-18-7Q-20-21-5-22Q6-25 12-12Q27-16 29-3Q35 7 25 13Q13 18 2 14Q-11 18-20 13Z" fill="#fffaf0" stroke="#a89478" stroke-width="2.4"/><path d="M-25 6Q-19 11-11 8Q0 15 10 8Q22 12 28 4Q29 14 17 14L-16 15Q-23 14-25 6Z" fill="#e5dcc8"/><path d="M-13-12Q-12-18-5-18Q2-21 6-15" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="1" r="1.8" fill="#4a3620"/><circle cx="8" cy="1" r="1.8" fill="#4a3620"/><path d="M-2 5Q1 8 4 5" fill="none" stroke="#4a3620" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="-11" cy="5" rx="3" ry="1.8" fill="#ffa798" opacity=".7"/><ellipse cx="13" cy="5" rx="3" ry="1.8" fill="#ffa798" opacity=".7"/>`,
+    bee: `<g fill="#ccfbef" stroke="#4a3620" stroke-width="1.6"><path d="M-3-7C-24-34-27-7-3-3Z"/><path d="M0-7C10-31 23-13 5-2Z"/></g><path d="M-21 2L-27 6L-20 10Z" fill="#70501b"/><ellipse cx="-3" cy="6" rx="19" ry="13" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><path d="M-11-5Q-16 7-10 18M-1-7Q-6 6-1 19" fill="none" stroke="#70501b" stroke-width="4"/><path d="M-17-1Q-12-6-7-5" fill="none" stroke="#ffe49a" stroke-width="2.4"/><circle cx="15" cy="3" r="9" fill="#ffe49a" stroke="#4a3620" stroke-width="2.4"/><circle cx="17" cy="1" r="1.8" fill="#4a3620"/><path d="M14-5L13-13M18 8Q21 9 22 6" fill="none" stroke="#4a3620" stroke-width="1.6"/>`,
+    dove: `<path d="M-13 8L-26 4L-22 17L-12 14" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17 7Q-12-2 0-2Q2-16 13-14Q23-13 21-2Q22 12 9 17Q-10 23-17 7Z" fill="#fffaf0" stroke="#4a3620" stroke-width="2.4"/><path d="M-10 4Q-16-5-13-15Q-2-10 5 4Q-2 15-10 4Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M21-6L28-2L21 1" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><circle cx="15" cy="-7" r="1.8" fill="#2f5c46"/><path d="M4 17L2 22M10 17L9 22" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/>`,
+    fish: `<path d="M-13 0Q-24-12-27-10L-24 0L-27 11Q-20 12-13 3" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-2-10Q1-22 12-16L10-9M0 10L5 19L12 10" fill="#62cdf4" stroke="#4a3620" stroke-width="2.4"/><path d="M-17 0Q-8-15 9-12Q25-10 26 0Q25 11 9 13Q-8 15-17 0Z" fill="#96ecff" stroke="#4a3620" stroke-width="2.4"/><path d="M-10 5Q5 15 20 5" fill="none" stroke="#4e9677" stroke-width="4" stroke-linecap="round"/><path d="M0-6Q-5 0 0 6L7 0Z" fill="#ffe49a" stroke="#4a3620" stroke-width="2.4"/><circle cx="17" cy="-3" r="2.3" fill="#2f5c46"/><circle cx="17.5" cy="-3.8" r=".7" fill="#fffdf7"/><path d="M24 4L26 3M1-9Q6-11 10-9" fill="none" stroke="#ccfbef" stroke-width="2.4" stroke-linecap="round"/>`,
+    boat: `<path d="M-26 7L-7 21L16 21L27 7L2 12Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-26 7L4 16L16 21L-7 21Z" fill="#c9bda4"/><path d="M2 10L4-25L-18 6Z" fill="#fffaf0" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M4-25L-6 7L2 10Z" fill="#e5dcc8"/><path d="M7-16L7 7L24 7Z" fill="#fffaf0" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-23 26Q-17 23-11 26M4 27Q13 24 22 26" fill="none" stroke="#62cdf4" stroke-width="2.4" stroke-linecap="round"/>`,
+    lantern: `<path d="M-6-18V-23Q0-30 6-23V-18" fill="none" stroke="#a89478" stroke-width="2.4"/><path d="M-12-15L12-15L16-8L13 17L-13 17L-16-8Z" fill="#ffe49a" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6-14L-8 17M6-14L8 17M-15-7H15" fill="none" stroke="#c69434" stroke-width="2.4"/><path d="M0-4Q-8 5-3 10Q5 16 6 7Q5 2 2 0Q3 6 0 5Z" fill="#ffa06e"/><path d="M0 4Q-4 9 0 11Q4 10 0 4Z" fill="#fffaf0"/><path d="M-12-16L-7-20H7L12-16M-14 17H14V22H-14Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10-11L-11 1" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/>`,
+    key: `<g transform="rotate(28)"><path d="M-4-5H4V8H12V14H4V19H10V25H-4Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-1 0V20" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/><circle cy="-13" r="12" fill="#ffe49a" stroke="#4a3620" stroke-width="2.4"/><circle cy="-13" r="6" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M-8-17Q-6-22-1-22" fill="none" stroke="#ffe49a" stroke-width="2.4" stroke-linecap="round"/></g>`,
+    egg: `<path d="M0-26C9-26 21-8 21 7C21 22 12 28 0 28C-12 28-21 22-21 7C-21-8-9-26 0-26Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M15-6C22 17 7 27-7 22Q7 33 18 19Q24 9 15-6Z" fill="#c9bda4"/><path d="M-12-8Q-10-16-4-19" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><g fill="#c9bda4" opacity=".75"><ellipse cx="-11" cy="7" rx="2" ry="2.7" transform="rotate(24 -11 7)"/><ellipse cx="7" cy="0" rx="1.8" ry="2.4"/><circle cx="2" cy="13" r="2"/><circle cx="-5" cy="-4" r="1.3"/><circle cx="10" cy="17" r="1.2"/></g>`,
+    cat: `<path d="M-20-6L-23-25Q-12-24-8-16Q0-20 8-16Q15-26 23-25L20-6Q26 10 16 21Q0 30-16 21Q-26 10-20-6Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><path d="M-17-10L-19-19L-11-14M17-10L19-19L11-14" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><path d="M-10 5Q0 1 10 5Q19 19 0 22Q-19 19-10 5Z" fill="#e5dcc8"/><g fill="#4a3620"><ellipse cx="-9" cy="1" rx="3" ry="4"/><ellipse cx="9" cy="1" rx="3" ry="4"/></g><g fill="#fffaf0"><circle cx="-10" cy="0" r="1"/><circle cx="8" cy="0" r="1"/></g><path d="M-3 8H3L0 11Z" fill="#ee806f"/><path d="M0 11V14Q-4 18-7 14M0 14Q4 18 7 14M-14 10L-24 8M-14 15L-24 17M14 10L24 8M14 15L24 17" fill="none" stroke="#a89478" stroke-width="1.6" stroke-linecap="round"/>`,
+    cloud: `<path d="M-20 13Q-31 12-28 1Q-26-7-18-7Q-20-21-5-22Q6-25 12-12Q27-16 29-3Q35 7 25 13Q13 18 2 14Q-11 18-20 13Z" fill="#fffaf0" stroke="#4a3620" stroke-width="2.4"/><path d="M-25 6Q-19 11-11 8Q0 15 10 8Q22 12 28 4Q29 14 17 14L-16 15Q-23 14-25 6Z" fill="#e5dcc8"/><path d="M-13-12Q-12-18-5-18Q2-21 6-15" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="1" r="1.8" fill="#4a3620"/><circle cx="8" cy="1" r="1.8" fill="#4a3620"/><path d="M-2 5Q1 8 4 5" fill="none" stroke="#4a3620" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="-11" cy="5" rx="3" ry="1.8" fill="#ffa798" opacity=".7"/><ellipse cx="13" cy="5" rx="3" ry="1.8" fill="#ffa798" opacity=".7"/>`,
     // The Quranic animals — the island's cast, sticker-sized.
-    camel: `<path d="M-21 4Q-26 7-24 14" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g fill="#c69434" stroke="#70501b" stroke-width="1.6"><rect x="-17" y="8" width="5" height="17" rx="2"/><rect x="-9" y="9" width="5" height="16" rx="2"/><rect x="2" y="9" width="5" height="16" rx="2"/><rect x="9" y="8" width="5" height="17" rx="2"/></g><path d="M-21 8Q-23-3-14-6Q-8-20 0-8Q5-4 9-5Q11-13 14-17Q17-22 23-20Q27-18 26-14Q25-11 21-12Q18-6 16 4Q15 13 6 13H-15Q-21 13-21 8Z" fill="#f3c955" stroke="#70501b" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17 10Q-4 13 12 9" fill="none" stroke="#c69434" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M-11-6Q-7-14-2-8" fill="none" stroke="#ffe49a" stroke-width="3" stroke-linecap="round"/><path d="M18-20L17-25L21-21Z" fill="#c69434" stroke="#70501b" stroke-width="1.6" stroke-linejoin="round"/><circle cx="21" cy="-17" r="2" fill="#4a3620"/><circle cx="21.7" cy="-17.7" r=".7" fill="#fffdf7"/><path d="M23-13Q24.5-12 26-13.5" fill="none" stroke="#70501b" stroke-width="1.6" stroke-linecap="round"/>`,
-    elephant: `<path d="M19 1Q26 3 25 10" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g fill="#c9bda4" stroke="#70501b" stroke-width="2.4"><rect x="-12" y="7" width="8" height="17" rx="3"/><rect x="8" y="7" width="8" height="17" rx="3"/></g><path d="M-12-10Q4-17 16-8Q22-2 20 8Q18 15 8 14H-10Q-16 14-16 6Z" fill="#c9bda4" stroke="#70501b" stroke-width="2.4" stroke-linejoin="round"/><path d="M-23-2Q-27 8-24 15Q-22 20-17 17" fill="none" stroke="#70501b" stroke-width="8" stroke-linecap="round"/><path d="M-23-2Q-27 8-24 15Q-22 20-17 17" fill="none" stroke="#c9bda4" stroke-width="4" stroke-linecap="round"/><circle cx="-15" cy="-6" r="11" fill="#c9bda4" stroke="#70501b" stroke-width="2.4"/><path d="M-9-13Q4-17 4-2Q4 9-7 7Q-12 2-9-13Z" fill="#e5dcc8" stroke="#70501b" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6-9Q0-11 0-3Q-1 3-5 2Z" fill="#ffa798"/><path d="M2-9Q10-13 15-8" fill="none" stroke="#e5dcc8" stroke-width="3" stroke-linecap="round"/><circle cx="-18" cy="-8" r="2" fill="#4a3620"/><circle cx="-17.3" cy="-8.7" r=".7" fill="#fffdf7"/><circle cx="-21" cy="-2" r="2.4" fill="#ffa798" opacity=".75"/>`,
-    ant: `<g fill="none" stroke="#8a3a2d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 7L-9 14L-14 15M0 8L0 16L-3 21M3 7L9 14L14 16"/><path d="M14-6Q15-15 21-17M10-7Q8-16 2-18"/></g><ellipse cx="-14" cy="3" rx="10" ry="8" fill="#ee806f" stroke="#8a3a2d" stroke-width="2.4"/><ellipse cx="0" cy="4" rx="6" ry="5" fill="#ee806f" stroke="#8a3a2d" stroke-width="2.4"/><circle cx="12" cy="1" r="8" fill="#ee806f" stroke="#8a3a2d" stroke-width="2.4"/><path d="M-19-1Q-15-4-10-3M7-4Q10-6 13-5" fill="none" stroke="#ffa798" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="0" r="2" fill="#4a3620"/><circle cx="14.7" cy="-0.7" r=".7" fill="#fffdf7"/><path d="M13 4.5Q15 6 17 4.5" fill="none" stroke="#8a3a2d" stroke-width="1.6" stroke-linecap="round"/>`,
-    spider: `<g fill="none" stroke="#6064a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(k=>`<g transform="scale(${k} 1)"><path d="M6-3L18-16L19-24M9 0L25-8L29-17M10 4L26 4L31-2M8 7L22 15L26 23"/></g>`).join('')}</g><ellipse cy="9" rx="14" ry="16" fill="#b49fcf" stroke="#6064a0" stroke-width="1.6"/><path d="M-8 4Q-9 15 0 19" fill="none" stroke="#e6d6f0" stroke-width="3" stroke-linecap="round"/><circle cy="-7" r="11" fill="#b49fcf" stroke="#6064a0" stroke-width="1.6"/><g fill="#fffaf0"><ellipse cx="-4" cy="-9" rx="3.5" ry="4.5"/><ellipse cx="4" cy="-9" rx="3.5" ry="4.5"/></g><g fill="#4a4d84"><circle cx="-3" cy="-8" r="2"/><circle cx="5" cy="-8" r="2"/></g><path d="M-3-2Q0 1 3-2" fill="none" stroke="#6064a0" stroke-width="1.6" stroke-linecap="round"/>`,
-    crow: `<path d="M-15 9L-28 6L-24 18L-10 16" fill="#a89478" stroke="#4a3620" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18 7Q-16-6-1-7Q0-22 13-21Q27-18 22-6Q22 13 7 18Q-13 22-18 7Z" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><path d="M-13 2Q-3-5 8 3Q3 15-9 12Z" fill="#c9bda4" stroke="#4a3620" stroke-width="1.6"/><path d="M22-14L32-9L22-6Z" fill="#a89478" stroke="#4a3620" stroke-width="1.6"/><circle cx="15" cy="-13" r="3" fill="#e5dcc8"/><circle cx="16" cy="-13" r="1.6" fill="#2f5c46"/><path d="M0 18L-1 24H-6M10 17L10 23H6" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/>`,
-    hoopoe: `<path d="M-12 6L-26 11L-22 18L-10 12Z" fill="#4a3620"/><path d="M-21 11L-19 16" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/><path d="M-2 14V23M4 14V23" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(8 -13) rotate(-62)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#7a3512" stroke-width="1.6"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(-36)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#7a3512" stroke-width="1.6"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(-10)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#7a3512" stroke-width="1.6"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(16)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#7a3512" stroke-width="1.6"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><path d="M-14 6Q-12-8 2-8Q14-8 14 4Q14 16 0 16Q-12 16-14 6Z" fill="#ffa06e" stroke="#7a3512" stroke-width="2.4"/><path d="M-12 4Q-2-2 8 6Q2 14-8 12Z" fill="#fffdf7" stroke="#4a3620" stroke-width="1.6" stroke-linejoin="round"/><path d="M-8 4L-6 12M-3 2L-1 13M3 3L4 11" stroke="#4a3620" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="-8" r="7" fill="#ffa06e" stroke="#7a3512" stroke-width="2.4"/><path d="M16-8Q22-6 27-1" fill="none" stroke="#4a3620" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="-9" r="2" fill="#4a3620"/><circle cx="12.7" cy="-9.7" r=".7" fill="#fffdf7"/><circle cx="8" cy="-4" r="2" fill="#ffa798" opacity=".8"/>`,
-    whale: `<path d="M-14 4Q-22 2-26-8Q-18-10-15-3Q-15-12-8-13Q-8-4-12 4" fill="#62cdf4" stroke="#3a8fc4" stroke-width="2.4" stroke-linejoin="round"/><path d="M-16 4Q-14-12 4-12Q24-12 24 4Q24 18 4 18Q-14 18-16 4Z" fill="#62cdf4" stroke="#3a8fc4" stroke-width="2.4"/><path d="M-11 10Q4 18 21 9Q17 17 4 17Q-6 17-11 10Z" fill="#ccfbef"/><path d="M-6-7Q2-11 10-10" fill="none" stroke="#96ecff" stroke-width="3" stroke-linecap="round"/><path d="M1 7Q5 14 10 8Z" fill="#3a8fc4" opacity=".55"/><circle cx="14" cy="0" r="2" fill="#4a3620"/><circle cx="14.7" cy="-0.7" r=".7" fill="#fffdf7"/><circle cx="18" cy="5" r="2.4" fill="#ffa798" opacity=".75"/><path d="M16 9Q19 10.5 22 8" fill="none" stroke="#3a8fc4" stroke-width="1.6" stroke-linecap="round"/><path d="M6-13Q3-20-1-22M6-13Q9-20 13-22M6-13V-24" fill="none" stroke="#96ecff" stroke-width="3" stroke-linecap="round"/>`,
-    fig: `<path d="M-6-12Q-5-20 0-24" fill="none" stroke="#70501b" stroke-width="3" stroke-linecap="round"/><path d="M-5-15Q-23-15-20-25Q-8-28-5-15Z" fill="#4e9677" stroke="#4e9677" stroke-width="1.6"/><path d="M-8-14C-8-3-24 1-21 14Q-19 25-5 24Q9 24 12 12C15-1-2-4-2-14Z" fill="#b49fcf" stroke="#6064a0" stroke-width="2.4"/><path d="M-18 8Q-21 19-8 21" fill="none" stroke="#6064a0" stroke-width="4" stroke-linecap="round"/><path d="M-12 0L-15 5" stroke="#e6d6f0" stroke-width="3" stroke-linecap="round"/><path d="M13-10Q11-5 5 3Q-4 18 13 23Q30 18 22 3Q15-5 16-10Z" fill="#e5dcc8" stroke="#6064a0" stroke-width="2.4"/><path d="M14-2Q12 2 9 7Q3 17 14 18Q24 16 19 7Z" fill="#ffa798"/><g fill="#ffe49a"><ellipse cx="12" cy="7" rx="1" ry="1.5"/><ellipse cx="17" cy="10" rx="1" ry="1.5"/><ellipse cx="10" cy="13" rx="1" ry="1.5"/><ellipse cx="15" cy="15" rx="1" ry="1.5"/></g>`,
-    olive: `<path d="M-9 24Q8 5 8-22M7-5L-6-12M3 6L18 0" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/><path d="M7-14Q-7-17-10-26Q5-25 7-14M8-14Q22-21 24-28Q10-26 8-14M2 5Q-12 6-21-1Q-6-3 2 5M0 11Q13 16 25 7Q10 6 0 11" fill="#c9bda4" stroke="#647d4e" stroke-width="1.6"/><ellipse cx="-9" cy="-7" rx="8" ry="10" transform="rotate(-22 -9 -7)" fill="#93ab6c" stroke="#647d4e" stroke-width="1.6"/><ellipse cx="16" cy="-3" rx="7" ry="9" transform="rotate(24 16 -3)" fill="#647d4e" stroke="#647d4e" stroke-width="1.6"/><ellipse cx="-5" cy="17" rx="8" ry="10" transform="rotate(28 -5 17)" fill="#c9bda4" stroke="#647d4e" stroke-width="1.6"/><g fill="none" stroke="#e5dcc8" stroke-width="2.4" stroke-linecap="round"><path d="M-12-12L-13-7M14-8L12-5M-6 11L-9 15"/></g>`,
-    dates: `<path d="M1-25Q3-14-2-6M1-18L-16-7M1-14L16-5" fill="none" stroke="#c69434" stroke-width="2.4" stroke-linecap="round"/><path d="M1-21Q13-27 22-23Q13-17 1-21Z" fill="#c9bda4" stroke="#647d4e" stroke-width="1.6"/><g stroke="#70501b" stroke-width="1.6"><rect x="-25" y="-9" width="15" height="29" rx="7.5" transform="rotate(20 -17 5)" fill="#a89478"/><rect x="9" y="-7" width="15" height="29" rx="7.5" transform="rotate(-18 16 7)" fill="#a89478"/><rect x="-8" y="-1" width="17" height="29" rx="8.5" fill="#a89478"/></g><path d="M-18-4Q-22 4-20 12M15-1Q18 7 17 14M-3 5Q-5 14-2 21" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/><path d="M3 6Q5 15 2 23" fill="none" stroke="#70501b" stroke-width="1.6" stroke-linecap="round"/>`,
-    pomegranate: `<path d="M-7-15L-11-24L-3-20L1-27L5-20L12-24L8-15Z" fill="#ee806f" stroke="#c25a49" stroke-width="1.6" stroke-linejoin="round"/><path d="M0-17C-14-20-25-9-24 6C-23 22-10 28 1 25C17 29 28 16 25 1C23-12 13-18 0-17Z" fill="#ee806f" stroke="#c25a49" stroke-width="2.4"/><path d="M-18-4Q-17-10-10-11" fill="none" stroke="#c9bda4" stroke-width="3" stroke-linecap="round"/><path d="M-6-6Q11-15 19 0Q26 17 7 20Q-11 18-6-6Z" fill="#e5dcc8" stroke="#c25a49" stroke-width="1.6"/><path d="M4-7L6 16M-4 5L18 5" stroke="#c9bda4" stroke-width="1.6"/><g fill="#c25a49"><ellipse cx="0" cy="0" rx="2.7" ry="3.1"/><ellipse cx="9" cy="-1" rx="2.7" ry="3.1"/><ellipse cx="14" cy="0" rx="2.2" ry="2.8"/><ellipse cx="0" cy="9" rx="2.7" ry="3.1"/><ellipse cx="10" cy="10" rx="2.7" ry="3.1"/><ellipse cx="15" cy="9" rx="2.2" ry="2.8"/></g>`,
-    grapes: `<path d="M0-10Q-3-21 6-27" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/><path d="M0-17L-6-25L-12-22L-22-25L-20-16L-25-10L-16-7L-13 0L-5-7L1-8Z" fill="#93ab6c" stroke="#4e9677" stroke-width="1.6" stroke-linejoin="round"/><path d="M-2-14L-17-19" stroke="#e5dcc8" stroke-width="1.6"/><path d="M2-18Q21-29 20-15Q17-10 13-14" fill="none" stroke="#93ab6c" stroke-width="1.6" stroke-linecap="round"/><g stroke="#6064a0" stroke-width="1.6"><circle cx="-5" cy="-5" r="7" fill="#b49fcf"/><circle cx="8" cy="-5" r="7" fill="#b49fcf"/><circle cx="-12" cy="6" r="7" fill="#b49fcf"/><circle cx="1" cy="7" r="7" fill="#b49fcf"/><circle cx="14" cy="6" r="7" fill="#b49fcf"/><circle cx="-5" cy="17" r="7" fill="#b49fcf"/><circle cx="8" cy="17" r="7" fill="#b49fcf"/><circle cx="1" cy="27" r="6" fill="#b49fcf"/></g><g fill="none" stroke="#e6d6f0" stroke-width="2.4" stroke-linecap="round"><path d="M-7-8L-8-6M-14 3L-15 5M-1 4L-2 6M6 14L5 16M-1 24L-2 26"/></g>`,
-    honeycomb: `<g stroke="#c69434" stroke-width="1.6" stroke-linejoin="round">${[[0,0],[-17.32,0],[17.32,0],[-8.66,-15],[8.66,-15],[-8.66,15],[8.66,15]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M0-10L8.66-5V5L0 10L-8.66 5V-5Z" fill="${i%2?'#f3c955':'#ffe49a'}"/><path d="M0-6L5.2-3V3L0 6L-5.2 3V-3Z" fill="#c69434" stroke="#c69434" stroke-width="1.6"/><path d="M-5-3L0-6L5-3" fill="none" stroke="#ffe49a" stroke-width="1.6"/></g>`).join('')}</g>`,
-    waterdrop: `<path d="M0-28C-4-17-21-6-21 9C-21 24-9 29 0 29C12 29 21 21 21 9C21-6 5-18 0-28Z" fill="#96ecff" stroke="#3a8fc4" stroke-width="2.4"/><path d="M16 2Q22 20 4 25Q-8 28-16 16Q1 25 11 12Q15 7 16 2Z" fill="#62cdf4"/><path d="M-9-6Q-16 3-15 10" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round"/><circle cx="-12" cy="16" r="2" fill="#ccfbef"/>`,
-    mountain: `<path d="M-29 21L-10-13L9 21Z" fill="#c9bda4" stroke="#a89478" stroke-width="1.6" stroke-linejoin="round"/><path d="M-10-13L-6 21H9Z" fill="#a89478"/><path d="M-8 23L12-27L34 23Z" fill="#e5dcc8" stroke="#a89478" stroke-width="1.6" stroke-linejoin="round"/><path d="M12-27L15 23H34Z" fill="#c9bda4"/><path d="M12-27L22-5L15-10L10-3L3-7Z" fill="#fffaf0" stroke="#c9bda4" stroke-width="1.6"/><path d="M-10-13L-3-1L-10-4L-15 2L-18 1Z" fill="#fffaf0"/><path d="M-30 23Q-19 16-8 22Q9 15 31 23Q10 29-13 27Z" fill="#93ab6c"/>`,
-    nest: `<ellipse cy="4" rx="28" ry="10" fill="#a89478" stroke="#a89478" stroke-width="2.4"/><ellipse cy="3" rx="22" ry="7" fill="#a89478"/><g stroke="#a89478" stroke-width="1.6"><path d="M-13-15C-5-15-3-3-6 2Q-14 9-19 1C-22-5-19-15-13-15Z" fill="#e5dcc8"/><path d="M4-20C11-20 16-7 12-1Q6 7-1 0C-5-6-2-20 4-20Z" fill="#e5dcc8"/><path d="M17-11C23-11 27 0 23 5Q18 10 12 4C9-1 12-11 17-11Z" fill="#e5dcc8"/></g><path d="M-28 5Q-20 28 0 27Q21 27 28 5Q3 16-28 5Z" fill="#a89478" stroke="#a89478" stroke-width="2.4"/><path d="M-22 12Q-5 23 21 13M-15 20Q3 26 16 18M-28 5L-6 13M9 10L28 2" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/><path d="M-13 10L-2 23M7 13L19 20" stroke="#a89478" stroke-width="1.6" stroke-linecap="round"/>`,
-    feather: `<path d="M-17 20C-24-1-2-29 13-27C28-23 22-6 10 7Q-2 19-17 20Z" fill="#c9bda4" stroke="#4e9677" stroke-width="1.6"/><path d="M13-26Q18-9 7 5Q-6 15-16 19Q-15 3-2-10Z" fill="#e5dcc8"/><path d="M13-22Q0-2-21 27" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/><path d="M7-13L15-14M0-3L13-4M-6 6L5 7M-2-2L-7-11M-10 8L-16 2" fill="none" stroke="#4e9677" stroke-width="1.6" stroke-linecap="round"/>`,
-    shell: `<path d="M-9 19Q-31 0-27-13Q-26-20-19-17Q-17-27-9-22Q0-33 9-22Q18-27 20-17Q28-20 29-11Q33 2 10 19L8 25H-8Z" fill="#c9bda4" stroke="#a89478" stroke-width="1.6" stroke-linejoin="round"/><path d="M-18-17Q-16 1-6 18M-8-22Q-8-1-2 18M2-25V18M12-21Q12 2 6 18M21-14Q17 4 10 16" fill="none" stroke="#e5dcc8" stroke-width="3" stroke-linecap="round"/><path d="M-9 19H10L8 25H-8Z" fill="#ffa798" stroke="#a89478" stroke-width="1.6" stroke-linejoin="round"/>`,
-    turtle: `<g transform="translate(-2 3)"><path d="M-21 5L-26 9L-20 10Z" fill="#b7e779" stroke="#4e9677" stroke-width="1.6" stroke-linejoin="round"/><g fill="#b7e779" stroke="#4e9677" stroke-width="2.4"><rect x="-17" y="2" width="8" height="13" rx="4"/><rect x="7" y="2" width="8" height="13" rx="4"/></g><circle cx="20" cy="-2" r="7" fill="#b7e779" stroke="#4e9677" stroke-width="2.4"/><circle cx="22" cy="-4" r="2" fill="#4a3620"/><circle cx="22.7" cy="-4.7" r=".7" fill="#fffdf7"/><path d="M21 1Q23 2.5 25 1" fill="none" stroke="#4e9677" stroke-width="1.6" stroke-linecap="round"/><path d="M-22 6Q-22-19 0-19Q20-19 20 6Z" fill="#7fce54" stroke="#4e9677" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8-18Q-12-6-8 5M8-18Q12-6 8 5M-21-4Q0-1 20-4" fill="none" stroke="#4e9677" stroke-width="2.4"/><path d="M-14-11Q-8-16 0-16" fill="none" stroke="#b7e779" stroke-width="3" stroke-linecap="round"/><path d="M-23 6Q-1 11 21 6" fill="none" stroke="#4e9677" stroke-width="4" stroke-linecap="round"/></g>`,
-    snake: `<path d="M-25 20Q-14 12-2 19Q21 29 24 13Q26 3 12-1Q0-6 2-17" fill="none" stroke="#93ab6c" stroke-width="12" data-ribbon stroke-linecap="round"/><path d="M-25 20Q-14 12-2 19Q21 29 24 13Q26 3 12-1Q0-6 2-17" fill="none" stroke="#c9bda4" stroke-width="8" stroke-linecap="round"/><path d="M-10 16L-8 22M3 17L3 24M16 13L22 16M10-4L8 2" stroke="#c4d39b" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="-19" rx="11" ry="9" fill="#c9bda4" stroke="#93ab6c" stroke-width="1.6"/><circle cx="-4" cy="-21" r="2" fill="#647d4e"/><circle cx="4" cy="-21" r="2" fill="#647d4e"/><path d="M-4-15Q0-12 4-15" fill="none" stroke="#c4d39b" stroke-width="1.6" stroke-linecap="round"/>`,
+    camel: `<path d="M-21 4Q-26 7-24 14" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g fill="#c69434" stroke="#4a3620" stroke-width="1.6"><rect x="-17" y="8" width="5" height="17" rx="2"/><rect x="-9" y="9" width="5" height="16" rx="2"/><rect x="2" y="9" width="5" height="16" rx="2"/><rect x="9" y="8" width="5" height="17" rx="2"/></g><path d="M-21 8Q-23-3-14-6Q-8-20 0-8Q5-4 9-5Q11-13 14-17Q17-22 23-20Q27-18 26-14Q25-11 21-12Q18-6 16 4Q15 13 6 13H-15Q-21 13-21 8Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-17 10Q-4 13 12 9" fill="none" stroke="#c69434" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M-11-6Q-7-14-2-8" fill="none" stroke="#ffe49a" stroke-width="3" stroke-linecap="round"/><path d="M18-20L17-25L21-21Z" fill="#c69434" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><circle cx="21" cy="-17" r="2" fill="#4a3620"/><circle cx="21.7" cy="-17.7" r=".7" fill="#fffdf7"/><path d="M23-13Q24.5-12 26-13.5" fill="none" stroke="#70501b" stroke-width="1.6" stroke-linecap="round"/>`,
+    elephant: `<path d="M19 1Q26 3 25 10" fill="none" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"><rect x="-12" y="7" width="8" height="17" rx="3"/><rect x="8" y="7" width="8" height="17" rx="3"/></g><path d="M-12-10Q4-17 16-8Q22-2 20 8Q18 15 8 14H-10Q-16 14-16 6Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-23-2Q-27 8-24 15Q-22 20-17 17" fill="none" stroke="#70501b" stroke-width="8" stroke-linecap="round"/><path d="M-23-2Q-27 8-24 15Q-22 20-17 17" fill="none" stroke="#c9bda4" stroke-width="4" stroke-linecap="round"/><circle cx="-15" cy="-6" r="11" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><path d="M-9-13Q4-17 4-2Q4 9-7 7Q-12 2-9-13Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-6-9Q0-11 0-3Q-1 3-5 2Z" fill="#ffa798"/><path d="M2-9Q10-13 15-8" fill="none" stroke="#e5dcc8" stroke-width="3" stroke-linecap="round"/><circle cx="-18" cy="-8" r="2" fill="#4a3620"/><circle cx="-17.3" cy="-8.7" r=".7" fill="#fffdf7"/><circle cx="-21" cy="-2" r="2.4" fill="#ffa798" opacity=".75"/>`,
+    ant: `<g fill="none" stroke="#8a3a2d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M-3 7L-9 14L-14 15M0 8L0 16L-3 21M3 7L9 14L14 16"/><path d="M14-6Q15-15 21-17M10-7Q8-16 2-18"/></g><ellipse cx="-14" cy="3" rx="10" ry="8" fill="#ee806f" stroke="#4a3620" stroke-width="2.4"/><ellipse cx="0" cy="4" rx="6" ry="5" fill="#ee806f" stroke="#4a3620" stroke-width="2.4"/><circle cx="12" cy="1" r="8" fill="#ee806f" stroke="#4a3620" stroke-width="2.4"/><path d="M-19-1Q-15-4-10-3M7-4Q10-6 13-5" fill="none" stroke="#ffa798" stroke-width="2.4" stroke-linecap="round"/><circle cx="14" cy="0" r="2" fill="#4a3620"/><circle cx="14.7" cy="-0.7" r=".7" fill="#fffdf7"/><path d="M13 4.5Q15 6 17 4.5" fill="none" stroke="#8a3a2d" stroke-width="1.6" stroke-linecap="round"/>`,
+    spider: `<g fill="none" stroke="#6064a0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(k=>`<g transform="scale(${k} 1)"><path d="M6-3L18-16L19-24M9 0L25-8L29-17M10 4L26 4L31-2M8 7L22 15L26 23"/></g>`).join('')}</g><ellipse cy="9" rx="14" ry="16" fill="#b49fcf" stroke="#4a3620" stroke-width="2.4"/><path d="M-8 4Q-9 15 0 19" fill="none" stroke="#e6d6f0" stroke-width="3" stroke-linecap="round"/><circle cy="-7" r="11" fill="#b49fcf" stroke="#4a3620" stroke-width="2.4"/><g fill="#fffaf0"><ellipse cx="-4" cy="-9" rx="3.5" ry="4.5"/><ellipse cx="4" cy="-9" rx="3.5" ry="4.5"/></g><g fill="#4a4d84"><circle cx="-3" cy="-8" r="2"/><circle cx="5" cy="-8" r="2"/></g><path d="M-3-2Q0 1 3-2" fill="none" stroke="#6064a0" stroke-width="1.6" stroke-linecap="round"/>`,
+    crow: `<path d="M-15 9L-28 6L-24 18L-10 16" fill="#a89478" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-18 7Q-16-6-1-7Q0-22 13-21Q27-18 22-6Q22 13 7 18Q-13 22-18 7Z" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><path d="M-13 2Q-3-5 8 3Q3 15-9 12Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><path d="M22-14L32-9L22-6Z" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><circle cx="15" cy="-13" r="3" fill="#e5dcc8"/><circle cx="16" cy="-13" r="1.6" fill="#2f5c46"/><path d="M0 18L-1 24H-6M10 17L10 23H6" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/>`,
+    hoopoe: `<path d="M-12 6L-26 11L-22 18L-10 12Z" fill="#4a3620"/><path d="M-21 11L-19 16" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/><path d="M-2 14V23M4 14V23" stroke="#70501b" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(8 -13) rotate(-62)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#4a3620" stroke-width="2.4"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(-36)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#4a3620" stroke-width="2.4"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(-10)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#4a3620" stroke-width="2.4"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><g transform="translate(8 -13) rotate(16)"><ellipse cy="-7" rx="3" ry="7" fill="#e8743c" stroke="#4a3620" stroke-width="2.4"/><circle cy="-13" r="2.4" fill="#4a3620"/></g><path d="M-14 6Q-12-8 2-8Q14-8 14 4Q14 16 0 16Q-12 16-14 6Z" fill="#ffa06e" stroke="#4a3620" stroke-width="2.4"/><path d="M-12 4Q-2-2 8 6Q2 14-8 12Z" fill="#fffdf7" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8 4L-6 12M-3 2L-1 13M3 3L4 11" stroke="#4a3620" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="-8" r="7" fill="#ffa06e" stroke="#4a3620" stroke-width="2.4"/><path d="M16-8Q22-6 27-1" fill="none" stroke="#4a3620" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="-9" r="2" fill="#4a3620"/><circle cx="12.7" cy="-9.7" r=".7" fill="#fffdf7"/><circle cx="8" cy="-4" r="2" fill="#ffa798" opacity=".8"/>`,
+    whale: `<path d="M-14 4Q-22 2-26-8Q-18-10-15-3Q-15-12-8-13Q-8-4-12 4" fill="#62cdf4" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-16 4Q-14-12 4-12Q24-12 24 4Q24 18 4 18Q-14 18-16 4Z" fill="#62cdf4" stroke="#4a3620" stroke-width="2.4"/><path d="M-11 10Q4 18 21 9Q17 17 4 17Q-6 17-11 10Z" fill="#ccfbef"/><path d="M-6-7Q2-11 10-10" fill="none" stroke="#96ecff" stroke-width="3" stroke-linecap="round"/><path d="M1 7Q5 14 10 8Z" fill="#3a8fc4" opacity=".55"/><circle cx="14" cy="0" r="2" fill="#4a3620"/><circle cx="14.7" cy="-0.7" r=".7" fill="#fffdf7"/><circle cx="18" cy="5" r="2.4" fill="#ffa798" opacity=".75"/><path d="M16 9Q19 10.5 22 8" fill="none" stroke="#3a8fc4" stroke-width="1.6" stroke-linecap="round"/><path d="M6-13Q3-20-1-22M6-13Q9-20 13-22M6-13V-24" fill="none" stroke="#96ecff" stroke-width="3" stroke-linecap="round"/>`,
+    fig: `<path d="M-6-12Q-5-20 0-24" fill="none" stroke="#70501b" stroke-width="3" stroke-linecap="round"/><path d="M-5-15Q-23-15-20-25Q-8-28-5-15Z" fill="#4e9677" stroke="#4a3620" stroke-width="2.4"/><path d="M-8-14C-8-3-24 1-21 14Q-19 25-5 24Q9 24 12 12C15-1-2-4-2-14Z" fill="#b49fcf" stroke="#4a3620" stroke-width="2.4"/><path d="M-18 8Q-21 19-8 21" fill="none" stroke="#6064a0" stroke-width="4" stroke-linecap="round"/><path d="M-12 0L-15 5" stroke="#e6d6f0" stroke-width="3" stroke-linecap="round"/><path d="M13-10Q11-5 5 3Q-4 18 13 23Q30 18 22 3Q15-5 16-10Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M14-2Q12 2 9 7Q3 17 14 18Q24 16 19 7Z" fill="#ffa798"/><g fill="#ffe49a"><ellipse cx="12" cy="7" rx="1" ry="1.5"/><ellipse cx="17" cy="10" rx="1" ry="1.5"/><ellipse cx="10" cy="13" rx="1" ry="1.5"/><ellipse cx="15" cy="15" rx="1" ry="1.5"/></g>`,
+    olive: `<path d="M-9 24Q8 5 8-22M7-5L-6-12M3 6L18 0" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/><path d="M7-14Q-7-17-10-26Q5-25 7-14M8-14Q22-21 24-28Q10-26 8-14M2 5Q-12 6-21-1Q-6-3 2 5M0 11Q13 16 25 7Q10 6 0 11" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><ellipse cx="-9" cy="-7" rx="8" ry="10" transform="rotate(-22 -9 -7)" fill="#93ab6c" stroke="#4a3620" stroke-width="2.4"/><ellipse cx="16" cy="-3" rx="7" ry="9" transform="rotate(24 16 -3)" fill="#4a3620" stroke="#4a3620" stroke-width="2.4"/><ellipse cx="-5" cy="17" rx="8" ry="10" transform="rotate(28 -5 17)" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><g fill="none" stroke="#e5dcc8" stroke-width="2.4" stroke-linecap="round"><path d="M-12-12L-13-7M14-8L12-5M-6 11L-9 15"/></g>`,
+    dates: `<path d="M1-25Q3-14-2-6M1-18L-16-7M1-14L16-5" fill="none" stroke="#c69434" stroke-width="2.4" stroke-linecap="round"/><path d="M1-21Q13-27 22-23Q13-17 1-21Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><g stroke="#70501b" stroke-width="1.6"><rect x="-25" y="-9" width="15" height="29" rx="7.5" transform="rotate(20 -17 5)" fill="#a89478"/><rect x="9" y="-7" width="15" height="29" rx="7.5" transform="rotate(-18 16 7)" fill="#a89478"/><rect x="-8" y="-1" width="17" height="29" rx="8.5" fill="#a89478"/></g><path d="M-18-4Q-22 4-20 12M15-1Q18 7 17 14M-3 5Q-5 14-2 21" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/><path d="M3 6Q5 15 2 23" fill="none" stroke="#70501b" stroke-width="1.6" stroke-linecap="round"/>`,
+    pomegranate: `<path d="M-7-15L-11-24L-3-20L1-27L5-20L12-24L8-15Z" fill="#ee806f" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M0-17C-14-20-25-9-24 6C-23 22-10 28 1 25C17 29 28 16 25 1C23-12 13-18 0-17Z" fill="#ee806f" stroke="#4a3620" stroke-width="2.4"/><path d="M-18-4Q-17-10-10-11" fill="none" stroke="#c9bda4" stroke-width="3" stroke-linecap="round"/><path d="M-6-6Q11-15 19 0Q26 17 7 20Q-11 18-6-6Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4"/><path d="M4-7L6 16M-4 5L18 5" stroke="#c9bda4" stroke-width="1.6"/><g fill="#c25a49"><ellipse cx="0" cy="0" rx="2.7" ry="3.1"/><ellipse cx="9" cy="-1" rx="2.7" ry="3.1"/><ellipse cx="14" cy="0" rx="2.2" ry="2.8"/><ellipse cx="0" cy="9" rx="2.7" ry="3.1"/><ellipse cx="10" cy="10" rx="2.7" ry="3.1"/><ellipse cx="15" cy="9" rx="2.2" ry="2.8"/></g>`,
+    grapes: `<path d="M0-10Q-3-21 6-27" fill="none" stroke="#a89478" stroke-width="2.4" stroke-linecap="round"/><path d="M0-17L-6-25L-12-22L-22-25L-20-16L-25-10L-16-7L-13 0L-5-7L1-8Z" fill="#93ab6c" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-2-14L-17-19" stroke="#e5dcc8" stroke-width="1.6"/><path d="M2-18Q21-29 20-15Q17-10 13-14" fill="none" stroke="#93ab6c" stroke-width="1.6" stroke-linecap="round"/><g stroke="#6064a0" stroke-width="1.6"><circle cx="-5" cy="-5" r="7" fill="#b49fcf"/><circle cx="8" cy="-5" r="7" fill="#b49fcf"/><circle cx="-12" cy="6" r="7" fill="#b49fcf"/><circle cx="1" cy="7" r="7" fill="#b49fcf"/><circle cx="14" cy="6" r="7" fill="#b49fcf"/><circle cx="-5" cy="17" r="7" fill="#b49fcf"/><circle cx="8" cy="17" r="7" fill="#b49fcf"/><circle cx="1" cy="27" r="6" fill="#b49fcf"/></g><g fill="none" stroke="#e6d6f0" stroke-width="2.4" stroke-linecap="round"><path d="M-7-8L-8-6M-14 3L-15 5M-1 4L-2 6M6 14L5 16M-1 24L-2 26"/></g>`,
+    honeycomb: `<g stroke="#c69434" stroke-width="1.6" stroke-linejoin="round">${[[0,0],[-17.32,0],[17.32,0],[-8.66,-15],[8.66,-15],[-8.66,15],[8.66,15]].map(([x,y],i)=>`<g transform="translate(${x} ${y})"><path d="M0-10L8.66-5V5L0 10L-8.66 5V-5Z" fill="${i%2?'#f3c955':'#ffe49a'}"/><path d="M0-6L5.2-3V3L0 6L-5.2 3V-3Z" fill="#c69434" stroke="#70501b" stroke-width="2.4"/><path d="M-5-3L0-6L5-3" fill="none" stroke="#ffe49a" stroke-width="1.6"/></g>`).join('')}</g>`,
+    waterdrop: `<path d="M0-28C-4-17-21-6-21 9C-21 24-9 29 0 29C12 29 21 21 21 9C21-6 5-18 0-28Z" fill="#96ecff" stroke="#4a3620" stroke-width="2.4"/><path d="M16 2Q22 20 4 25Q-8 28-16 16Q1 25 11 12Q15 7 16 2Z" fill="#62cdf4"/><path d="M-9-6Q-16 3-15 10" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round"/><circle cx="-12" cy="16" r="2" fill="#ccfbef"/>`,
+    mountain: `<path d="M-29 21L-10-13L9 21Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-10-13L-6 21H9Z" fill="#a89478"/><path d="M-8 23L12-27L34 23Z" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M12-27L15 23H34Z" fill="#c9bda4"/><path d="M12-27L22-5L15-10L10-3L3-7Z" fill="#fffaf0" stroke="#4a3620" stroke-width="2.4"/><path d="M-10-13L-3-1L-10-4L-15 2L-18 1Z" fill="#fffaf0"/><path d="M-30 23Q-19 16-8 22Q9 15 31 23Q10 29-13 27Z" fill="#93ab6c"/>`,
+    nest: `<ellipse cy="4" rx="28" ry="10" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><ellipse cy="3" rx="22" ry="7" fill="#a89478"/><g stroke="#a89478" stroke-width="1.6"><path d="M-13-15C-5-15-3-3-6 2Q-14 9-19 1C-22-5-19-15-13-15Z" fill="#e5dcc8"/><path d="M4-20C11-20 16-7 12-1Q6 7-1 0C-5-6-2-20 4-20Z" fill="#e5dcc8"/><path d="M17-11C23-11 27 0 23 5Q18 10 12 4C9-1 12-11 17-11Z" fill="#e5dcc8"/></g><path d="M-28 5Q-20 28 0 27Q21 27 28 5Q3 16-28 5Z" fill="#a89478" stroke="#4a3620" stroke-width="2.4"/><path d="M-22 12Q-5 23 21 13M-15 20Q3 26 16 18M-28 5L-6 13M9 10L28 2" fill="none" stroke="#c9bda4" stroke-width="2.4" stroke-linecap="round"/><path d="M-13 10L-2 23M7 13L19 20" stroke="#a89478" stroke-width="1.6" stroke-linecap="round"/>`,
+    feather: `<path d="M-17 20C-24-1-2-29 13-27C28-23 22-6 10 7Q-2 19-17 20Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4"/><path d="M13-26Q18-9 7 5Q-6 15-16 19Q-15 3-2-10Z" fill="#e5dcc8"/><path d="M13-22Q0-2-21 27" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/><path d="M7-13L15-14M0-3L13-4M-6 6L5 7M-2-2L-7-11M-10 8L-16 2" fill="none" stroke="#4e9677" stroke-width="1.6" stroke-linecap="round"/>`,
+    shell: `<path d="M-9 19Q-31 0-27-13Q-26-20-19-17Q-17-27-9-22Q0-33 9-22Q18-27 20-17Q28-20 29-11Q33 2 10 19L8 25H-8Z" fill="#c9bda4" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-18-17Q-16 1-6 18M-8-22Q-8-1-2 18M2-25V18M12-21Q12 2 6 18M21-14Q17 4 10 16" fill="none" stroke="#e5dcc8" stroke-width="3" stroke-linecap="round"/><path d="M-9 19H10L8 25H-8Z" fill="#ffa798" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/>`,
+    turtle: `<g transform="translate(-2 3)"><path d="M-21 5L-26 9L-20 10Z" fill="#b7e779" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><g fill="#b7e779" stroke="#4a3620" stroke-width="2.4"><rect x="-17" y="2" width="8" height="13" rx="4"/><rect x="7" y="2" width="8" height="13" rx="4"/></g><circle cx="20" cy="-2" r="7" fill="#b7e779" stroke="#4a3620" stroke-width="2.4"/><circle cx="22" cy="-4" r="2" fill="#4a3620"/><circle cx="22.7" cy="-4.7" r=".7" fill="#fffdf7"/><path d="M21 1Q23 2.5 25 1" fill="none" stroke="#4e9677" stroke-width="1.6" stroke-linecap="round"/><path d="M-22 6Q-22-19 0-19Q20-19 20 6Z" fill="#7fce54" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/><path d="M-8-18Q-12-6-8 5M8-18Q12-6 8 5M-21-4Q0-1 20-4" fill="none" stroke="#4e9677" stroke-width="2.4"/><path d="M-14-11Q-8-16 0-16" fill="none" stroke="#b7e779" stroke-width="3" stroke-linecap="round"/><path d="M-23 6Q-1 11 21 6" fill="none" stroke="#4e9677" stroke-width="4" stroke-linecap="round"/></g>`,
+    snake: `<path d="M-25 20Q-14 12-2 19Q21 29 24 13Q26 3 12-1Q0-6 2-17" fill="none" stroke="#4a3620" stroke-width="12" data-ribbon stroke-linecap="round"/><path d="M-25 20Q-14 12-2 19Q21 29 24 13Q26 3 12-1Q0-6 2-17" fill="none" stroke="#7fce54" stroke-width="8" stroke-linecap="round"/><path d="M-10 16L-8 22M3 17L3 24M16 13L22 16M10-4L8 2" stroke="#b7e779" stroke-width="3" stroke-linecap="round"/><ellipse cx="0" cy="-19" rx="11" ry="9" fill="#7fce54" stroke="#4a3620" stroke-width="2.4"/><circle cx="-4" cy="-21" r="2" fill="#4a3620"/><circle cx="4" cy="-21" r="2" fill="#4a3620"/><path d="M-4-15Q0-12 4-15" fill="none" stroke="#b7e779" stroke-width="1.6" stroke-linecap="round"/>`,
   };
 
   ns.LETTERS_STICKERS = Object.keys(STICKER_ART).map((id) => ({ id }));
@@ -1520,15 +1606,13 @@
   }
 
   function stickerPack({ size = 120 } = {}) {
-    const id = gradId();
     return `
     <svg viewBox="-44 -52 88 104" width="${size}" height="${size * 1.18}" aria-hidden="true">
-      <defs>${bodyGrad(id, 272, 68, 60)}</defs>
       <g class="art-pack">
-        <rect x="-34" y="-38" width="68" height="84" rx="14" fill="hsl(272 55% 40%)"/>
-        <rect x="-34" y="-42" width="68" height="84" rx="14" fill="url(#${id})"/>
-        <path d="M-34 -18 Q0 -4 34 -18 L34 -42 Q34 -42 22 -42 L-22 -42 Q-34 -42 -34 -42 Z" fill="hsl(272 72% 74%)"/>
-        <g transform="scale(0.7) translate(0 8)" fill="#f3c955"><path d="M0 -22 L6 -6 L23 -5 L9 6 L14 22 L0 13 L-14 22 L-9 6 L-23 -5 L-6 -6 Z" stroke="${GOLD.mid}" stroke-width="3"/></g>
+        <rect x="-34" y="-38" width="68" height="84" rx="14" fill="#70501b"/>
+        <rect x="-34" y="-42" width="68" height="84" rx="14" fill="#b49fcf" stroke="#4a3620" stroke-width="3"/>
+        <path d="M-34 -18Q0 -4 34 -18V-28Q34 -42 20 -42H-20Q-34 -42 -34 -28Z" fill="#e6d6f0"/><path d="M-34 -18Q0 -4 34 -18" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="-34" y="-42" width="68" height="84" rx="14" fill="none" stroke="${INK}" stroke-width="3"/>
+        <g transform="scale(0.7) translate(0 8)" fill="#f3c955"><path d="M0 -22 L6 -6 L23 -5 L9 6 L14 22 L0 13 L-14 22 L-9 6 L-23 -5 L-6 -6 Z" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>
         <path d="M-24 -29H24M-23 32H23" fill="none" stroke="#fffdf7" stroke-width="2.4" stroke-dasharray="3 5" opacity=".65"/>
         <path d="M-27 -15V23Q-27 31 -21 32" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" opacity=".3"/>
         <path d="M21 42L34 29L34 33Q34 42 21 42" fill="#e6d6f0"/>
@@ -1548,9 +1632,8 @@
     glints: { colors: ["#ffe49a", "#fffdf7", "#f3c955"], shape: () => "is-glint", count: 12, fall: -10 },
   };
   function confetti(x, y, golden, material = "petals") {
-    // Perf: on a fast correct-streak bursts can stack up; two at once is
-    // plenty of party, three is a frame drop on tablets.
-    if (document.querySelectorAll(".lg-confetti-layer").length >= 2) return;
+    // One small response at the action, then rest. Repeated taps cannot stack showers.
+    if (document.querySelectorAll(".lg-confetti-layer").length >= 1) return;
     const layer = document.createElement("div");
     layer.className = "lg-confetti-layer";
     layer.style.left = `${x}px`;
@@ -1559,7 +1642,7 @@
     const colors = golden
       ? ["#f3c955", "#ffe49a", "#ee806f", "#62cdf4", "#fffdf7"]
       : kind.colors;
-    const count = golden ? 26 : kind.count;
+    const count = golden ? 14 : Math.min(8, kind.count);
     if (kind?.ring) {
       const ring = document.createElement("b");
       ring.className = "lg-burst-ring";
@@ -1568,10 +1651,10 @@
     for (let i = 0; i < count; i += 1) {
       const p = document.createElement("i");
       const angle = (Math.PI * 2 * i) / count + Math.random() * 0.7;
-      const dist = golden ? 70 + Math.random() * 130 : 46 + Math.random() * 64;
+      const dist = golden ? 36 + Math.random() * 54 : 22 + Math.random() * 32;
       p.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
       p.style.setProperty("--dy", `${Math.sin(angle) * dist * (golden ? 1 : 0.7) - (golden ? 40 : 0) + (golden ? 0 : kind.fall)}px`);
-      p.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
+      p.style.setProperty("--rot", `${Math.random() * 120 - 60}deg`);
       p.style.background = colors[i % colors.length];
       const shape = golden ? (i % 3 === 0 ? "is-round" : "") : kind.shape(i);
       if (shape) p.classList.add(shape);
@@ -1583,8 +1666,8 @@
   }
 
   ns.LettersArt = {
-    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
+    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, season, seasonLayer, dayPhase, PHASES, mapStop,
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
-    inkShift, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
+    inkShift, inkBox, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };
 })(window.MiftahGame || (window.MiftahGame = {}));
