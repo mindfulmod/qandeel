@@ -4406,6 +4406,7 @@
       const last = s.gameIndex === s.world.games.length - 1;
       return {
         review, reviewByEar: !!review && !gentle && seen(review).unaided && this.canSpeak(review),
+        close: last && !gentle,
         byEar: last && !gentle ? [...(s.matchedIds || [])].filter(id => !s.supportedItemIds?.includes(id)) : [],
       };
     }

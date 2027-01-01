@@ -73,6 +73,33 @@
     return rounds;
   }
 
+  // A chapter's last game ends on one closer look (2027-01-01): a letter the
+  // child has matched, beside its look-alike, with the letter in view. Only the
+  // dots tell them apart. Which letter is settled when its turn comes, so what
+  // went well in this very game counts. If every letter still needed help, it
+  // is one more easy pair. A shortened game has no closer look.
+  function lookClosely(ctx, rounds) {
+    const L = ns.LettersLearning;
+    if (!ctx.chapterLook?.close || !L?.lookAlike || (ctx.rounds || 0) < 4) return rounds;
+    const asked = rounds.filter(r => !r.review), pool = [...(ctx.items || []), ...(ctx.extraItems || [])];
+    // A chapter of three letters asks one twice: the closer look takes that place.
+    const final = asked[asked.length - 1], again = !!final && asked.slice(0, -1).some(r => r.target.id === final.target.id);
+    const kept = again ? rounds.filter(r => r !== final) : rounds;
+    const choices = shuffle(ctx.items || []).filter(item => item.id !== kept[kept.length - 1]?.target.id)
+      .map(target => ({ target, other: shuffle(pool).find(i => L.lookAlike(target, i)), calm: shuffle(pool).find(i => L.looksDifferent(target, i)) }))
+      .filter(c => c.other && c.calm);
+    if (!choices.length) return rounds;
+    const settle = (round) => {
+      const wins = c => L.sightWins(ctx.strength || ns.LettersStrength, c.target.id);
+      const best = choices.slice().sort((a, b) => wins(b) - wins(a))[0], easy = !wins(best) || !!ctx.easing?.();
+      round.target = best.target;
+      round.calm = best.calm;
+      round.options = shuffle([best.target, easy ? best.calm : best.other]);
+    };
+    return [...kept, { target: choices[0].target, options: [choices[0].target, choices[0].calm], choiceCount: 2,
+      promptMode: "match", skill: "letter-name", movement: "still", tier: 0, close: true, settle }];
+  }
+
   // Pick the round's targets and, for each, distractors with different ids.
   // ctx.level (stars already earned on this world) scales the challenge:
   // seasoned replayers face one extra distractor — adaptive, Brain Age style.
@@ -80,7 +107,7 @@
     if (!ctx.items || !ctx.items.length || !(ctx.rounds > 0)) return [];
     const planned = ns.LettersLearning?.planRounds?.(ctx);
     if (Array.isArray(planned) && planned.length) {
-      return lookBack(ctx, planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length));
+      return lookClosely(ctx, lookBack(ctx, planned.filter((round) => round?.target && Array.isArray(round.options) && round.options.length)));
     }
     const pool = shuffle(ctx.items);
     const targets = pool.slice(0, ctx.rounds);
@@ -107,11 +134,13 @@
     // Support carries between activities in this visit. Only ease a prepared
     // round; a correct tap never increases the next round's demand mid-game.
     // A hard patch (2026-12-31) eases every round still to come the same way.
-    if (ctx.supportedItemIds?.includes(round.target.id) || ctx.easing?.()) {
+    if (round.settle) { round.settle(round); round.settle = null; }
+    else if (ctx.supportedItemIds?.includes(round.target.id) || ctx.easing?.()) {
       round.promptMode = "match";
       round.movement = "still";
       const other = round.options.find(item => item.id !== round.target.id);
-      round.options = round.options.filter(item => item.id === round.target.id || item === other);
+      round.options = round.options.filter(item => item.id === round.target.id || item === other)
+        .map(item => round.calm && !round.comeback && item === other ? round.calm : item);
     }
     ctx.setPrompt(round.target, {
       promptMode: round.promptMode || "match",
@@ -138,7 +167,7 @@
     const round = { ...missed, options: shuffle([missed.target, selected]), choiceCount: 2,
       promptMode: "match", movement: "still", comeback: true };
     for (let i = rounds.length - 1; i > index + 1; i -= 1) {
-      if (!rounds.slice(0, i).some(r => r.target.id === rounds[i].target.id)) continue;
+      if (rounds[i].close || !rounds.slice(0, i).some(r => r.target.id === rounds[i].target.id)) continue;
       rounds[i] = round;
       return true;
     }
