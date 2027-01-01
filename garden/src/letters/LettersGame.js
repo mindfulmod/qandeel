@@ -4058,10 +4058,32 @@
       return pair.every((card) => this.canSpeak(card)) ? pair : null;
     }
 
-    renderQuickFind(pair, then) {
+    // Two look-alikes are never asked side by side seconds after they are met
+    // (2027-01-01): preschoolers learned such letters in half the tries when
+    // they first stood beside one that looks different. Each new letter then
+    // gets its own question; the look-alikes meet later, in the chapter games.
+    quickFindSets(s, pair) {
+      const L = ns.LettersLearning;
+      if (!L?.lookAlike?.(pair[0], pair[1])) return [pair];
+      const n = s.meetIndex, met = s.world.meet;
+      // In a chapter of three the last pair holds only one letter not yet asked.
+      const fresh = n % 2 ? pair.slice(1) : pair;
+      const shuffled = (list) => list.map((card) => [Math.random(), card]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+      const others = [...shuffled(met.slice(0, n - 2)), ...shuffled(s.extraItems || [])].filter((card) => this.canSpeak(card));
+      const sets = [];
+      for (const card of fresh) {
+        const fits = others.filter((other) => L.looksDifferent(card, other));
+        const other = fits.find((o) => !sets.some((set) => set[1] === o)) || fits[0];
+        if (other) sets.push([card, other]);
+      }
+      return sets;
+    }
+
+    // `more`: the sets still to come. With it, only the new letter is asked.
+    renderQuickFind(pair, then, more = null) {
       const s = this.session;
       const mixed = (list) => (Math.random() < 0.5 ? list.slice() : list.slice().reverse());
-      const shown = mixed(pair), asks = mixed(pair);
+      const shown = mixed(pair), asks = more ? pair.slice(0, 1) : mixed(pair);
       const el = this.screen(
         "lg-meet",
         `${this.topBar()}
@@ -4115,6 +4137,7 @@
         this.say(asks[turn]);
         turn += 1;
         if (turn < asks.length) return void setTimeout(() => { if (live()) begin(); }, 1700);
+        if (more?.length) return void setTimeout(() => { if (live()) this.renderQuickFind(more[0], then, more.slice(1)); }, 1700);
         const next = el.querySelector(".meet-next");
         next.hidden = false;
         next.classList.add("is-arriving");
@@ -4285,8 +4308,9 @@
         if (isReplay) return this.startGame();
         s.meetIndex += 1;
         const go = () => (s.meetIndex >= s.world.meet.length ? this.startGame() : this.renderMeet());
-        const pair = this.quickFindPair(s);
-        if (pair) this.renderQuickFind(pair, go);
+        const pair = this.quickFindPair(s), sets = pair ? this.quickFindSets(s, pair) : [];
+        if (sets[0] === pair && pair) this.renderQuickFind(pair, go);
+        else if (sets.length) this.renderQuickFind(sets[0], go, sets.slice(1));
         else go();
       });
 

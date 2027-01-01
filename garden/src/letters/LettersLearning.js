@@ -255,6 +255,14 @@
   }
 
   const dotFamilies = ["بتث", "جحخ", "دذ", "رز", "سش", "صض", "طظ", "عغ"];
+  // Letters a beginner can take for each other. `lookAlike` is one body with
+  // other dots; `looksDifferent` also keeps near shapes apart (2027-01-01).
+  const alikeFamilies = [...dotFamilies, "فق"];
+  const nearFamilies = ["بتثن", "جحخعغ", "دذرز", "سشصض", "صضطظ", "فقو"];
+  const together = (families, a, b) => !!a && !!b && a !== b && Array.from(a).length === 1 && Array.from(b).length === 1
+    && families.some(f => f.includes(a) && f.includes(b));
+  const lookAlike = (a, b) => together(alikeFamilies, a?.display, b?.display);
+  const looksDifferent = (a, b) => !!a && !!b && a.display !== b.display && !together(nearFamilies, a.display, b.display);
   function contrast(target, selected) {
     if (!target || !selected || (target.id || target.display) === (selected.id || selected.display)) return null;
     const a = target.display, b = selected.display;
@@ -264,5 +272,5 @@
     return "shape";
   }
 
-  ns.LettersLearning = { LearningSession, evidenceTypes: Array.from(TYPES), skillFor, profile, planRounds, matchingProfile, assemblyProfile, contrast };
+  ns.LettersLearning = { LearningSession, evidenceTypes: Array.from(TYPES), skillFor, profile, planRounds, matchingProfile, assemblyProfile, contrast, lookAlike, looksDifferent };
 })(window.MiftahGame || (window.MiftahGame = {}));
