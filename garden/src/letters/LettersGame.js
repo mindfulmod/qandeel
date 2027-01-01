@@ -1209,6 +1209,8 @@
       // A special day brings its own find first (once): Ramadan, then Eid.
       const special = { ramadan: "fanous", "eid-fitr": "crescent", "eid-adha": "crescent" }[Art.season?.()];
       if (special && !f.owned.includes(special)) return special;
+      // Eid's waits about a week for a child who was away, like its moon pin.
+      if (Art.giftSeason?.() && !f.owned.includes("crescent")) return "crescent";
       const left = ids.filter((id) => !f.owned.includes(id));
       if (!left.length) return null;
       if (!f.pending || !left.includes(f.pending)) { f.pending = left[Math.floor(Math.random() * left.length)]; this.saveJSON(FINDS_KEY, f); }

@@ -30,3 +30,16 @@ test("the flags themselves keep to Eid, and both days share one yearly tag", () 
   assert.equal(Art.hijri(day(2027, 5, 16)).year, Art.hijri(day(2027, 5, 26)).year);
   assert.match(read("src/letters/LettersGame.js"), /const kind = Art\.giftSeason\?\.\(\);\n\s*if \(!kind \|\| !this\.pet\) return;/);
 });
+test("the crescent treasure on the path waits just as long, once, and the lantern keeps to Ramadan", () => {
+  const body = read("src/letters/LettersGame.js").match(/\n    todaysFind\(\) \{[\s\S]*?\n    \}/)[0];
+  const find = (owned, ...d) => vm.runInNewContext(`({${body}})`, { Math, FINDS_KEY: "", todayStr: () => "today",
+    Art: { season: () => Art.season(day(...d)), giftSeason: () => Art.giftSeason(day(...d)) } })
+    .todaysFind.call({ pet: {}, treasureIds: () => ["shell"], findsState: () => ({ owned, day: "", pending: null }), saveJSON() {} });
+  assert.equal(find([], 2027, 3, 8), "fanous");
+  assert.equal(find([], 2027, 3, 9), "crescent");
+  assert.equal(find([], 2027, 3, 18), "crescent", "the last day of grace");
+  assert.equal(find(["crescent"], 2027, 3, 18), "shell", "found once only");
+  assert.equal(find([], 2027, 3, 19), "shell");
+  assert.equal(find([], 2027, 5, 26), "crescent");
+  assert.equal(find([], 2027, 5, 27), "shell");
+});
