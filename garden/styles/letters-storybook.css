@@ -434,6 +434,11 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app .lg-friends-garden .sg-meadow::before { top: auto; bottom: 0; height: 100%; opacity: 1; background: radial-gradient(ellipse at 50% 100%, #7fce54 0 70%, transparent 71%) -10% 62% / 58% 34px no-repeat, radial-gradient(ellipse at 50% 100%, #7fce54 0 70%, transparent 71%) 105% 60% / 70% 28px no-repeat, linear-gradient(#b7e779, #b7e779) 0 100% / 100% 50% no-repeat; }
 .lg-app.lg-app[data-garden-phase="night"] .lg-friends-garden .sg-meadow::before { background: radial-gradient(ellipse at 50% 100%, #2f5c46 0 70%, transparent 71%) -10% 62% / 58% 34px no-repeat, radial-gradient(ellipse at 50% 100%, #2f5c46 0 70%, transparent 71%) 105% 60% / 70% 28px no-repeat, linear-gradient(#4e9677, #4e9677) 0 100% / 100% 50% no-repeat; }
 
+/* The pet's colours are flat paint, the very colour the pet turns. */
+.lg-app.lg-app.lg-app .hatch-hue { background: hsl(var(--h) 72% 62%); box-shadow: 0 4px 0 var(--sb-ink); }
+.lg-app.lg-app.lg-app .hatch-hue::before { display: none; }
+.lg-app.lg-app.lg-app .hatch-hue:active { box-shadow: 0 1px 0 var(--sb-ink); }
+
 /* ---------- the village answers the finger at once ---------- */
 .lg-app.lg-app .vg-spot .vg-spot-in { transition: translate var(--lg-t-quick) var(--lg-spring); }
 .lg-app.lg-app .vg-spot:active .vg-spot-in { translate: 0 5px; transition: translate var(--lg-t-tick) var(--lg-out); }
