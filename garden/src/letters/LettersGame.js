@@ -929,22 +929,28 @@
     // Tap the pet, and it recites something the child has taught it — the
     // child's own progress, spoken back by their creature.
     petRecite(bubbleEl) {
-      // The bubble carries its own backing art, so only the glyph inside gets
-      // the optical-centering nudge — never the bubble itself.
-      const setBubble = (text) => {
-        if (!bubbleEl) return;
-        const s = Art.inkShift(text, 26, false);
-        bubbleEl.innerHTML = `<span style="display:inline-block; transform:translate(${s.dx.toFixed(1)}px, ${s.htmlDy.toFixed(1)}px)">${text}</span>`;
-      };
       const known = this.petKnowledge();
       if (!known.length) {
         this.sound.play("click");
-        setBubble("؟");
+        if (bubbleEl) this.petBubble(bubbleEl, "؟");
         return;
       }
-      const letter = known[Math.floor(Math.random() * known.length)];
-      setBubble(letter.char);
+      this.petSays(known[Math.floor(Math.random() * known.length)], bubbleEl);
+    }
+
+    petSays(letter, bubbleEl) {
+      if (bubbleEl) { this.petBubble(bubbleEl, letter.char); bubbleEl.hidden = false; }
       this.say({ display: letter.char, speak: letter.arName });
+    }
+
+    petBubble(bubbleEl, text) {
+      // The bubble carries its own backing art, so only the glyph inside gets
+      // the optical-centering nudge — never the bubble itself. The nudge is in
+      // em and the pet's width is passed on, so the styles can size the bubble.
+      const s = Art.inkShift(text, 26, false), em = (px) => `${(px / 26).toFixed(3)}em`;
+      const wide = bubbleEl.parentElement?.querySelector?.("svg")?.getBoundingClientRect().width;
+      if (wide > 0) bubbleEl.style.setProperty("--pet-w", `${Math.round(wide)}px`);
+      bubbleEl.innerHTML = `<span style="display:inline-block; transform:translate(${em(s.dx)}, ${em(s.htmlDy)})">${text}</span>`;
     }
 
     // First visit: hatch the pet. Three taps crack the egg, then the child
