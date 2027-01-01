@@ -1781,15 +1781,14 @@
       if (gave) this.saveJSON("quran-trainer:letters:pet", this.pet);
     }
 
-    performTrick(el, id, rig) {
-      const pet = el.querySelector(".pet-big");
+    performTrick(el, id, rig, pet = el.querySelector(".pet-big")) {
       if (!pet) return;
       pet.classList.remove(...PET_TRICKS.map(tr => `does-${tr.id}`));
       void pet.offsetWidth;
       if (!this.prefersReducedMotion()) pet.classList.add(`does-${id}`);
       this.sound.voice?.(this.pet?.species);
       this.sound.play({ spin: "glow", hop: "boing", sway: "tryon", sing: "chime", stretch: "creak", juggle: "pop", roll: "thud" }[id] || "glow");
-      const room = el.querySelector(".pet-diorama");
+      const room = pet.matches(".trick-pet") ? pet : el.querySelector(".pet-diorama");
       if (room && (id === "sing" || id === "juggle")) {
         const fx = document.createElement("span");
         fx.className = `trick-fx is-${id}`;
@@ -1810,12 +1809,62 @@
         this.performTrick(el, button.dataset.trick, rig);
       }));
       // A trick learned since last time is shown off once, unasked.
-      const seen = this.loadJSON("quran-trainer:letters:tricks-seen", []);
-      const fresh = known.find(id => !seen.includes(id));
-      if (fresh) {
-        this.saveJSON("quran-trainer:letters:tricks-seen", [...seen, fresh]);
-        setTimeout(() => { if (!el.isConnected) return; el.querySelector(".pet-big")?.classList.add("is-new-trick"); this.performTrick(el, fresh, rig); this.confettiAt(el.querySelector(".pet-big"), true); }, 700);
-      }
+      this.showFreshTrick(el, el.querySelector(".pet-big"), rig, 700);
+    }
+
+    // A trick nobody has seen yet, with a letter of the family that taught it.
+    // A family the child just played with comes first, and so do its letters.
+    freshTrick() {
+      if (!this.pet) return null;
+      const seen = this.loadJSON("quran-trainer:letters:tricks-seen", []), known = this.petTricks();
+      const played = new Set([...(this.session?.items || []), ...(this.session?.world?.meet || [])].map(i => i?.display));
+      const packOf = t => ns.LETTERS_DATA.packs.find(p => p.id === t.family);
+      const waiting = PET_TRICKS.filter(t => known.includes(t.id) && !seen.includes(t.id) && packOf(t));
+      const trick = waiting.find(t => packOf(t).letters.some(l => played.has(l.char))) || waiting[0];
+      if (!trick) return null;
+      const strong = packOf(trick).letters.filter(l => this.grownMark("letters", l.char, ns.LettersStrength.mastery(l.char)) >= 0.6);
+      const near = strong.filter(l => played.has(l.char)), from = near.length ? near : strong;
+      return { id: trick.id, letter: from[Math.floor(Math.random() * from.length)] };
+    }
+
+    // The pet shows what it learned at the next quiet moment after a game
+    // (2027-01-01), not only if the child happens to visit its room: one of the
+    // letters that taught it, then the trick. It waits for voices, notes and
+    // busy fingers. Poking the pet doesn't stop it; leaving the screen does, and
+    // a trick that never started is shown another time. Returns a way to start
+    // it at once, which answers whether it took the poke.
+    showFreshTrick(el, pet, rig, wait) {
+      const fresh = pet && this.freshTrick();
+      if (!fresh) return null;
+      const from = Date.now(), key = "quran-trainer:letters:tricks-seen";
+      let touched = 0, step = "waiting", spokeAt = 0;
+      const quiet = () => !this.sound.speaking && !(this.sound.noteLeft?.() > 0);
+      el.addEventListener("pointerdown", () => { touched = Date.now(); }, { capture: true, signal: this.screenListeners?.signal });
+      const trick = () => {
+        if (!el.isConnected || !pet.isConnected) return;
+        if (Date.now() - spokeAt < 900 || !quiet()) return setTimeout(trick, 100);
+        step = "done";
+        this.saveJSON(key, [...this.loadJSON(key, []), fresh.id]);
+        pet.classList.add(pet.matches(".pet-big") ? "is-new-trick" : "trick-pet");
+        this.performTrick(el, fresh.id, rig, pet);
+        this.confettiAt(pet, true);
+      };
+      const start = () => {
+        step = "showing"; spokeAt = Date.now();
+        this.petSays(fresh.letter, pet.querySelector(".pet-bubble"));
+        setTimeout(trick, 900);
+      };
+      const look = () => {
+        if (!el.isConnected || !pet.isConnected || step !== "waiting" || Date.now() - from > 30000) return;
+        if (Date.now() - from < wait || Date.now() - touched < 1200 || !quiet()) return setTimeout(look, 200);
+        start();
+      };
+      setTimeout(look, wait);
+      return () => {
+        if (step === "done") return false;
+        if (step === "waiting" && quiet()) start();
+        return true;
+      };
     }
 
     // Playroom (2026-10-01): three toys in the pet's room. Tapping one plays
@@ -5493,6 +5542,8 @@
       this.stopPracticeFinish=ns.PracticeFinish.mount({screen:el,stage,paid,
         petArt:this.petSVG(180,'proud'),reducedMotion:this.prefersReducedMotion(),
         go,replay,creation,sound:name=>this.sound.play(name)});
+      const pet=stage.querySelector?.('.pf-pet');
+      if(pet){pet.insertAdjacentHTML?.('beforeend','<span class="pet-bubble" hidden></span>');this.showFreshTrick?.(el,pet,null,1000);}
     }
 
     // Big-screen pass (v53): the newer games were sized for phones (pixel
@@ -5867,9 +5918,12 @@
       const partyRig = this.sceneRig(partyPet);
       partyRig?.cheer(() => partyRig.inspect(el.querySelector('.adventure-basket, .adventure-cargo, .party-flower, .party-mascot'), 1600));
       this.yawnWhenSleepy?.(el, partyRig, 4500);
+      // After the letter friends have called, one by one.
+      const newTrick = this.showFreshTrick?.(el, partyPet, partyRig, 1700 + el.querySelectorAll(".party-friend").length * 420);
       partyPet.addEventListener("click", () => {
         if(!el.isConnected)return;
         partyRig?.cheer();
+        if (newTrick?.()) return;
         this.petRecite(partyPet.querySelector(".pet-bubble"));
         partyPet.querySelector(".pet-bubble").hidden = false;
       });
