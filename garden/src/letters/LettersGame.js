@@ -3881,7 +3881,7 @@
     // ---------- daily review session ----------
 
     startDaily(challenge=false) {
-      const world = this.worlds.dailySession(this.progress.done,{challenge});
+      const world = this.worlds.dailySession(this.progress.done,{challenge,easy:!!this.easeUp});
       if (!world) return;
       this.session = {
         world,
@@ -3897,7 +3897,9 @@
         challenge,
       };
       ns.LettersStrength?.beginReview?.(this.session.items);
-      this.startGame();
+      // Some visits open with one letter not heard with its vowel yet.
+      if (world.meet?.length) this.renderMeet();
+      else this.startGame();
     }
 
     // ---------- world flow: meet → games → party ----------
@@ -4506,7 +4508,8 @@
           });
         }
         // A soft voice hint so the child knows there's something to hear.
-        setTimeout(() => { if (el.isConnected) speakCard(); }, 500);
+        // In practice the letter's own name leads: daal, then da.
+        setTimeout(() => { if (el.isConnected) { if (s.daily) this.say(parts[0]); else speakCard(); } }, 500);
       } else {
         const bud = el.querySelector(".meet-bud");
         if (s.meetIndex === 0 && this.progress.done.length < 3) this.teachAction(el, { source: bud, type: "tap", automatic: true });

@@ -728,12 +728,29 @@
       return plan;
     }
 
+    // A vowel chapter voices about four letters, so most were never heard with
+    // their vowel (2027-01-01). Practice brings in the rest, one a visit.
+    // `next` is the letter to meet now; `unheard` keeps the others waiting.
+    unheardVowels(pool) {
+      const heard = ns.LettersStrength?.map;
+      if (!heard) return { unheard: new Set() };
+      const taught = new Set(pool.filter((i) => i.objective === "letter-name").map((i) => i.id));
+      const vowels = this.data.harakat.map((v) => v.char);
+      const waiting = pool.filter((i) => i.objective === "syllable" && i.parts?.length === 2 &&
+        vowels.some((v) => i.id === i.parts[0].display + v) && taught.has(i.parts[0].display) && !heard[i.id]);
+      // One vowel at a time. First come letters whose name opens with the very
+      // sound: daal, da. Letters keep the order in which they were taught.
+      const turn = (i) => vowels.indexOf(i.id.slice(-1)) * 2 + Number(!i.parts[0].speak.startsWith(i.id));
+      const next = waiting.slice().sort((a, b) => turn(a) - turn(b))[0];
+      return { next, unheard: new Set(waiting) };
+    }
+
     // The daily ritual, now the strength model's mouth (spec:
     // specs/02-letter-garden-v2.md): a short session whose items are always
     // the child's weakest skills from every finished world, dressed as a
-    // fresh bouquet. No meet phase, no unlocks — and no visible ranking:
+    // fresh bouquet. At most one new letter to meet, no unlocks — and no visible ranking:
     // the pick is shuffled so it never smells like a remedial list.
-    dailySession(doneIds, { challenge = false } = {}) {
+    dailySession(doneIds, { challenge = false, easy = false } = {}) {
       const done = this.worlds.filter((w) => doneIds.includes(w.id));
       if (!done.length) return null;
       const pool = [];
@@ -750,8 +767,12 @@
       if (pool.length < 3) return null;
       const strength = ns.LettersStrength;
       const hasReviewPlanner = typeof strength?.reviewItems === "function";
+      const { next, unheard } = this.unheardVowels(pool);
+      const fresh = challenge || easy || !hasReviewPlanner ? null : next;
+      // A letter's sound is heard before it is asked for.
+      const known = pool.filter((item) => !unheard.has(item));
       const proposed = hasReviewPlanner
-        ? strength.reviewItems(pool, 6)
+        ? strength.reviewItems(known.length < 3 ? pool : known, 6)
         : strength?.weakest ? strength.weakest(pool, 6) : pool.slice(0, 6);
       const selected = Array.isArray(proposed) ? proposed : [];
       const poolByKey = new Map(pool.map((item) => [`${item.objective || "item"}:${item.id}`, item]));
@@ -793,12 +814,18 @@
           .find((items) => items.length >= 2);
         const traceable = learnedGames.has("trace")
           ? bouquet.filter((item) => item.objective === "letter-name").slice(0, 4) : [];
+        // With no letter due, the child draws the one just heard.
+        if (fresh && learnedGames.has("trace") && !traceable.length)
+          traceable.push(...pool.filter((item) => item.id === fresh.parts[0].display));
+        // The new letter is found right after it is heard, beside one known well.
+        // Making or drawing is then one round, so the visit grows no longer.
+        const last = (game, items, skill) => ({ ...step(game, items, skill), ...(fresh ? { rounds: 1 } : {}) });
         plan = [
-          step(firstGame, rotate(0)),
+          step(firstGame, fresh ? [bouquet[0], fresh] : rotate(0)),
           step(secondGame, rotate(1)),
           buildable
-            ? step("build", buildable.slice(0, 4), "construction")
-            : traceable.length >= 2 ? step("trace", traceable) : step("feed", rotate(2)),
+            ? last("build", buildable.slice(0, 4), "construction")
+            : traceable.length >= (fresh ? 1 : 2) ? last("trace", traceable) : step("feed", rotate(2)),
         ];
       }
       const games = challenge ? ["burst"] : plan ? plan.map((step) => step.game) : ["pop", "feed"];
@@ -809,7 +836,7 @@
         kind: "daily",
         optional: challenge,
         timed: challenge,
-        meet: [],
+        meet: fresh ? [fresh] : [],
         items: () => bouquet,
         plan,
         // Keep distractors within completed content. Gentle practice shows
