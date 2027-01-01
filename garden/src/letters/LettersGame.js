@@ -1150,7 +1150,7 @@
         setTimeout(yawnLoop, 3500);
       }
       if (!night) this.yawnWhenSleepy?.(el, rig, 2500);
-      el.querySelector(".vg-pet")?.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
+      el.querySelector(".vg-pet")?.addEventListener("click", () => this.patVillagePet(el, rig));
       // Today's treasure: a tap hops it up and sends it to the stall (the album).
       const fb = el.querySelector(".vg-find");
       if (fb) {
@@ -1180,6 +1180,35 @@
       // child who holds still is shown the gate too, never only a newcomer.
       this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
       return el;
+    }
+
+    // Tap the pet in the village and it says a letter it has learned, as it does
+    // in its room (2027-01-01). It never talks over a voice, quick pats only
+    // cheer, and on the street it keeps quiet while it leaps through a door.
+    patVillagePet(el, rig) {
+      rig?.cheer?.();
+      const now = Date.now(), say = el.petTalk ||= { pats: 0, next: 0, last: "" };
+      // Every pat starts the gate's own hint over, so the pet points the way too.
+      if (++say.pats % 4 === 0 && !el.street) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]'));
+      if (this.sound.speaking || el.street?.busy || now < say.next) return;
+      try { this.sound.voice?.(this.pet?.species); } catch {}
+      const known = this.petKnowledge(), others = known.filter(l => l.char !== say.last), from = others.length ? others : known;
+      if (!from.length) return;
+      const letter = from[Math.floor(Math.random() * from.length)];
+      say.next = now + 3000; say.last = letter.char;
+      setTimeout(() => {
+        if (!el.isConnected || this.sound.speaking || el.street?.busy) return;
+        // On the street the bubble belongs to the walking pet and goes along.
+        const host = el.querySelector(".vs-pet") || el, bubble = document.createElement("span");
+        const pet = el.querySelector(".vg-pet").getBoundingClientRect(), box = el.getBoundingClientRect(), at = host.getBoundingClientRect();
+        const left = Math.min(box.right - Math.max(60, pet.width * 0.5), pet.left + pet.width * 0.72);
+        bubble.className = "pet-bubble is-village"; bubble.setAttribute("aria-hidden", "true");
+        bubble.style.cssText = `left:${left - at.left}px;bottom:${at.bottom - pet.top - 18}px;top:auto;right:auto;pointer-events:none`;
+        host.append(bubble);
+        setTimeout(() => bubble.remove(), 2400);
+        this.petSays(letter, bubble);
+        bubble.style.setProperty("--pet-w", `${Math.round(pet.width)}px`);
+      }, 420);
     }
 
     // The day's hello (2026-12-31). It used to wait on the map, one page past
