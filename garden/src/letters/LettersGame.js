@@ -2548,15 +2548,20 @@
       clearTimeout(this._idleTimer);
       const generation = this._idleGeneration = (this._idleGeneration || 0) + 1;
       const current = () => generation === this._idleGeneration && screenEl.isConnected && !screenEl.dataset?.practiceFinished;
+      const usual = wait;
       let repeats = 0;
+      this.firstMove = null;
       const arm = () => {
         if (!current()) return;
         clearTimeout(this._idleTimer);
         if (repeats >= times) return;
+        // A game the child has never made a move in shows that move again first.
+        wait = this.firstMove?.waiting() ? Math.min(usual, 8000) : usual;
         this._idleTimer = setTimeout(() => {
           if (!current()) return;
-          repeats += 1;
           const { next, replay } = this.idleControls(screenEl);
+          if (!next && this.firstMove?.again()) return arm();
+          repeats += 1;
           if (next) this.feel?.point?.(next);
           else {
             if (replay && this.sound?.enabled) replay.click();
@@ -2565,7 +2570,7 @@
           arm();
         }, wait);
       };
-      const rearm = () => { repeats = 0; arm(); };
+      const rearm = this.rearmIdle = () => { repeats = 0; arm(); };
       screenEl.addEventListener("pointerdown", rearm);
       screenEl.addEventListener("keydown", rearm);
       arm();
@@ -4713,6 +4718,7 @@
         say: (item) => sayWithPose(item),
         reportOutcome: (outcome) => {
           reactToOutcome(outcome);
+          this.firstMove?.done();
           const active = outcome.itemId === currentTarget?.id;
           if (active && outcome.correct === true) { this.actionCue?.destroy(); this.actionCue = null; }
           const prompted = active && outcome.evidence === 'supported_visible_matching' && gameName !== 'pairs';
@@ -4830,8 +4836,10 @@
       this.rescue = { stage, go: () => this.renderMissingItems() };
       this.unmountActivityArt=ns.LettersActivityArt?.mount(stage,gameName);
       const shownGame=this.game;
-      ns.FirstShow?.start({kind:gameName,game:shownGame,stage,control:el.querySelector('.lg-action-help'),automatic:ctx.firstActionDemo,
+      const firstShow = ns.FirstShow?.start({kind:gameName,game:shownGame,stage,control:el.querySelector('.lg-action-help'),automatic:ctx.firstActionDemo,
         teach:options=>this.teachAction(el,options),alive:()=>el.isConnected&&this.game===shownGame});
+      this.firstMove = ctx.firstActionDemo && ns.FirstShow?.repeats({kind:gameName,stage,show:()=>this.game===shownGame&&(firstShow||this.actionCue)?.show()}) || null;
+      if(this.firstMove)this.rearmIdle?.();
     }
 
     finishGame(slips) {
@@ -5353,7 +5361,7 @@
           else replay.innerHTML=Art.icon('speaker',32);
         },
         say:item=>{if(kind!=='Workshop')current=item;return this.sayForLearning(item);},
-        reportOutcome:outcome=>{if(!el.isConnected||practiceFinished||practiceCancelled)return null;if((kind==='Feed'||kind==='Workshop')&&outcome.correct===true){this.actionCue?.destroy();this.actionCue=null;}if(kind!=='Feed'&&kind!=='Burst')friend?.react?.(outcome);const accepted=learning?.report(outcome);if(accepted){if((accepted.correct===false||accepted.assisted)&&!ctx.supportedItemIds.includes(accepted.itemId))ctx.supportedItemIds.push(accepted.itemId);options.onOutcome?.(accepted);}return accepted;},
+        reportOutcome:outcome=>{if(!el.isConnected||practiceFinished||practiceCancelled)return null;this.firstMove?.done();if((kind==='Feed'||kind==='Workshop')&&outcome.correct===true){this.actionCue?.destroy();this.actionCue=null;}if(kind!=='Feed'&&kind!=='Burst')friend?.react?.(outcome);const accepted=learning?.report(outcome);if(accepted){if((accepted.correct===false||accepted.assisted)&&!ctx.supportedItemIds.includes(accepted.itemId))ctx.supportedItemIds.push(accepted.itemId);options.onOutcome?.(accepted);}return accepted;},
         pet:{watch:t=>friend?.watch(t),reach:t=>friend?.reach(t),settle:()=>friend?.settle(),cheer:n=>friend?.cheer(n),
           inspect:(t,ms,n)=>friend?.inspect(t,ms,n),ponder:n=>friend?.ponder(n),wave:n=>friend?.wave(n)},
         // A right answer is felt as well as heard: play('correct') carries the
@@ -5413,8 +5421,10 @@
       else this.game=new ns.GardenPractice[kind](ctx);
       }catch(error){console.error('Letter Garden: toy failed to start',kind,error);this.game=null;return (back||(()=>this.renderPracticeGarden()))();}
       practiceGame=this.game;
-      ns.FirstShow?.start({kind,game:this.game,stage:ctx.stage,control:el.querySelector('.lg-action-help'),automatic:firstActionVisit,
+      const firstShow=ns.FirstShow?.start({kind,game:this.game,stage:ctx.stage,control:el.querySelector('.lg-action-help'),automatic:firstActionVisit,
         teach:options=>this.teachAction(el,options),onShow:()=>learning?.assist?.(),alive:()=>el.isConnected&&!practiceFinished&&!practiceCancelled&&this.game===practiceGame});
+      this.firstMove=firstActionVisit&&ns.FirstShow?.repeats({kind,stage:ctx.stage,show:()=>this.game===practiceGame&&(firstShow||practiceGame.actionCue||this.actionCue)?.show()})||null;
+      if(this.firstMove)this.rearmIdle?.();
       this.rescue={stage:ctx.stage,go:()=>ctx.cancel()};
       if(kind==='Workshop'||kind==='Feed')this.unmountActivityArt=ns.LettersActivityArt?.mount(ctx.stage,kind==='Feed'?'feed':'build');
       else if(['toytable','storybook','naturetable','tailor'].includes(ns.LettersActivityArt?.familyFor(kind))){ctx.stage.dataset.toyFamily=ns.LettersActivityArt.familyFor(kind);this.unmountActivityArt=ns.LettersActivityArt.mount(ctx.stage,kind);}

@@ -16,12 +16,12 @@
     unfuse: (g, s) => tap(s.querySelector(".unfuse-open")),
     parade: (g, s) => tap(s.querySelector(".parade-spot")),
     // Practice games.
-    EchoParade: (g, s) => tap(labelled(s, ".pz-tile", g.seq?.[g.placed?.length || 0])),
+    EchoParade: (g, s) => tap(labelled(s, ".pz-tile", g.seq?.[g.at || 0])),
     LetterShadows: (g, s) => drag(labelled(s, ".pz-tile", g.left?.[0]), s.querySelector(".sh-shadow")),
     BuildLetter: (g, s) => drag(all(s, ".ws-piece").find(b => g.want?.() === g.choices?.[b.dataset.i]?.key), s.querySelector(".ws-frame")),
     FillGap: (g, s) => drag(labelled(s, ".pz-tile", g.card?.char), s.querySelector(".ws-hole")),
     TwinCrown: (g, s) => tap(all(s, ".wd-card").find(b => g.choiceRecords?.[b.dataset.i]?.id === g.target?.id)),
-    ListenFind: (g, s) => tap(labelled(s, ".wd-card", g.target?.id)),
+    ListenFind: (g, s) => tap(all(s, ".wd-card").find(b => g.choiceRecords?.[b.dataset.i]?.id === g.target?.id)),
     HatShop: (g, s) => drag(all(s, ".vh-choice")[g.offered?.indexOf(g.mode === "hat" ? g.mark : g.char)], s.querySelector(".vh-stage")),
     BathTime: (g, s) => drag(s.querySelector(".tb-sponge"), s.querySelector(".tb-tub-wrap")),
     SpotChange: (g, s) => tap(g.phase === "look" ? s.querySelector(".lk-eye") : null),
@@ -41,6 +41,13 @@
     LetterStudio: (g, s) => tap(s.querySelector(".studio-easel")),
     ColourFriend: (g, s) => ({ type: "pair", source: s.querySelector(".tb-crayon"), destination: s.querySelector(".ts-easel") }),
     DotGarden: (g, s) => tap(s.querySelector(".dot-pattern-choice")),
+    LetterHunt: (g, s) => tap(all(s, ".hunt-spot").find(b => g.letters?.[b.dataset.spot]?.id === g.target?.id)),
+    CostumeRail: (g, s) => drag(all(s, ".ch-costume")[g.options?.indexOf(g.q?.form)], s.querySelector(".ch-gap")),
+    LeafHome: (g, s) => drag(s.querySelector(".wt-falling"), all(s, ".wt-home")[g.homes?.indexOf(g.home)]),
+    GardenTogether: (g, s) => {
+      const [a, b] = all(s, ".together-card").filter((card, i) => g.cards?.[i]?.pair === g.cards?.[0]?.pair);
+      return { type: "pair", source: a, destination: b };
+    },
   };
 
   const seen = el => !!el?.isConnected && !el.disabled && el.getClientRects?.().length > 0;
@@ -73,5 +80,19 @@
     return { show, stop };
   }
 
-  ns.FirstShow = { SHOWS, has: kind => !!SHOWS[kind], resolve, start };
+  // The move used to be shown once, two seconds long: a child who looked away,
+  // or didn't dare, was then only pointed at the loudspeaker (2027-01-01). Until
+  // the child has made the move, a pause brings it back, twice at most. An
+  // answer, right or wrong, ends it: from then on the question is the child's.
+  // `show` plays the same hand, so whatever it shows still counts as help given.
+  // A toy that asks nothing has no answer to wait for: there the first thing
+  // pressed ends it, so nobody is told how to play while they are playing.
+  const FREE = new Set(["SoundLab", "LetterStudio", "ColourFriend", "BathTime", "LetterBalloons", "FriendPairs", "FriendJigsaw", "DotGarden", "GardenTogether", "BeatDrum", "SpotChange"]);
+  function repeats({ kind, stage, show, times = 2 }) {
+    let left = times;
+    if (FREE.has(kind)) stage?.addEventListener?.("click", (e) => { if (e.target?.closest?.("button, canvas, [role=button]")) left = 0; });
+    return { again: () => left > 0 && !!show() && (left -= 1, true), waiting: () => left > 0, done: () => { left = 0; } };
+  }
+
+  ns.FirstShow = { repeats, SHOWS, has: kind => !!SHOWS[kind], resolve, start };
 })(window.MiftahGame || (window.MiftahGame = {}));
