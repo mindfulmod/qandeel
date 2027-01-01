@@ -43,6 +43,6 @@ test("a child who left at once is greeted next time", () => {
 });
 
 test("a still returning child is shown the gate, and the toy chest remembers its shelf", () => {
-  assert.match(game, /this\.idlePoint\(el, 12000, '\.vg-spot\[data-go="journey"\]'\);/);
+  assert.match(game, /if \(!this\.isSleepy\?\.\(\)\) this\.idlePoint\(el, 12000, '\.vg-spot\[data-go="journey"\]'\);/);
   assert.match(game, /this\.loadJSON\(SHELF_KEY,null\)/); assert.match(game, /this\.saveJSON\(SHELF_KEY,/);
 });
