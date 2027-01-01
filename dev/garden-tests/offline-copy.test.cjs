@@ -44,3 +44,12 @@ test("a new release never keeps an old file, and asks for each file once", async
   offline = true;
   assert.equal((await sw.get("src/letters/LettersGame.js?v=other")).body, "new", "offline, any copy will do");
 });
+
+test("one visit is enough to open the garden offline", async () => {
+  let offline = false;
+  const sw = serviceWorker((u) => { if (offline) throw new Error("offline"); return reply(/\/garden\/(index\.html)?$/.test(u) ? html : "file"); });
+  await sw.run("install");
+  offline = true;
+  for (const [, file] of html.matchAll(/(?:src|href)="((?:src|styles|vendor)\/[^"]+)"/g)) assert.equal((await sw.get(file)).body, "file", file);
+  assert.equal((await sw.get("data/surah-112.json")).body, "file");
+});

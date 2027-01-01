@@ -38,3 +38,18 @@ test("turning the counts off also stops a script that is already running", async
   await window.fetch("data/surah-1.json");
   assert.deepEqual(sent, ["https://plausible.io/api/event", "data/surah-1.json"]);
 });
+
+test("the counts stay off, and a letter is counted once, when nothing can be saved", () => {
+  const { A, window } = page();
+  window.localStorage.setItem = () => { throw new Error("full"); };
+  const named = [];
+  window.plausible = (name) => named.push(name);
+  for (let i = 0; i < 3; i += 1) A.letterStrength("\u0628", 0.9);
+  assert.deepEqual(named, ["Item Strong"]);
+  A.setEnabled(false);
+  assert.equal(A.enabled(), false);
+  A.activity("feed");
+  assert.equal(named.length, 1);
+  A.setEnabled(true);
+  assert.equal(A.enabled(), true);
+});

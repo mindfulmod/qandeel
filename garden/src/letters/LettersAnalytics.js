@@ -20,6 +20,10 @@
 
   const HOST = "https://plausible.io/";
   let loaded = false;
+  // A full or closed storage cannot keep the answer or the list of letters
+  // already counted. This visit still obeys both (2027-01-01).
+  let off = null;
+  const counted = new Set();
 
   function store() {
     try { return window.localStorage; } catch { return null; }
@@ -27,6 +31,7 @@
 
   const LettersAnalytics = {
     enabled() {
+      if (off !== null) return !off;
       const s = store();
       return !(s && s.getItem(OFF_KEY) === "1");
     },
@@ -46,11 +51,12 @@
 
     setEnabled(on) {
       const s = store();
-      if (!s) return;
-      try {
+      if (s) try {
         if (on) { s.removeItem(OFF_KEY); s.removeItem("plausible_ignore"); }
         else { s.setItem(OFF_KEY, "1"); s.setItem("plausible_ignore", "true"); }
       } catch {}
+      off = null;
+      if (this.enabled() !== !!on) off = !on;
       if (on) this.load();
     },
 
@@ -81,7 +87,8 @@
       const s = store();
       let sent = [];
       try { sent = JSON.parse((s && s.getItem(STRONG_KEY)) || "[]"); } catch {}
-      if (!Array.isArray(sent) || sent.includes(id)) return;
+      if (!Array.isArray(sent) || sent.includes(id) || counted.has(id)) return;
+      counted.add(id);
       sent.push(id);
       try { s && s.setItem(STRONG_KEY, JSON.stringify(sent)); } catch {}
       const kind = [...id].length === 1 ? "letter" : / /.test(id) || [...id].length > 3 ? "word" : "syllable";
