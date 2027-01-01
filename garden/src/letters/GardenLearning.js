@@ -5,6 +5,13 @@
   const REST_DAYS = [1, 2, 4, 7, 14, 21];
   const KINDS = ["listening", "matching", "assisted", "motor"];
 
+  // The letters heard least in the short surahs children hear first (counted in
+  // garden/data, 2026-12-31: none of ز ظ, then ث ض خ غ ط ش, up to 8 times each).
+  // Kindergartners know rarer Arabic letters least, so when two letters are
+  // otherwise equally due, the rarer one is asked first.
+  const RARE = "زظثضخغطش";
+  const rarity = id => (RARE.includes(id) && String(id).length === 1 ? 0 : 1);
+
   const count = value => Number.isFinite(value) && value > 0 ? value : 0;
   const stamp = value => Number.isFinite(value) && value > 0 ? value : 0;
   const sessions = bucket => [...new Set((Array.isArray(bucket?.sessions) ? bucket.sessions : [])
@@ -73,6 +80,7 @@
       state: readiness(strength, item.id, item.skill || item.objective || "letter-name", now),
     }));
     const byId = (a, b) => String(a.item.id).localeCompare(String(b.item.id));
+    const rareFirst = (a, b) => rarity(a.item.id) - rarity(b.item.id) || byId(a, b);
 
     // A true familiar opener requires at least one independent success. If no
     // item has that evidence, the stable first item opens without a memory claim.
@@ -90,7 +98,7 @@
       if (dueAgeA !== dueAgeB) return dueAgeB - dueAgeA;
       if (a.state.independentMisses !== b.state.independentMisses) return b.state.independentMisses - a.state.independentMisses;
       if (a.state.independentSuccesses !== b.state.independentSuccesses) return a.state.independentSuccesses - b.state.independentSuccesses;
-      return byId(a, b);
+      return rareFirst(a, b);
     });
     const selected = [opener, ...rest].slice(0, cap);
     // Adventures keep their familiar opener and first review priority. Their

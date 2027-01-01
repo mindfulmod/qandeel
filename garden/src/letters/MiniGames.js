@@ -104,6 +104,29 @@
     ctx.showLearningHint?.(round.target, selected);
   }
 
+  // A missed letter comes back once before the game ends (2026-12-31), after at
+  // least one other letter, as an easy pair with the one it was mixed up with.
+  // A miss used to be the last a child saw of that letter in the game. It takes
+  // the place of a letter already asked where there is one, so the game rarely
+  // grows; short games (Little Sprout) never do. Its answers never cost stars.
+  function bringBack(ctx, rounds, index, selected) {
+    const missed = rounds[index];
+    if (!missed || missed.comeback || rounds.some(r => r.comeback) || index >= rounds.length - 1) return false;
+    if (rounds.slice(index + 1).some(r => r.target.id === missed.target.id)) return false;
+    const round = { ...missed, options: shuffle([missed.target, selected]), choiceCount: 2,
+      promptMode: "match", movement: "still", comeback: true };
+    for (let i = rounds.length - 1; i > index + 1; i -= 1) {
+      if (!rounds.slice(0, i).some(r => r.target.id === rounds[i].target.id)) continue;
+      rounds[i] = round;
+      return true;
+    }
+    if ((ctx.rounds || 0) < 4) return false;
+    rounds.push(round);
+    // The new star joins the row now, so this round's star can still land on it.
+    ctx.setRoundProgress?.(index + 1, rounds.length);
+    return true;
+  }
+
   function learningTargets(ctx, items, count) {
     const planned=ns.LettersLearning?.planRounds?.({...ctx,items,rounds:count});
     return planned?.length ? planned.map(round=>round.target) : shuffle(items).slice(0,count);
@@ -387,7 +410,8 @@
         this.nextBtn.disabled = false; this.replayBtn.disabled = false;
         this.nextBtn.focus?.({preventScroll:true});
       } else {
-        this.slips += 1;
+        if (!round.comeback) this.slips += 1;
+        bringBack(this.ctx, this.rounds, this.roundIndex, bubble.item);
         reportPromptMatch(this.ctx, round, false, bubble.item, "pop");
         helpAfterWrong(this.ctx, round, bubble.item);
         this.ctx.sfx("wrong");
@@ -728,7 +752,7 @@
       // Keep the stationary basket in place during a retry; the destination
       // should not move away from a child who is learning to drag.
       if(f.item.id!==round.target.id){
-        this.slips++;this.heat.down();reportPromptMatch(this.ctx,round,false,f.item,"catch");helpAfterWrong(this.ctx,round,f.item);this.ctx.sfx('wrong');
+        if(!round.comeback)this.slips++;bringBack(this.ctx,this.rounds,this.roundIndex,f.item);this.heat.down();reportPromptMatch(this.ctx,round,false,f.item,"catch");helpAfterWrong(this.ctx,round,f.item);this.ctx.sfx('wrong');
         round.options=round.options.filter(o=>o.id!==f.item.id);
         // A calm, visible retry keeps the picked fruit in context before it
         // settles away. Repeated touches cannot count the same slip twice.
@@ -842,7 +866,8 @@
         if (this.catchesFruit(f,previousY)) {
           if (f.item.id === round.target.id) return this.success(f);
           this.remove(f);
-          this.slips += 1;
+          if (!round.comeback) this.slips += 1;
+          bringBack(this.ctx, this.rounds, this.roundIndex, f.item);
           this.heat.down();
           reportPromptMatch(this.ctx, round, false, f.item, "catch");
           helpAfterWrong(this.ctx, round, f.item);
@@ -1297,7 +1322,8 @@
         el.disabled=true; this.selected=null;
         el.setAttribute("aria-pressed","false");
         if(this.basket){this.basket.classList.remove("is-ready");this.basket.setAttribute("aria-disabled","true");this.basket.disabled=true;}
-        this.slips += 1;
+        if (!round.comeback) this.slips += 1;
+        bringBack(this.ctx, this.rounds, this.roundIndex, item);
         reportPromptMatch(this.ctx, round, false, item, "feed");
         helpAfterWrong(this.ctx, round, item);
         this.ctx.sfx("wrong");
@@ -3274,6 +3300,7 @@
   }
 
   ns.LettersRoundBuilder = buildRounds;
+  ns.LettersBringBack = bringBack;
   ns.LettersMiniGameCanStart = canStartMiniGame;
   ns.LettersMiniGames = {
     pop: PopGame,

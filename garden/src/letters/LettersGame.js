@@ -224,6 +224,7 @@
       this.initAmbient();
       this.initTouchFeedback();
       this.initReach();
+      this.initRestingHand();
       this.initPlaytest();
       this.initRescue();
       this.showLoading();
@@ -269,7 +270,8 @@
       const NEVER = ".lg-topbar, .lg-grownup-dot, canvas, .trace-guided, .studio-canvas, .gu-scroll, input, select, textarea, [aria-disabled=true], .drawing-choice";
       if (typeof this.root?.addEventListener !== "function") return;
       this.root.addEventListener("click", (e) => {
-        if (!e.isTrusted || e.detail === 0 || !e.target?.closest) return;
+        if (e.besideRestingHand) { /* a real finger, see initRestingHand */ }
+        else if (!e.isTrusted || e.detail === 0 || !e.target?.closest) return;
         if (e.target.closest(AIM) || e.target.closest(NEVER)) return;
         const scope = e.target.closest("dialog") || this.root;
         const reach = this.sprout ? 52 : this.gentle ? 44 : 32;
@@ -314,6 +316,66 @@
     // so a grown-up watching a child can see afterwards where it got hard.
     // `?playtest=report` shows the summary. Off unless asked for; nothing is
     // sent anywhere.
+    // Small children rest a wrist or a holding thumb on the glass. The browser
+    // then sends no click for any other finger, and calls it "not primary", so
+    // every button, piece and pen was dead until the hand lifted (2026-12-31).
+    // A finger that lands beside a touch which has been lying still is treated
+    // as the only one: it may drag and draw, and its tap becomes a click.
+    // Two fingers landing together are left alone, as before.
+    initRestingHand() {
+      const page = globalThis.document;
+      if (typeof page?.addEventListener !== "function" || typeof page.elementFromPoint !== "function") return;
+      const RESTING_MS = 300, STILL = 16, TAP_MS = 900;
+      const touches = new Map();
+      let made = null;
+      const asOnly = (e) => { try { Object.defineProperty(e, "isPrimary", { value: true, configurable: true }); } catch {} };
+      const down = (e) => {
+        if (e.pointerType !== "touch") return;
+        // A primary touch means no other one is left, even if its end was lost.
+        if (e.isPrimary) touches.clear();
+        const now = Date.now();
+        const others = [...touches.values()];
+        const beside = !e.isPrimary && others.length > 0 && others.filter((t) => !t.beside).every((t) => !t.moved && now - t.at >= RESTING_MS) && !others.some((t) => t.beside);
+        touches.set(e.pointerId, { at: now, x: e.clientX, y: e.clientY, moved: false, beside });
+        if (beside) asOnly(e);
+      };
+      const move = (e) => {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > STILL) t.moved = true;
+        if (t.beside) asOnly(e);
+      };
+      const up = (e) => {
+        const t = touches.get(e.pointerId);
+        if (!t) return;
+        touches.delete(e.pointerId);
+        if (!t.beside) return;
+        asOnly(e);
+        if (e.type !== "pointerup" || t.moved || Date.now() - t.at > TAP_MS) return;
+        const { clientX, clientY } = e;
+        const target = page.elementFromPoint(clientX, clientY);
+        if (!target || !this.root.contains(target)) return;
+        const tap = made = { x: clientX, y: clientY, at: Date.now(), sent: false };
+        setTimeout(() => {
+          if (made !== tap || !target.isConnected) return;
+          tap.sent = true;
+          const click = new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: 1, clientX, clientY });
+          click.besideRestingHand = true;
+          target.dispatchEvent(click);
+        }, 0);
+      };
+      page.addEventListener("pointerdown", down, true);
+      page.addEventListener("pointermove", move, true);
+      page.addEventListener("pointerup", up, true);
+      page.addEventListener("pointercancel", up, true);
+      // Should a browser send its own click after all, the child gets one, not two.
+      page.addEventListener("click", (e) => {
+        if (!e.isTrusted || !made || Date.now() - made.at > 400 || Math.hypot(e.clientX - made.x, e.clientY - made.y) > STILL) return;
+        if (made.sent) { e.preventDefault(); e.stopImmediatePropagation(); }
+        made = null;
+      }, true);
+    }
+
     initPlaytest() {
       let mode = null;
       try { mode = new URLSearchParams(location.search).get("playtest"); } catch {}
@@ -1030,6 +1092,7 @@
         const yawnLoop = () => { if (!el.isConnected) return; if (rig?.alive && !rig.dozing) rig.yawn?.(); setTimeout(yawnLoop, 14000 + Math.random() * 8000); };
         setTimeout(yawnLoop, 3500);
       }
+      if (!night) this.yawnWhenSleepy?.(el, rig, 2500);
       el.querySelector(".vg-pet")?.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
       // Today's treasure: a tap hops it up and sends it to the stall (the album).
       const fb = el.querySelector(".vg-find");
@@ -2185,7 +2248,23 @@
 
     // ---------- chrome ----------
 
+    // A long sitting (2026-12-31): after about twenty minutes the pet starts to
+    // yawn at the natural stopping places. Nothing locks, hurries or asks the
+    // child to stay or go; the celebration always comes first. Ten minutes on
+    // one screen or away counts as a rest, and the clock starts again.
+    noteSitting(now = Date.now()) {
+      if (!this._sittingAt || !(now - this._screenAt <= 600000)) this._sittingAt = now;
+      this._screenAt = now;
+    }
+    isSleepy(now = Date.now()) { return !!this._sittingAt && now - this._sittingAt >= 1200000; }
+    yawnWhenSleepy(el, rig, first) {
+      if (!rig?.yawn || !this.isSleepy() || this.prefersReducedMotion()) return;
+      const yawn = () => { if (!el.isConnected) return; if (rig.alive && !rig.dozing) rig.yawn(); setTimeout(yawn, 9000 + Math.random() * 4000); };
+      setTimeout(yawn, first);
+    }
+
     screen(className, inner) {
+      this.noteSitting?.();
       this.cancelDrawingChoice?.(); this.cancelDrawingChoice = null;
       this.stopPracticeFinish?.();this.stopPracticeFinish=null;
       this.screenListeners?.abort();
@@ -3323,6 +3402,7 @@
       const welcome = this.mapWelcome;
       this.mapWelcome = null;
       this.giveSeasonGift(el, mapRig);
+      this.yawnWhenSleepy?.(el, mapRig, 7000);
       // World Overview (v23): the whole world on one fold-out page.
       if (typeof el.insertAdjacentHTML === "function") el.insertAdjacentHTML("beforeend", `<button type="button" class="map-world-btn" aria-label="See the whole world">${WORLD_BTN}</button>`);
       const worldBtn = el.querySelector?.(".map-world-btn");
@@ -3815,6 +3895,105 @@
       }, reduced ? 0 : 700);
     }
 
+    meetTrail(s) {
+      return s.world.meet.map((m, i) => i < s.meetIndex
+            // Letters already met ride along as little seed tags; later ones stay unopened seeds.
+            ? `<i class="is-met">${(() => { const lat = !/[؀-ۿ]/.test(m.display), fs = lat ? 16 : 24, sh = Art.inkShift ? Art.inkShift(m.display, fs, lat) : { dx: 0, dy: 0 };
+                return `<svg viewBox="0 0 36 30" width="36" height="30" aria-hidden="true"><text x="${(18 + sh.dx).toFixed(1)}" y="${(15 + sh.dy).toFixed(1)}" text-anchor="middle" font-family="${lat ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${fs}" fill="#4a3620" ${lat ? "" : 'direction="rtl"'}>${m.display}</text></svg>`; })()}</i>`
+            : `<i class="${i === s.meetIndex ? "is-on" : ""}"></i>`).join("");
+    }
+
+    // Quick find (2026-12-31): two letters met, then "which one did you hear?"
+    // before any more arrive. A child used to sit through every new letter of a
+    // chapter before doing anything with one. Recalling a letter straight after
+    // meeting it helps it stay, and small groups are easier to hold.
+    // It is part of the introduction, never a test: no stars, no saved verdict
+    // (an answer seconds after hearing the letter says nothing about memory),
+    // and one miss is enough to show the way.
+    quickFindPair(s) {
+      const n = s.meetIndex, meet = s.world.meet;
+      if (s.world.kind !== "letters" || this.progress.done.includes(s.world.id)) return null;
+      if (n < 2 || (n % 2 && n < meet.length)) return null;
+      const pair = meet.slice(n - 2, n);
+      // It is asked by ear. With the sound off there is no question to answer.
+      return pair.every((card) => this.canSpeak(card)) ? pair : null;
+    }
+
+    renderQuickFind(pair, then) {
+      const s = this.session;
+      const mixed = (list) => (Math.random() < 0.5 ? list.slice() : list.slice().reverse());
+      const shown = mixed(pair), asks = mixed(pair);
+      const el = this.screen(
+        "lg-meet",
+        `${this.topBar()}
+        <div class="meet-stage lg-panel"><div class="meet-display"><div class="find-row" dir="rtl">
+          ${shown.map((c) => `<button type="button" class="find-piece" aria-label="${c.display}">${(Art.letterSign || Art.blobCard)({ hue: s.world.hue, label: c.display, latin: false })}</button>`).join("")}</div></div>
+          ${this.journeyRoute()}
+          <div class="meet-dots meet-trail" aria-hidden="true">${this.meetTrail(s)}</div>
+          <div class="meet-nav">
+            <button type="button" class="lg-round-btn meet-hear adventure-companion" aria-label="Hear the letter again">${this.petSVG(66)}<span>${Art.icon("speaker", 20)}</span></button>
+            <button type="button" class="lg-big-btn meet-next" aria-label="Continue" hidden>${Art.icon("next", 40)}</button>
+          </div>
+        </div>`,
+      );
+      this.wireTopBar(el);
+      const pieces = [...el.querySelectorAll(".find-piece")];
+      const companion = this.sceneRig(el.querySelector(".adventure-companion"));
+      const live = () => el.isConnected && this.session === s;
+      let turn = 0, settled = false;
+      const answer = () => pieces[shown.indexOf(asks[turn])];
+      const showWay = () => { if (live() && !settled && answer()) this.feel?.point?.(answer()); };
+      const ask = () => {
+        if (!live() || !asks[turn]) return;
+        const asked = turn;
+        // A question that could not be heard is shown instead.
+        this.sayForLearning(asks[turn]).then((heard) => { if (!heard && turn === asked && !this.canSpeak(asks[asked])) showWay(); });
+      };
+      this.onLearningSoundChange = () => { if (!this.sound.enabled) showWay(); };
+      const begin = () => {
+        settled = false;
+        pieces.forEach((piece) => { piece.classList.remove("is-found", "is-resting"); piece.classList.toggle("is-asked", piece === answer()); });
+        ask();
+      };
+      pieces.forEach((piece, i) => piece.addEventListener("click", () => {
+        if (!live()) return;
+        // Between questions, and once both are found, a letter is a toy that speaks.
+        if (settled) { if (turn >= asks.length) this.say(shown[i]); return; }
+        if (piece.classList.contains("is-resting")) return ask();
+        companion?.inspect(piece, 900);
+        if (piece !== answer()) {
+          // No miss sound: nothing here is being marked.
+          piece.classList.add("is-resting");
+          ask();
+          showWay();
+          return;
+        }
+        settled = true;
+        this.sound.play("correct");
+        piece.classList.add("is-found");
+        companion?.cheer?.();
+        this.confettiAt(piece);
+        this.say(asks[turn]);
+        turn += 1;
+        if (turn < asks.length) return void setTimeout(() => { if (live()) begin(); }, 1700);
+        const next = el.querySelector(".meet-next");
+        next.hidden = false;
+        next.classList.add("is-arriving");
+      }));
+      el.querySelector(".meet-hear").addEventListener("click", () => {
+        if (settled) return void this.say(asks[Math.min(turn, asks.length) - 1]);
+        ask();
+      });
+      el.querySelector(".meet-next").addEventListener("click", () => {
+        if (!live()) return;
+        this.sound.play("page");
+        then();
+      });
+      this.idlePoint(el, 8000, ".find-piece.is-asked:not(.is-found)");
+      setTimeout(() => { if (live()) begin(); }, 450);
+      return el;
+    }
+
     renderMeet() {
       const s = this.session;
       const card = s.world.meet[s.meetIndex];
@@ -3844,11 +4023,7 @@
           ${opener}
           <button type="button" class="meet-card" aria-label="Listen to ${card.display}" ${hidden}>${bigCard}</button></div>
           ${this.journeyRoute()}
-          <div class="meet-dots meet-trail" aria-hidden="true">${s.world.meet.map((m, i) => i < s.meetIndex
-            // Letters already met ride along as little seed tags; later ones stay unopened seeds.
-            ? `<i class="is-met">${(() => { const lat = !/[؀-ۿ]/.test(m.display), fs = lat ? 16 : 24, sh = Art.inkShift ? Art.inkShift(m.display, fs, lat) : { dx: 0, dy: 0 };
-                return `<svg viewBox="0 0 36 30" width="36" height="30" aria-hidden="true"><text x="${(18 + sh.dx).toFixed(1)}" y="${(15 + sh.dy).toFixed(1)}" text-anchor="middle" font-family="${lat ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${fs}" fill="#4a3620" ${lat ? "" : 'direction="rtl"'}>${m.display}</text></svg>`; })()}</i>`
-            : `<i class="${i === s.meetIndex ? "is-on" : ""}"></i>`).join("")}</div>
+          <div class="meet-dots meet-trail" aria-hidden="true">${this.meetTrail(s)}</div>
           <div class="meet-nav">
             <button type="button" class="lg-round-btn meet-hear adventure-companion" aria-label="Hear the letter again" ${hidden}>${this.petSVG(66)}<span>${Art.icon('speaker',20)}</span></button>
             <button type="button" class="lg-big-btn meet-next" aria-label="Continue" ${hidden}>${Art.icon("next", 40)}</button>
@@ -3969,8 +4144,10 @@
         // not re-teaching.
         if (isReplay) return this.startGame();
         s.meetIndex += 1;
-        if (s.meetIndex >= s.world.meet.length) this.startGame();
-        else this.renderMeet();
+        const go = () => (s.meetIndex >= s.world.meet.length ? this.startGame() : this.renderMeet());
+        const pair = this.quickFindPair(s);
+        if (pair) this.renderQuickFind(pair, go);
+        else go();
       });
 
       if (isReplay) {
@@ -4420,7 +4597,13 @@
 
     finishGame(slips) {
       const s = this.session;
-      const stars = slips === 0 ? 3 : slips <= 2 ? 2 : 1;
+      // Finishing earns the same three stars however many tries it took
+      // (2026-12-31): paying fewer for slips gave the child who needed the most
+      // practice the smallest reward. Misses still steer what is practised next.
+      // The check-up keeps its measure, because its petals show where help is
+      // needed. To undo, use the slip scale for every game.
+      const measured = slips === 0 ? 3 : slips <= 2 ? 2 : 1;
+      const stars = s.checkup ? measured : 3;
       s.starTotal += stars;
       s.lastStars = stars;
       this.rememberPlace?.(s, 1);
@@ -5422,6 +5605,7 @@
       const partyPet = el.querySelector(".party-pet");
       const partyRig = this.sceneRig(partyPet);
       partyRig?.cheer(() => partyRig.inspect(el.querySelector('.adventure-basket, .adventure-cargo, .party-flower, .party-mascot'), 1600));
+      this.yawnWhenSleepy?.(el, partyRig, 4500);
       partyPet.addEventListener("click", () => {
         if(!el.isConnected)return;
         partyRig?.cheer();

@@ -310,6 +310,15 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 /* ---------- drawings may reach past their box ---------- */
 .lg-app.lg-app.lg-app .art-pet { overflow: visible; }
 @media (orientation: landscape) and (max-height: 500px) { .lg-app.lg-app.lg-app .lg-party .party-stage { overflow: visible; } }
+/* ---------- quick find: two letters just met, "which one did you hear?" ---------- */
+.lg-app.lg-app.lg-app .lg-meet .find-row { display: flex; justify-content: center; align-items: center; gap: 18px; width: 100%; }
+.lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(88vw, 520px); aspect-ratio: auto; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece { flex: 0 1 50%; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity var(--lg-t-quick) var(--lg-out), transform var(--lg-t-tap) var(--lg-spring); }
+.lg-app.lg-app.lg-app .lg-meet .find-piece > svg { display: block; width: 100%; height: auto; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece:active { transform: scale(.96); }
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-resting { opacity: .45; }
+.lg-app.lg-app.lg-app .lg-meet .find-piece.is-found { filter: drop-shadow(0 0 14px #f3c955); }
+@media (max-height: 520px) and (orientation: landscape) { .lg-app.lg-app.lg-app .lg-meet .meet-display:has(.find-row) { width: min(56vw, 120vh); } }
 
 /* ---------- phone browsers: their bars leave about 660px (2026-12-31) ----------
    The tallest toys gave no ground, so they climbed over the speech bubble. */
@@ -329,3 +338,9 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
 }
+
+/* Safari lets a full-height drawing stretch the box whose shape it should
+   follow, by as much as the box's padding (2026-12-31): the studio's board
+   grew over the speech bubble, and flower beds and letter friends turned tall. */
+.lg-app.lg-app .studio-easel, .lg-app.lg-app .decorate-slot, .lg-app.lg-app .meet-friend { min-height: 0; }
+.lg-app.lg-app .decorate-slot:not(.is-filled) > svg.decorate-soil, .lg-app.lg-app.lg-app .lg-meet .meet-friend svg { height: auto; aspect-ratio: 1; }
