@@ -509,6 +509,19 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .is-street .vs-ring { position: absolute; border: 4px solid #fffaf0; border-radius: 50%; animation: vs-ring .6s ease-out both; }
 @keyframes vs-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
 .is-street .vs-drop { position: absolute; background: #62cdf4; border: 2px solid #4a3620; border-radius: 50%; }
+/* Ramadan: the street in its evening (StreetLanterns.js). */
+.lg-app.lg-app .vg-stage.is-evening { background: #4e9677; }
+.is-evening .vg-win { fill: #ffe49a; }
+.is-evening .vs-held { position: absolute; }
+.is-evening .vs-lamp .sl-swing { pointer-events: auto; }
+.is-evening .sl-glow circle:first-child { pointer-events: none; }
+.is-evening .sl-swing { transform-origin: 0 0; }
+.is-evening .sl-glow { opacity: .8; transition: opacity .3s ease; }
+.is-evening .is-rung .sl-glow { opacity: 1; transform: scale(1.35); transform-origin: 0 26px; }
+.is-evening .is-rung .sl-swing { animation: sl-swing 1.6s ease-in-out both; }
+@keyframes sl-swing { 0%, 100% { transform: none; } 15% { transform: rotate(17deg); } 38% { transform: rotate(-13deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .is-evening .is-rung .sl-swing { animation: none; } }
+.lg-app.lg-reduce-motion .is-evening .is-rung .sl-swing { animation: none; }
 @media (prefers-reduced-motion: reduce) { .is-street .vs-petals { transition: none; } .is-street .vs-ring { animation: none; opacity: .7; } }
 .lg-app.lg-reduce-motion .is-street .vs-petals { transition: none; }
 .lg-app.lg-reduce-motion .is-street .vs-ring { animation: none; opacity: .7; }
