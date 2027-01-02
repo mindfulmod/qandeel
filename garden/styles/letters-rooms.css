@@ -203,20 +203,34 @@
 .pet-trick svg{width:100%;height:100%}
 .pet-trick.is-seed{border-color:#a89478;background:#fffaf0;box-shadow:0 3px 0 #c9bda4}
 .pet-trick:focus-visible{outline:4px solid var(--lg-focus);outline-offset:3px}
-.lg-app .pet-room .pet-big[class*="does-"]>:is(svg,.lg-animal){transform-origin:50% 100%}
-.lg-app .pet-room .pet-big.does-spin>:is(svg,.lg-animal){animation:trick-spin var(--lg-t-beat) ease-in-out}
-.lg-app .pet-room .pet-big.does-hop>:is(svg,.lg-animal){animation:trick-hop 1100ms ease-out}
-.lg-app .pet-room .pet-big.does-sway>:is(svg,.lg-animal){animation:pet-dance 1.2s ease-in-out}
-.lg-app .pet-room .pet-big.does-sing>:is(svg,.lg-animal){animation:trick-sing 1.4s ease-in-out}
-.lg-app .pet-room .pet-big.does-stretch>:is(svg,.lg-animal){animation:trick-stretch var(--lg-t-beat) var(--lg-spring)}
-.lg-app .pet-room .pet-big.does-juggle>:is(svg,.lg-animal){animation:trick-sing 1.4s ease-in-out}
-.lg-app .pet-room .pet-big.does-roll>:is(svg,.lg-animal){animation:trick-roll var(--lg-t-beat) ease-in-out}
-@keyframes trick-spin{50%{rotate:0deg;scale:-1 1}100%{scale:1 1}}
+.lg-app .trick-pet[class*="does-"]>:is(svg,.lg-animal),.lg-app .pet-room .pet-big[class*="does-"]>:is(svg,.lg-animal){transform-origin:50% 100%}
+.lg-app .trick-pet.does-spin>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-spin>:is(svg,.lg-animal){animation:trick-spin var(--lg-t-beat) ease-in-out}
+.lg-app .trick-pet.does-hop>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-hop>:is(svg,.lg-animal){animation:trick-hop 1100ms ease-out}
+.lg-app .trick-pet.does-sway>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-sway>:is(svg,.lg-animal){animation:pet-dance 1.2s ease-in-out}
+.lg-app .trick-pet.does-sing>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-sing>:is(svg,.lg-animal){animation:trick-sing 1.4s ease-in-out}
+.lg-app .trick-pet.does-stretch>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-stretch>:is(svg,.lg-animal){animation:trick-stretch var(--lg-t-beat) var(--lg-spring)}
+.lg-app .trick-pet.does-juggle>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-juggle>:is(svg,.lg-animal){animation:trick-sing 1.4s ease-in-out}
+.lg-app .trick-pet.does-roll>:is(svg,.lg-animal),.lg-app .pet-room .pet-big.does-roll>:is(svg,.lg-animal){animation:trick-roll var(--lg-t-beat) ease-in-out}
+/* It turns from thin to thin, so the pet never vanishes edge-on. */
+@keyframes trick-spin{0%,100%{scale:1 1}24%{scale:.3 1.04}24.1%{scale:-.3 1.04}50%{scale:-1 1}74%{scale:-.3 1.04}74.1%{scale:.3 1.04}}
 @keyframes trick-hop{0%,100%{translate:0 0}15%,48%,81%{translate:0 -14%}30%,64%{translate:0 0}}
 @keyframes trick-sing{0%,100%{rotate:0deg}25%{rotate:-4deg}75%{rotate:4deg}}
 @keyframes trick-stretch{0%,100%{scale:1 1}40%{scale:.9 1.18}70%{scale:1.08 .92}}
 @keyframes trick-roll{0%{rotate:0deg;translate:0 0}50%{translate:0 -12%}100%{rotate:360deg;translate:0 0}}
 .trick-fx{position:absolute;left:50%;top:18%;width:40%;height:40%;translate:-50% 0;pointer-events:none;z-index:4}
+/* Away from its room the pet rolls about its middle, clear of the buttons below. */
+.lg-app .trick-pet.trick-pet.does-roll>:is(svg,.lg-animal){transform-origin:50% 52%}
+/* Its shadow stays on the ground, so it is hidden while the drawing turns. */
+.trick-pet.does-roll :is(.art-pet>ellipse:first-child,.lg-animal .ground){animation:trick-shadow var(--lg-t-beat) linear}
+@keyframes trick-shadow{0%{opacity:0}92%{opacity:0}100%{opacity:1}}
+/* Notes and balls fly over the pet's head, behind the letter. */
+.trick-pet>.trick-fx{top:-26%;z-index:1}
+.lg-app .party-pet>.pet-bubble{right:0}
+/* The end of a toy has no bubble of its own: the letter stands by the pet. */
+.pf-pet>.pet-bubble{top:0;right:0}
+/* The letter grows with the pet (`--pet-w`, its width), and upwards, clear of its eyes. */
+.pf-pet>.pet-bubble,.lg-app .party-pet>.pet-bubble,.pet-bubble.is-village{--b:clamp(52px,calc(var(--pet-w,0px)*.5),96px);width:var(--b);min-width:0;height:var(--b);font-size:calc(var(--b)*.54);border:2px solid #a89478}
+.pf-pet>.pet-bubble,.lg-app .party-pet>.pet-bubble{margin-top:calc(52px - var(--b))}
 .trick-fx.is-sing i{position:absolute;bottom:0;width:16px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M6 18V3L15 1V15' fill='none' stroke='%234a3620' stroke-width='2.4'/%3E%3Cellipse cx='4' cy='18' rx='4' ry='3' fill='%23b49fcf' stroke='%234a3620' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;animation:trick-note 1.6s ease-out forwards}
 .trick-fx.is-sing i:nth-child(1){left:10%}.trick-fx.is-sing i:nth-child(2){left:45%;animation-delay:.25s}.trick-fx.is-sing i:nth-child(3){left:80%;animation-delay:.5s}
 @keyframes trick-note{0%{opacity:0;transform:translateY(20px)}20%{opacity:1}100%{opacity:0;transform:translateY(-60px) rotate(14deg)}}

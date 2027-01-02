@@ -929,22 +929,28 @@
     // Tap the pet, and it recites something the child has taught it — the
     // child's own progress, spoken back by their creature.
     petRecite(bubbleEl) {
-      // The bubble carries its own backing art, so only the glyph inside gets
-      // the optical-centering nudge — never the bubble itself.
-      const setBubble = (text) => {
-        if (!bubbleEl) return;
-        const s = Art.inkShift(text, 26, false);
-        bubbleEl.innerHTML = `<span style="display:inline-block; transform:translate(${s.dx.toFixed(1)}px, ${s.htmlDy.toFixed(1)}px)">${text}</span>`;
-      };
       const known = this.petKnowledge();
       if (!known.length) {
         this.sound.play("click");
-        setBubble("؟");
+        if (bubbleEl) this.petBubble(bubbleEl, "؟");
         return;
       }
-      const letter = known[Math.floor(Math.random() * known.length)];
-      setBubble(letter.char);
+      this.petSays(known[Math.floor(Math.random() * known.length)], bubbleEl);
+    }
+
+    petSays(letter, bubbleEl) {
+      if (bubbleEl) { this.petBubble(bubbleEl, letter.char); bubbleEl.hidden = false; }
       this.say({ display: letter.char, speak: letter.arName });
+    }
+
+    petBubble(bubbleEl, text) {
+      // The bubble carries its own backing art, so only the glyph inside gets
+      // the optical-centering nudge — never the bubble itself. The nudge is in
+      // em and the pet's width is passed on, so the styles can size the bubble.
+      const s = Art.inkShift(text, 26, false), em = (px) => `${(px / 26).toFixed(3)}em`;
+      const wide = bubbleEl.parentElement?.querySelector?.("svg")?.getBoundingClientRect().width;
+      if (wide > 0) bubbleEl.style.setProperty("--pet-w", `${Math.round(wide)}px`);
+      bubbleEl.innerHTML = `<span style="display:inline-block; transform:translate(${em(s.dx)}, ${em(s.htmlDy)})">${text}</span>`;
     }
 
     // First visit: hatch the pet. Three taps crack the egg, then the child
@@ -1144,7 +1150,7 @@
         setTimeout(yawnLoop, 3500);
       }
       if (!night) this.yawnWhenSleepy?.(el, rig, 2500);
-      el.querySelector(".vg-pet")?.addEventListener("click", () => { rig?.cheer?.(); try { this.sound.voice?.(this.pet?.species); } catch {} });
+      el.querySelector(".vg-pet")?.addEventListener("click", () => this.patVillagePet(el, rig));
       // Today's treasure: a tap hops it up and sends it to the stall (the album).
       const fb = el.querySelector(".vg-find");
       if (fb) {
@@ -1174,6 +1180,35 @@
       // child who holds still is shown the gate too, never only a newcomer.
       this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
       return el;
+    }
+
+    // Tap the pet in the village and it says a letter it has learned, as it does
+    // in its room (2027-01-01). It never talks over a voice, quick pats only
+    // cheer, and on the street it keeps quiet while it leaps through a door.
+    patVillagePet(el, rig) {
+      rig?.cheer?.();
+      const now = Date.now(), say = el.petTalk ||= { pats: 0, next: 0, last: "" };
+      // Every pat starts the gate's own hint over, so the pet points the way too.
+      if (++say.pats % 4 === 0 && !el.street) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]'));
+      if (this.sound.speaking || el.street?.busy || now < say.next) return;
+      try { this.sound.voice?.(this.pet?.species); } catch {}
+      const known = this.petKnowledge(), others = known.filter(l => l.char !== say.last), from = others.length ? others : known;
+      if (!from.length) return;
+      const letter = from[Math.floor(Math.random() * from.length)];
+      say.next = now + 3000; say.last = letter.char;
+      setTimeout(() => {
+        if (!el.isConnected || this.sound.speaking || el.street?.busy) return;
+        // On the street the bubble belongs to the walking pet and goes along.
+        const host = el.querySelector(".vs-pet") || el, bubble = document.createElement("span");
+        const pet = el.querySelector(".vg-pet").getBoundingClientRect(), box = el.getBoundingClientRect(), at = host.getBoundingClientRect();
+        const left = Math.min(box.right - Math.max(60, pet.width * 0.5), pet.left + pet.width * 0.72);
+        bubble.className = "pet-bubble is-village"; bubble.setAttribute("aria-hidden", "true");
+        bubble.style.cssText = `left:${left - at.left}px;bottom:${at.bottom - pet.top - 18}px;top:auto;right:auto;pointer-events:none`;
+        host.append(bubble);
+        setTimeout(() => bubble.remove(), 2400);
+        this.petSays(letter, bubble);
+        bubble.style.setProperty("--pet-w", `${Math.round(pet.width)}px`);
+      }, 420);
     }
 
     // The day's hello (2026-12-31). It used to wait on the map, one page past
@@ -1775,15 +1810,14 @@
       if (gave) this.saveJSON("quran-trainer:letters:pet", this.pet);
     }
 
-    performTrick(el, id, rig) {
-      const pet = el.querySelector(".pet-big");
+    performTrick(el, id, rig, pet = el.querySelector(".pet-big")) {
       if (!pet) return;
       pet.classList.remove(...PET_TRICKS.map(tr => `does-${tr.id}`));
       void pet.offsetWidth;
       if (!this.prefersReducedMotion()) pet.classList.add(`does-${id}`);
       this.sound.voice?.(this.pet?.species);
       this.sound.play({ spin: "glow", hop: "boing", sway: "tryon", sing: "chime", stretch: "creak", juggle: "pop", roll: "thud" }[id] || "glow");
-      const room = el.querySelector(".pet-diorama");
+      const room = pet.matches(".trick-pet") ? pet : el.querySelector(".pet-diorama");
       if (room && (id === "sing" || id === "juggle")) {
         const fx = document.createElement("span");
         fx.className = `trick-fx is-${id}`;
@@ -1804,12 +1838,62 @@
         this.performTrick(el, button.dataset.trick, rig);
       }));
       // A trick learned since last time is shown off once, unasked.
-      const seen = this.loadJSON("quran-trainer:letters:tricks-seen", []);
-      const fresh = known.find(id => !seen.includes(id));
-      if (fresh) {
-        this.saveJSON("quran-trainer:letters:tricks-seen", [...seen, fresh]);
-        setTimeout(() => { if (!el.isConnected) return; el.querySelector(".pet-big")?.classList.add("is-new-trick"); this.performTrick(el, fresh, rig); this.confettiAt(el.querySelector(".pet-big"), true); }, 700);
-      }
+      this.showFreshTrick(el, el.querySelector(".pet-big"), rig, 700);
+    }
+
+    // A trick nobody has seen yet, with a letter of the family that taught it.
+    // A family the child just played with comes first, and so do its letters.
+    freshTrick() {
+      if (!this.pet) return null;
+      const seen = this.loadJSON("quran-trainer:letters:tricks-seen", []), known = this.petTricks();
+      const played = new Set([...(this.session?.items || []), ...(this.session?.world?.meet || [])].map(i => i?.display));
+      const packOf = t => ns.LETTERS_DATA.packs.find(p => p.id === t.family);
+      const waiting = PET_TRICKS.filter(t => known.includes(t.id) && !seen.includes(t.id) && packOf(t));
+      const trick = waiting.find(t => packOf(t).letters.some(l => played.has(l.char))) || waiting[0];
+      if (!trick) return null;
+      const strong = packOf(trick).letters.filter(l => this.grownMark("letters", l.char, ns.LettersStrength.mastery(l.char)) >= 0.6);
+      const near = strong.filter(l => played.has(l.char)), from = near.length ? near : strong;
+      return { id: trick.id, letter: from[Math.floor(Math.random() * from.length)] };
+    }
+
+    // The pet shows what it learned at the next quiet moment after a game
+    // (2027-01-01), not only if the child happens to visit its room: one of the
+    // letters that taught it, then the trick. It waits for voices, notes and
+    // busy fingers. Poking the pet doesn't stop it; leaving the screen does, and
+    // a trick that never started is shown another time. Returns a way to start
+    // it at once, which answers whether it took the poke.
+    showFreshTrick(el, pet, rig, wait) {
+      const fresh = pet && this.freshTrick();
+      if (!fresh) return null;
+      const from = Date.now(), key = "quran-trainer:letters:tricks-seen";
+      let touched = 0, step = "waiting", spokeAt = 0;
+      const quiet = () => !this.sound.speaking && !(this.sound.noteLeft?.() > 0);
+      el.addEventListener("pointerdown", () => { touched = Date.now(); }, { capture: true, signal: this.screenListeners?.signal });
+      const trick = () => {
+        if (!el.isConnected || !pet.isConnected) return;
+        if (Date.now() - spokeAt < 900 || !quiet()) return setTimeout(trick, 100);
+        step = "done";
+        this.saveJSON(key, [...this.loadJSON(key, []), fresh.id]);
+        pet.classList.add(pet.matches(".pet-big") ? "is-new-trick" : "trick-pet");
+        this.performTrick(el, fresh.id, rig, pet);
+        this.confettiAt(pet, true);
+      };
+      const start = () => {
+        step = "showing"; spokeAt = Date.now();
+        this.petSays(fresh.letter, pet.querySelector(".pet-bubble"));
+        setTimeout(trick, 900);
+      };
+      const look = () => {
+        if (!el.isConnected || !pet.isConnected || step !== "waiting" || Date.now() - from > 30000) return;
+        if (Date.now() - from < wait || Date.now() - touched < 1200 || !quiet()) return setTimeout(look, 200);
+        start();
+      };
+      setTimeout(look, wait);
+      return () => {
+        if (step === "done") return false;
+        if (step === "waiting" && quiet()) start();
+        return true;
+      };
     }
 
     // Playroom (2026-10-01): three toys in the pet's room. Tapping one plays
@@ -2739,17 +2823,19 @@
 
       const days = (this.stamps.dates || []).length;
 
+      // Each letter sits in the middle of its button, tails and dots included.
+      const centre = (char) => { const s = Art.inkShift(char, 26, false); return `transform: translate(${(s.dx / 26).toFixed(3)}em, ${(s.htmlDy / 26).toFixed(3)}em)`; };
       const grid = rows
         .map(
-          (r) => `<span class="gu-cell gu-${r.b}" title="${r.l.name}">
-            <span class="gu-ar" dir="rtl" lang="ar">${r.l.char}</span></span>`,
+          (r) => `<button type="button" class="gu-cell gu-${r.b}" title="${r.l.name}" data-hear="${r.l.char}" aria-label="Hear ${r.l.name}, ${{ strong: "strong", growing: "growing", love: "needs love", new: "not yet met" }[r.b]}">
+            <span class="gu-ar" dir="rtl" lang="ar" style="${centre(r.l.char)}">${r.l.char}</span></button>`,
         )
         .join("");
 
       const askHTML = askThese.length
         ? `<div class="gu-ask-cards">${askThese
             .map(
-              (r) => `<div class="gu-ask-card"><span class="gu-ask-ar" dir="rtl" lang="ar">${r.l.char}</span><span class="gu-ask-name">${r.l.name}</span></div>`,
+              (r) => `<button type="button" class="gu-ask-card" data-hear="${r.l.char}" aria-label="Hear ${r.l.name}"><span class="gu-ask-ar" dir="rtl" lang="ar" style="${centre(r.l.char)}">${r.l.char}</span><span class="gu-ask-name">${Art.icon("speaker", 16)} ${r.l.name}</span></button>`,
             )
             .join("")}</div>`
         : `<p class="gu-ask-none">Once they've played a little, three letters to practice together will appear here.</p>`;
@@ -2779,11 +2865,11 @@
               <span><i class="gu-dot gu-new"></i>not yet met</span>
             </div>
             <div class="gu-grid">${grid}</div>
-            <p class="gu-sub gu-grid-note">Strong means mostly right lately, matching by eye or by ear. Hearing them read aloud is the real test.</p>
+            <p class="gu-sub gu-grid-note">Tap any letter to hear it. Strong means mostly right lately, matching by eye or by ear. Hearing them read aloud is the real test.</p>
           </div>
           <div class="gu-section lg-panel">
-            <h3>Try asking them to read these</h3>
-            <p class="gu-sub">A gentle 30 seconds together — no app needed.</p>
+            <h3>Let your child teach you</h3>
+            ${askThese.length ? '<p class="gu-sub">Ask “What’s this one?” and listen. Then tap the letter and hear it together. You don’t need to know Arabic.</p><p class="gu-sub">You’ll hear the letter’s name, like “seen”. If your child says its sound, like “sss”, that’s right too.</p>' : ""}
             ${askHTML}
           </div>
           <div class="gu-section lg-panel gu-family">
@@ -2800,7 +2886,7 @@
           </div>
           <div class="gu-section lg-panel gu-read-together">
             <h3>Read together</h3>
-            <p class="gu-sub">Six cards, weakest first. They read each one aloud; you tap whether they read it. A few minutes, side by side.</p>
+            <p class="gu-sub">Six cards, weakest first. They read each one aloud. Hear it together, then tap whether they read it. For a single letter, its name and its sound are both right.</p>
             <button type="button" class="lg-big-btn gu-read-start">Start reading together</button>
             ${(() => { const last = (this.loadJSON("quran-trainer:letters:read-aloud", []) || []).slice(-1)[0];
               return last ? `<p class="gu-read-last">Last time (${last.at}): read ${last.read.length} of ${last.read.length + last.notYet.length}${last.notYet.length ? ` — still settling: <span dir="rtl" lang="ar">${last.notYet.join(" ")}</span>` : ""}.</p>` : ""; })()}
@@ -2860,6 +2946,11 @@
       // stampToday() and the daily ritual are untouched — only the audience moved.
       // For the child, the mastery garden already says "you keep coming back" in a
       // form they can read: things grow.
+      // A parent who can't read Arabic checks by ear (2027-01-01).
+      el.querySelectorAll("[data-hear]").forEach(button => button.addEventListener("click", () => {
+        const letter = letters.find(l => l.char === button.dataset.hear);
+        this.say({ display: letter.char, speak: letter.arName });
+      }));
       el.querySelector(".gu-read-start")?.addEventListener("click", () => { this.sound.play("page"); this.renderReadTogether(); });
       el.querySelectorAll(".gu-family-pet").forEach(button => button.addEventListener("click", () => {
         if (button.classList.contains("is-active")) return;
@@ -5487,6 +5578,8 @@
       this.stopPracticeFinish=ns.PracticeFinish.mount({screen:el,stage,paid,
         petArt:this.petSVG(180,'proud'),reducedMotion:this.prefersReducedMotion(),
         go,replay,creation,sound:name=>this.sound.play(name)});
+      const pet=stage.querySelector?.('.pf-pet');
+      if(pet){pet.insertAdjacentHTML?.('beforeend','<span class="pet-bubble" hidden></span>');this.showFreshTrick?.(el,pet,null,1000);}
     }
 
     // Big-screen pass (v53): the newer games were sized for phones (pixel
@@ -5861,9 +5954,12 @@
       const partyRig = this.sceneRig(partyPet);
       partyRig?.cheer(() => partyRig.inspect(el.querySelector('.adventure-basket, .adventure-cargo, .party-flower, .party-mascot'), 1600));
       this.yawnWhenSleepy?.(el, partyRig, 4500);
+      // After the letter friends have called, one by one.
+      const newTrick = this.showFreshTrick?.(el, partyPet, partyRig, 1700 + el.querySelectorAll(".party-friend").length * 420);
       partyPet.addEventListener("click", () => {
         if(!el.isConnected)return;
         partyRig?.cheer();
+        if (newTrick?.()) return;
         this.petRecite(partyPet.querySelector(".pet-bubble"));
         partyPet.querySelector(".pet-bubble").hidden = false;
       });
