@@ -96,7 +96,6 @@
   const STAGE_SEEN_KEY = "quran-trainer:letters:pet-stage-seen";
   const GREET_KEY = "quran-trainer:letters:greeted";
   const TRIED_KEY = "quran-trainer:letters:tried";
-  const SHELF_KEY = "quran-trainer:letters:toy-shelf";
   const WALK_KEY = "quran-trainer:letters:walk";
   const BOOKS_KEY = "quran-trainer:letters:books";
   // Today's Walk (v25): a little trail of footprints on the map header.
@@ -134,6 +133,7 @@
   const ALBUM_ROSETTE = `<svg viewBox="-50 -50 100 112" width="84" height="94" aria-hidden="true"><path d="M-18 22L-30 58L-16 50L-8 62L2 28Z" fill="#ee806f" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M18 22L30 58L16 50L8 62L-2 28Z" fill="#62cdf4" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="${Array.from({ length: 24 }, (_, k) => { const a = (k / 24) * Math.PI * 2, r = k % 2 ? 36 : 42; return `${k ? "L" : "M"}${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`; }).join("")}Z" fill="#f3c955" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><circle r="29" fill="#ffe49a" stroke="#c69434" stroke-width="2.4"/><path d="M0 -19L5.6 -6.8L18.8 -5.6L8.8 3.2L11.8 16.2L0 9.4L-11.8 16.2L-8.8 3.2L-18.8 -5.6L-5.6 -6.8Z" fill="#f3c955" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M-20 -14A24 24 0 0 1 -6 -24" fill="none" stroke="#fffdf7" stroke-width="3" stroke-linecap="round"/></svg>`;
     const LOOK_GLASS = `<svg viewBox="0 0 32 32" width="26" height="26"><path d="M19.5 19.5L27 27" stroke="#70501b" stroke-width="6" stroke-linecap="round"/><path d="M19.5 19.5L27 27" stroke="#c69434" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="13" r="9" fill="#96ecff" stroke="#4a3620" stroke-width="3"/><path d="M8.5 11A5 5 0 0 1 12 7.5" fill="none" stroke="#fffdf7" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   const SLEEP_STAR = (() => { const p = []; for (let i = 0; i < 10; i += 1) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 8.5 : 18; p.push(`${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r + 2).toFixed(1)}`); } return `M${p.join("L")}Z`; })();
+  const STICKER_BOOK = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 7H37Q41 7 41 11V41H12Q8 41 8 37Z" fill="#ee806f" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M8 37Q8 33 12 33H41V41H12Q8 41 8 37Z" fill="#fffdf7" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M25 10L28 16.500L35 17.300L30 22L31.300 29L25 25.500L18.700 29L20 22L15 17.300L22 16.500Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
   const SKYTAB = `<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M20 8A16 16 0 1 0 26 40A12 12 0 1 1 20 8Z" fill="#6064a0" stroke="#4a3620" stroke-width="3"/><path d="M34 10Q34 18 42 18Q34 18 34 26Q34 18 26 18Q34 18 34 10Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
   // v8: a little rehal (Quran stand) marks the word shelf.
   const REHAL = `<svg viewBox="0 0 48 48" width="26" height="26" aria-hidden="true"><path d="M8 40L24 22L40 40M14 40L24 28L34 40" fill="none" stroke="#70501b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M6 20Q15 12 24 18Q33 12 42 20L40 30Q32 24 24 29Q16 24 8 30Z" fill="#fffaf0" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M24 18V29" stroke="#4a3620" stroke-width="2.4"/></svg>`;
@@ -1043,13 +1043,6 @@
       const latin = !/[؀-ۿ]/.test(String(next?.icon || ""));
       const glyph = String(next?.icon || "").startsWith("art:") ? "★" : (next?.icon || "★");
       const night = Art.dayPhase?.() === "night";
-      const daily = this.worlds.dailySession(this.progress.done);
-      const stamped = this.stamps.dates.includes(todayStr());
-      const walk = ns.GardenAdventure ? new ns.GardenAdventure(this).status() : this.todaysWalk?.();
-      const projects=ns.GardenAdventureState?.normalize(this.loadJSON('quran-trainer:letters:garden-adventure',null)).projects;
-      const grownProject=projects&&Object.keys(projects).find(id=>projects[id].complete);
-      const practiceOpen = this.progress.done.includes("pack-boat") || Object.keys(this.bests).some((k) => k.startsWith("pack-boat:"));
-      const friends = this.homeFriends?.() || [];
       const find = this.todaysFind?.();
       const bud = !find && this.pet && (() => { const f = this.findsState(); return f.day === todayStr() && this.treasureIds().some((id) => !f.owned.includes(id)); })();
       const L = V.layout(window.innerWidth, window.innerHeight);
@@ -1067,14 +1060,7 @@
           ${V.ambient ? V.ambient(L.W, L.H, night) : ""}
           <ellipse cx="${L.gate[0]}" cy="${L.gate[1] + 66}" rx="${130 * L.gate[2]}" ry="${100 * L.gate[2]}" fill="url(#vg-pool)" class="vg-pool"/>
           ${spot("journey", "Go on the letter journey", L.gate, V.gate(glyph, next?.hue ?? 268, latin))}
-          ${spot("pet", "Your pet's house and wardrobe", L.cottage, V.cottage())}
-          ${spot("decorate", "Decorate your garden", L.yard, V.yard())}
-          ${spot("album", "Stickers and treasures", L.stall, `${V.stall()}${this.starBalance() ? `<g transform="translate(32 -52)"><circle r="14" fill="#ffe49a" stroke="#4a3620" stroke-width="3"/><path d="M0 -8L2.4 -2.5H8L3.5 1L5 7L0 3.5L-5 7L-3.5 1L-8 -2.5H-2.4Z" fill="#f3c955" stroke="#4a3620" stroke-width="1.6" stroke-linejoin="round"/></g>` : ""}`)}
-          ${spot("friends", "The friends' garden", L.friends, V.friendsBed(friends.slice(-3), (c) => ns.LetterFriends.art(c, { size: 70 })))}
-          ${spot("practice", practiceOpen ? "The toy chest: games to play" : "The toy chest opens after the first chapter", L.toy, V.toyChest(practiceOpen), practiceOpen ? "" : ' aria-disabled="true"')}
-          ${walk ? spot("walk", "Garden adventures", L.stones, V.stones(walk.done.length, walk.stops.length)+(grownProject?`<g transform="translate(0 -34) scale(.55)" aria-hidden="true">${ns.GardenAdventureArt.visitor(grownProject)}</g>`:"")) : ""}
-          ${daily ? spot("daily", "Daily letter practice", L.sundial, V.sundial(stamped)) : ""}
-          ${daily ? spot("checkup", "Letter check-up", L.flowers, V.flowerBed()) : ""}
+          ${ns.GamePlaces.open(this).map(({ id, label, art }) => spot(id, label, L.cottage, `${art}${id === "pet" && this.starBalance() ? `<g transform="translate(66 -52)"><circle r="14" fill="#ffe49a" stroke="#4a3620" stroke-width="3"/><path d="M0 -8L2.4 -2.5H8L3.5 1L5 7L0 3.5L-5 7L-3.5 1L-8 -2.5H-2.4Z" fill="#f3c955" stroke="#4a3620" stroke-width="1.6" stroke-linejoin="round"/></g>` : ""}`)).join("")}
           ${find ? `<g class="vg-find" data-find="${find}" role="button" tabindex="0" aria-label="A treasure to pick up" transform="translate(${L.find[0]} ${L.find[1]})"><g class="vg-find-in"><circle class="vg-hit" r="30" fill="#fffaf0" fill-opacity="0"/>${V.shadow(0, 16, 15, 3)}<circle r="21" fill="#ffe49a" opacity=".45"/><circle r="17" fill="none" stroke="#f3c955" stroke-width="2.4" stroke-dasharray="1 7" stroke-linecap="round"/>${[[-20, -14], [19, -16], [22, 10]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.5)" d="M0 -9Q1 -1 9 0Q1 1 0 9Q-1 1 -9 0Q-1 -1 0 -9Z" fill="#fffdf7" stroke="#f3c955" stroke-width="2.4"/>`).join("")}${nested(ns.LettersRoomArt.treasure(find, 38), -19, -21, 38, 38)}</g></g>` : ""}
           ${bud ? `<g class="vg-bud" role="button" tabindex="0" aria-label="Something is growing for tomorrow" transform="translate(${L.find[0]} ${L.find[1]})"><g class="vg-find-in">${nested(TOMORROW_BUD, -24, -30, 48, 48)}</g></g>` : ""}
           ${V.shadow(L.pet[0], L.pet[1] + petSize * 0.36, petSize * 0.36, petSize * 0.07, 0.25)}
@@ -1082,17 +1068,7 @@
         </svg></div>`);
       this.wireTopBar(el);
       const rig = this.petLife(el.querySelector(".vg-pet"), el);
-      const go = {
-        journey: () => this.renderHome(),
-        pet: () => this.renderPet(),
-        decorate: () => this.renderDecoratingGarden(),
-        album: () => this.renderAlbum(),
-        friends: () => this.renderFriendsGarden(),
-        practice: () => this.renderPracticeGarden(),
-        walk: () => this.renderWalk(),
-        daily: () => this.startDaily(),
-        checkup: () => this.startCheckup(),
-      };
+      this.place = null;
       const bounce = (g) => { const inner = g.querySelector(".vg-spot-in"); if (inner && !this.prefersReducedMotion()) inner.animate?.([{ transform: "none" }, { transform: "translateY(-6px) scale(1.04)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.3,1.6,.5,1)" }); };
       // v96: every landmark (and today's find/bud) gets an invisible tap pad
       // at least 48 screen px, measured after layout — on a small or sideways
@@ -1130,15 +1106,9 @@
         const act = () => {
           if (!el.isConnected) return;
           bounce(g);
-          if (g.getAttribute("aria-disabled") === "true") {
-            // Not open yet: it wiggles, and the hand shows the gate.
-            this.sound.play("seed");
-            setTimeout(() => { if (el.isConnected) this.feel?.point?.(el.querySelector('.vg-spot[data-go="journey"]')); }, 500);
-            return;
-          }
           this.sound.play("page");
           rig?.inspect?.(g, 500);
-          setTimeout(() => { if (el.isConnected) go[g.dataset.go]?.(); }, this.prefersReducedMotion() ? 0 : 260);
+          setTimeout(() => { if (el.isConnected) g.dataset.go === "journey" ? this.renderHome() : this.renderPlace(g.dataset.go); }, this.prefersReducedMotion() ? 0 : 260);
         };
         g.addEventListener("click", act);
         g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
@@ -1151,7 +1121,7 @@
       }
       if (!night) this.yawnWhenSleepy?.(el, rig, 2500);
       el.querySelector(".vg-pet")?.addEventListener("click", () => this.patVillagePet(el, rig));
-      // Today's treasure: a tap hops it up and sends it to the stall (the album).
+      // Today's treasure: a tap hops it up and sends it home to the pet's house.
       const fb = el.querySelector(".vg-find");
       if (fb) {
         setTimeout(() => { if (fb.isConnected) rig?.inspect?.(fb, 1600); }, 1400);
@@ -1165,10 +1135,10 @@
           this.sound.play(setDone ? "fanfare" : "chime");
           this.confettiAt(fb, true);
           rig?.cheer?.();
-          const inner = fb.querySelector(".vg-find-in"), stall = el.querySelector('.vg-spot[data-go="album"]');
-          const done = () => { fb.remove(); if (stall) bounce(stall); this.sound.play("pop"); };
-          if (this.prefersReducedMotion() || !inner?.animate || !stall) return setTimeout(done, 500);
-          const a = fb.getBoundingClientRect(), b = stall.getBoundingClientRect(), k = (el.querySelector(".vg-scene").viewBox.baseVal.width || 1) / (el.querySelector(".vg-scene").getBoundingClientRect().width || 1);
+          const inner = fb.querySelector(".vg-find-in"), house = el.querySelector('.vg-spot[data-go="pet"]');
+          const done = () => { fb.remove(); if (house) bounce(house); this.sound.play("pop"); };
+          if (this.prefersReducedMotion() || !inner?.animate || !house) return setTimeout(done, 500);
+          const a = fb.getBoundingClientRect(), b = house.getBoundingClientRect(), k = (el.querySelector(".vg-scene").viewBox.baseVal.width || 1) / (el.querySelector(".vg-scene").getBoundingClientRect().width || 1);
           const dx = (b.left + b.width / 2 - a.left - a.width / 2) * k, dy = (b.top + b.height / 2 - a.top - a.height / 2) * k;
           const fly = inner.animate([{ transform: "none" }, { transform: "translateY(-30px) scale(1.7)", offset: 0.35 }, { transform: "translateY(-30px) scale(1.7)", offset: 0.55 }, { transform: `translate(${dx}px, ${dy}px) scale(.4)`, opacity: 0.6 }], { duration: 1400, easing: "cubic-bezier(.4,.1,.3,1)" });
           fly.onfinish = done; fly.oncancel = done;
@@ -1245,12 +1215,11 @@
     }
     renderWordTree() {
       const W = ns.WordTree, fams = this.treeFamilies();
-      if (!W || fams.length < 2) return this.renderAlbum();
+      if (!W || fams.length < 2) return this.leavePlace();
       const st = this.treeState(), shown = fams.slice(0, st.branches);
       const el = this.screen("lg-album lg-word-tree", `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
-          <div class="wt-tree lg-panel" aria-label="The word tree">
+                    <div class="wt-tree lg-panel" aria-label="The word tree">
             ${shown.map((f, i) => `<div class="wt-branch${i % 2 ? " is-left" : ""}${st.grew === i ? " is-new" : ""}" data-root="${f.root}">
               <button type="button" class="wt-seed" aria-label="The ${f.root} family">${W.seedHTML(f.root)}</button>
               <div class="wt-leaves">${f.words.slice(0, 5).map((w, k) => `<button type="button" class="wt-leaf" data-k="${k}" aria-label="Hear ${ns.shownWord(w.arabic)}">${W.wordHTML(w, f.root)}</button>`).join("")}</div>
@@ -1259,12 +1228,7 @@
           </div>
           <button type="button" class="lg-big-btn wt-play" aria-label="Play leaf home">${W.LEAF}</button>
         </div>`);
-      this.wireTopBar(el);
-      this.addTreasureTab(el);
-      el.querySelector('.album-tab[data-book="stickers"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAlbum(); });
-      el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
-      el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
-      el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
+      this.wireTopBar(el, () => this.leavePlace());
       el.querySelectorAll(".wt-branch").forEach((br) => {
         const f = shown.find((x) => x.root === br.dataset.root);
         const glow = (nodes) => { nodes.forEach((n) => { n.classList.remove("is-glow"); void n.offsetWidth; n.classList.add("is-glow"); }); };
@@ -1361,22 +1325,24 @@
         fly.onfinish = bump; fly.oncancel = bump;
       });
     }
-    // The Word Tree tab (v63) joins the album once the Ayah Garden is open.
-    addTreeTab(el) {
-      const tabs = el.querySelector(".album-tabs");
-      if (!tabs || !ns.WordTree || !this.ayahGardenOpen?.() || this.treeFamilies().length < 2 || tabs.querySelector('[data-book="tree"]')) return;
-      const on = el.classList.contains("lg-word-tree");
-      tabs.insertAdjacentHTML("beforeend", `<button type="button" role="tab" aria-selected="${on}" class="album-tab${on ? " is-on" : ""}" data-book="tree" aria-label="Word tree">${TREE_TAB}</button>`);
-      if (!on) tabs.querySelector('[data-book="tree"]').addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordTree(); });
+    // What a child collects lies in two books (2027-01-02): stickers and
+    // treasures in the pet's house, letters, Quran words and stars in the house
+    // of books. A book with a single page needs no tabs.
+    collectionTabs(on) {
+      const mine = [`<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button>`,
+        this.findsState().owned.length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="finds" aria-label="Treasures">${ns.LettersRoomArt.treasure("shell", 30)}</button>` : ""];
+      const read = [`<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>`,
+        `${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}`,
+        `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button>`];
+      const tabs = (on === "stickers" || on === "finds" ? mine : read).filter(Boolean);
+      return tabs.length > 1 ? `<div class="album-tabs" role="tablist" aria-label="Collections">${tabs.join("")}</div>` : "";
     }
-    addTreasureTab(el) {
-      this.addTreeTab(el);
-      const tabs = el.querySelector(".album-tabs");
-      const f = this.findsState();
-      if (!tabs || !f.owned.length || tabs.querySelector('[data-book="finds"]')) return;
-      const on = el.classList.contains("lg-finds");
-      tabs.insertAdjacentHTML("beforeend", `<button type="button" role="tab" aria-selected="${on}" class="album-tab${on ? " is-on" : ""}" data-book="finds" aria-label="Treasures">${ns.LettersRoomArt.treasure("shell", 30)}</button>`);
-      if (!on) tabs.querySelector('[data-book="finds"]').addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderTreasures(); });
+    wireCollectionTabs(el, on) {
+      const go = { stickers: () => this.renderAlbum(), finds: () => this.renderTreasures(), letters: () => this.renderLetterBook(), words: () => this.renderWordShelf(), sky: () => this.renderStarChart() };
+      el.querySelectorAll(".album-tab").forEach((tab) => {
+        if (tab.dataset.book === on) { tab.classList.add("is-on"); tab.setAttribute("aria-selected", "true"); return; }
+        tab.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); go[tab.dataset.book](); });
+      });
     }
     renderTreasures() {
       const f = this.findsState(), R = ns.LettersRoomArt;
@@ -1394,15 +1360,11 @@
       const cells = [specials.length ? `<div class="finds-shelf lg-panel is-special" aria-label="Special-day treasures">${specials.map((id) => `<button type="button" class="finds-cell" data-find="${id}" aria-label="${id}">${R.treasure(id, 64)}</button>`).join("")}</div>` : "", shelf(base, "is-base"), shelf(gold, "is-golden")];
       const el = this.screen("lg-album lg-finds", `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
+          ${this.collectionTabs("finds")}
           ${cells.join("")}
         </div>`);
-      this.wireTopBar(el);
-      this.addTreasureTab(el);
-      el.querySelector('.album-tab[data-book="stickers"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAlbum(); });
-      el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
-      el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
-      el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
+      this.wireTopBar(el, () => this.leavePlace());
+      this.wireCollectionTabs(el, "finds");
       el.querySelectorAll(".finds-cell[data-find]").forEach((b) => b.addEventListener("click", () => {
         if (!el.isConnected) return;
         const art = b.querySelector("svg");
@@ -1516,6 +1478,7 @@
           <div class="pet-hero">
             <div class="pet-diorama">${ns.LettersRoomArt.floor()}<div class="pet-alcove" aria-hidden="true">${ns.LettersRoomArt.alcove()}</div>
             ${this.starBalance() ? `<span class="lg-star-chip">${(Art.artIcon||Art.icon)("star", 22)} <b>${this.starBalance()}</b></span>` : ""}
+            <div class="pet-doors"><button type="button" data-door="stickers" aria-label="Your sticker book">${STICKER_BOOK}</button>${this.findsState().owned.length ? `<button type="button" data-door="finds" aria-label="Your treasures">${ns.LettersRoomArt.treasure("shell", 48)}</button>` : ""}</div>
             <button type="button" aria-label="Play with your pet" class="pet-big${this.petRadiance() > 0.15 ? " is-radiant" : ""}">
               <span class="pet-aura" aria-hidden="true"></span>
               <span class="pet-bubble" hidden></span>
@@ -1538,6 +1501,7 @@
       );
       el.dataset.wardrobeTab=tab;
       this.wireTopBar(el);
+      el.querySelectorAll("[data-door]").forEach((b) => b.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); b.dataset.door === "finds" ? this.renderTreasures() : this.renderAlbum(); }));
       const tabs=[...el.querySelectorAll('[data-wardrobe-tab]')];
       tabs.forEach((button,index)=>{
         button.onclick=()=>{if(!el.isConnected)return;this.wardrobeTab=button.dataset.wardrobeTab;this.quietPetRender=true;this.renderPet();};
@@ -1670,11 +1634,11 @@
         "lg-album",
         `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="true" class="album-tab is-on" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
+          ${this.collectionTabs("stickers")}
           ${ns.StickerBook.markup(`${owned.size && ns.StickerScenes ? `<button type="button" class="album-scenes" aria-label="Play with your stickers in a picture">${SCENES_ICON}</button>` : ""}`)}
         </div>`,
       );
-      this.wireTopBar(el);
+      this.wireTopBar(el, () => this.leavePlace());
       ns.StickerBook.open(el, {
         owned: [...owned].filter((id) => ns.LETTERS_STICKERS.some((x) => x.id === id)), slot, show: justOpened,
         stars: Math.min(5, this.starBalance()), free: !!this.stickers.freeVisits, all: allOwned,
@@ -1699,10 +1663,7 @@
         dialog.showModal();
       };
       el.querySelector(".stb-page").addEventListener("click", e => { const button = e.target.closest?.("[data-sticker]"); if (button) inspect(button); });
-      el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
-      el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
-      el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
-      this.addTreasureTab(el);
+      this.wireCollectionTabs(el, "stickers");
       el.querySelector(".album-scenes")?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStickerScenes(); });
       // A sticker just placed from the pack flies from the ceremony into its slot.
       if(justOpened){const slot=el.querySelector(`[data-sticker="${justOpened}"]`);if(slot)this.landSticker(slot,justOpened,from);}
@@ -1977,16 +1938,13 @@
         "lg-album lg-letter-book",
         `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="true" class="album-tab is-on" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
+          ${this.collectionTabs("letters")}
           <div class="book-pages lg-panel">${sections}</div>
         </div>`,
       );
-      this.wireTopBar(el);
+      this.wireTopBar(el, () => this.leavePlace());
       Art.fitGlyphs?.(el);
-      el.querySelector('.album-tab[data-book="stickers"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAlbum(); });
-      el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
-      el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
-      this.addTreasureTab(el);
+      this.wireCollectionTabs(el, "letters");
       el.querySelectorAll(".book-letter").forEach(button => button.addEventListener("click", () => {
         if (!el.isConnected) return;
         const card = items[Number(button.dataset.item)];
@@ -2030,16 +1988,13 @@
         "lg-album lg-word-shelf",
         `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button><button type="button" role="tab" aria-selected="true" class="album-tab is-on" aria-label="Quran words">${REHAL}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
+          ${this.collectionTabs("words")}
           ${this.ayahGardenOpen() ? `<div class="ayah-doors" role="group" aria-label="Surahs">${this.ayahSurahs().map(s => `<button type="button" class="ayah-door" data-surah="${s.number}" aria-label="Surah ${s.name}" dir="rtl" lang="ar">${s.name}</button>`).join("")}</div>` : ""}
           <div class="shelf-case lg-panel">${shelves}</div>
         </div>`,
       );
-      this.wireTopBar(el);
-      el.querySelector('.album-tab[data-book="stickers"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAlbum(); });
-      el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
-      el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
-      this.addTreasureTab(el);
+      this.wireTopBar(el, () => this.leavePlace());
+      this.wireCollectionTabs(el, "words");
       el.querySelectorAll(".ayah-door").forEach(button => button.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAyahGarden(Number(button.dataset.surah)); }));
       el.querySelectorAll(".shelf-word").forEach(button => button.addEventListener("click", () => {
         if (!el.isConnected) return;
@@ -2109,13 +2064,10 @@
       const dust = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 137) % 600}" cy="${(i * 211) % 900}" r="${i % 3 ? 1.2 : 1.8}" fill="#fffaf0" opacity="${0.25 + (i % 4) * 0.12}"/>`).join("");
       const el = this.screen("lg-album lg-star-chart", `${this.topBar()}
         <div class="album-stage">
-          <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="stickers" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="true" class="album-tab is-on" aria-label="Letter stars">${SKYTAB}</button></div>
+          ${this.collectionTabs("sky")}
           <svg class="star-chart" viewBox="0 0 600 900" aria-label="Your letter stars"><defs><linearGradient id="chart-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23253f"/><stop offset="1" stop-color="#34375f"/></linearGradient></defs><rect width="600" height="900" rx="28" fill="url(#chart-sky)"/>${dust}<path d="M546 56A30 30 0 1 0 552 112A23 23 0 1 1 546 56Z" fill="#e5dcc8"/>${groups}</svg>
         </div>`);
-      this.wireTopBar(el);
-      el.querySelector('.album-tab[data-book="stickers"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderAlbum(); });
-      el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
-      el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
+      this.wireTopBar(el, () => this.leavePlace());
       el.querySelectorAll(".chart-sleep").forEach(star => star.addEventListener("click", () => {
         if (!el.isConnected) return;
         star.classList.remove("is-twinkle"); void star.getBoundingClientRect(); star.classList.add("is-twinkle");
@@ -2128,7 +2080,7 @@
         star.addEventListener("click", go);
         star.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
       });
-      this.addTreasureTab(el);
+      this.wireCollectionTabs(el, "sky");
       return el;
     }
 
@@ -2178,6 +2130,8 @@
     }
 
     loadStamps() { return this.loadJSON(STAMPS_KEY,{dates:[]}); }
+
+    stampedToday() { return this.stamps.dates.includes(todayStr()); }
 
     // Brain Age's calendar stamp: one per day the child plays. Returns true
     // only for the first stamp of the day (that's when the island pays out).
@@ -3371,14 +3325,14 @@
       // A winding trail read bottom-to-top: world 1 sits at the bottom of
       // the scroll, one bend per world, and when everything is done a door
       // to the island crowns the path. Finished stops grow flower gardens.
-      const GAP = window.innerWidth < 600 ? 170 : 250;
+      const GAP = ns.MapHills?.gap?.() ?? (window.innerWidth < 600 ? 170 : 250);
       const total = worlds.length;
       // Headroom above the last stop: on a phone the stacked header rows
       // cover ~200px, and the pet waiting there must never hide behind them.
       const height = total * GAP + 240 + (window.innerWidth < 600 ? 110 : 0);
       const yOf = (i) => height - 150 - i * GAP;
       const xOf = (i) => (i % 2 === 0 ? 28 : 72); // percent of the path width
-      const side = (i) => (i % 2 === 0 ? 17 : -17); // the pet waits beside its stop
+      const side = (i) => (i % 2 === 0 ? 1 : -1) * (ns.MapHills?.beside ?? 17); // the pet waits beside its stop
       // v64: today's treasure lives in the village now (the map keeps the visitor and balloon).
       const find = ns.VillageArt ? null : this.todaysFind?.(); // today's treasure, if one waits
       // 2026-10-16: once today's find is picked up, a closed bud sleeps where
@@ -3877,6 +3831,7 @@
     // ---------- the check-up (one round per skill → the flower) ----------
 
     startCheckup() {
+      this.place = null;
       const plan = this.worlds.checkupPlan(this.progress.done);
       if (!plan) return;
       this.root.style.setProperty("--lg-hue", "45");
@@ -3895,6 +3850,7 @@
     // ---------- daily review session ----------
 
     startDaily(challenge=false) {
+      this.place = null;
       const world = this.worlds.dailySession(this.progress.done,{challenge,easy:!!this.easeUp});
       if (!world) return;
       this.session = {
@@ -5163,72 +5119,15 @@
     renderBookShelf() {
       const reads=this.loadJSON(BOOKS_KEY,{});
       const books=[...(ns.LivingBooks?.catalog?.({known:this.knownItems()})||[])].sort((a,b)=>(reads[b.id]||0)-(reads[a.id]||0));
-      if(!books.length)return this.renderBookCorner();
+      if(!books.length)return this.leavePlace();
       const F=ns.LetterFriends;
       const el=this.screen('lg-meet lg-book-shelf',`${this.topBar()}<div class="lb-shelf">${books.map(b=>`<button type="button" class="lb-spine" data-book="${b.id}" aria-label="Read ${b.title}"><span class="lb-spine-art">${ns.LivingBooks?.coverArt?.(b)||F?.art(b.cover,{size:110})||''}</span><span class="lb-spine-title" dir="rtl">${b.title}</span>${(reads[b.id]||0)>=3?`<span class="lb-fav" aria-hidden="true">${Art.icon('star',20)}</span>`:''}</button>`).join('')}</div>`);
-      this.wireTopBar(el,()=>this.renderBookCorner());
+      this.wireTopBar(el,()=>this.leavePlace());
       Art.fitGlyphs?.(el);
       el.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{
         this.session={world:this.worlds.worlds.find(w=>w.id==='pack-boat'),items:this.knownItems(),bookId:b.dataset.book};
         this.sound.play('page');
         this.startPractice('LivingBook',()=>this.renderBookShelf());
-      });
-      return el;
-    }
-
-    // The Puzzle Tree (v31): four thinking games from Big Brain Academy.
-    // The Costume House (v62, owner-approved positional-forms land).
-    renderCostumeHouse() {
-      const kinds=[['Disguise','Friend in disguise: find the friend inside the word'],['CostumeRail','Costume rail: which shape fits the gap?'],['ShapeTrain','Shape train: start, middle and end shapes']];
-      const tried=(()=>{try{const t=this.loadJSON(TRIED_KEY,[]);return Array.isArray(t)?t:[];}catch{return [];}})();let twinkles=0;
-      const fresh=kind=>!tried.includes(kind)&&twinkles<3&&++twinkles>0;
-      const el=this.screen('lg-meet lg-costume-house',`${this.topBar()}<div class="practice-garden-hub"><div class="practice-garden-choices">${kinds.map(([kind,label])=>`<button type="button" data-kind="${kind}" aria-label="${label}">${ns.LettersGardenArt.practicePicture(kind)}<span class="practice-play" aria-hidden="true">${Art.icon('next',24)}</span>${fresh(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`).join('')}</div></div>`);
-      this.wireTopBar(el,()=>this.renderPracticeGarden());
-      el.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
-        this.session={world:this.worlds.worlds.find(w=>w.id==='pack-boat'),items:this.petKnowledge().map(l=>({id:l.char,display:l.char,speak:l.arName}))};
-        this.startPractice(b.dataset.kind,()=>this.renderCostumeHouse());
-      });
-    }
-
-    renderPuzzleTree() {
-      const n=this.petKnowledge().length;
-      const P=ns.PuzzleGames, known=this.petKnowledge().map(l=>l.char);
-      const kinds=[['EchoParade',2,'Echo parade: hear the friends, tap them in order'],
-        ['DotsLast',2,'Dots last: which letter is it?'],['LetterTrain',2,'Letter train: pop the balloons in alphabet order'],
-        ['SameLetter',2,'Same letter: find the one that tumbled'],
-        // v32: two more from Big Brain Academy.
-        ['LanternHunt',2,'Lantern hunt: find the letters in the dark'],['LetterShadows',2,'Letter shadows: whose shadow is it?'],
-        // v34: the Letter Workshop.
-        ['BuildLetter',2,'Build the letter: a body and its dots'],['FillGap',2,'Fill the gap: which letter starts the word?']]
-        .filter(([kind,min])=>n>=min&&(kind!=='DotsLast'||known.some(c=>P?.siblings(c,known).length&&P.dotsOf(c).length)));
-      if(!kinds.length)return this.renderPracticeGarden();
-      // v58: like the practice garden, up to three never-tried puzzles twinkle (and the idle hand prefers them).
-      const tried=(()=>{try{const t=this.loadJSON(TRIED_KEY,[]);return Array.isArray(t)?t:[];}catch{return [];}})();let twinkles=0;
-      const fresh=kind=>!tried.includes(kind)&&twinkles<3&&++twinkles>0;
-      const el=this.screen('lg-meet lg-puzzle-tree',`${this.topBar()}<div class="practice-garden-hub"><div class="practice-garden-choices">${kinds.map(([kind,,label])=>`<button type="button" data-kind="${kind}" aria-label="${label}">${ns.LettersGardenArt.practicePicture(kind)}<span class="practice-play" aria-hidden="true">${Art.icon('next',24)}</span>${fresh(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`).join('')}</div></div>`);
-      this.wireTopBar(el,()=>this.renderPracticeGarden());
-      el.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
-        this.session={world:this.worlds.worlds.find(w=>w.id==='pack-boat'),items:this.knownItems()};
-        this.startPractice(b.dataset.kind,this.practiceReturn(el,b.dataset.kind,()=>this.renderPuzzleTree()));
-      });
-      return el;
-    }
-
-    // The Book Corner (v27): every picture-book game on one shelf.
-    renderBookCorner() {
-      const n=this.petKnowledge().length;
-      const kinds=[['FriendBook',1,'The Letter Friends book'],['FriendFind',2,'Find my friend'],['PeekFlaps',2,'Peekaboo flaps'],['SoundSort',2,'Sort the pictures'],
-        ['FriendShapes',2,'Friend shapes'],['HoopoeTrip',2,"The hoopoe's trip"],['BusyMarket',1,'Busy market'],['LivingBooks',1,'Living books: picture books that read with you']].filter(([,min])=>n>=min);
-      if(!kinds.length)return this.renderPracticeGarden();
-      // v58: untried books twinkle too, at most three (a read Living Book is logged as 'LivingBook').
-      const tried=(()=>{try{const t=this.loadJSON(TRIED_KEY,[]);return Array.isArray(t)?t:[];}catch{return [];}})();let twinkles=0;
-      const fresh=kind=>!tried.includes(kind)&&!tried.includes(kind.replace(/s$/,''))&&twinkles<3&&++twinkles>0;
-      const el=this.screen('lg-meet lg-book-corner',`${this.topBar()}<div class="practice-garden-hub"><div class="practice-garden-choices">${kinds.map(([kind,,label])=>`<button type="button" data-kind="${kind}" aria-label="${label}">${ns.LettersGardenArt.practicePicture(kind)}<span class="practice-play" aria-hidden="true">${Art.icon('next',24)}</span>${fresh(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`).join('')}</div></div>`);
-      this.wireTopBar(el,()=>this.renderPracticeGarden());
-      el.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{
-        if(b.dataset.kind==='LivingBooks')return this.renderBookShelf();
-        this.session={world:this.worlds.worlds.find(w=>w.id==='pack-boat'),items:this.knownItems()};
-        this.startPractice(b.dataset.kind,this.practiceReturn(el,b.dataset.kind,()=>this.renderBookCorner()));
       });
       return el;
     }
@@ -5246,32 +5145,41 @@
     }
 
     renderPracticeGarden() {
-      const world=this.worlds.worlds.find(w=>w.id==='pack-boat');
-      const familiar=this.petKnowledge().map(letter=>({id:letter.char,display:letter.char,speak:letter.arName,objective:'letter-name'}));
-      this.session={world,items:familiar.length?familiar:world.items()};
+      // Back to the place a child came from; else to the village.
+      return this.leavePlace();
+    }
+
+    // Which games this child can play now. GamePlaces.js says where each lives.
+    toyKinds() {
+      if(!this.progress.done.includes("pack-boat")&&!Object.keys(this.bests).some(k=>k.startsWith("pack-boat:")))return new Set();
       // The Sand Table (v28) sits beside the other writing toys.
       const choices=['Feed','DotGarden','GardenPaths','SandTable','WaterGarden'];
       // Ears First (v61): listening games need no letters at all.
       if(ns.EarsGames)choices.push('BeatDrum','SameStart',...(this.sprout?[]:['OddSound']));
       // Letter Balloons (v24): free play for the youngest — first for a little sprout.
-      if(this.sprout)choices.unshift('LetterBalloons');else choices.push('LetterBalloons');
-      // Letter Friends (v26): find a friend, and read the friends' book.
-      // Letter Friends (v26) and the picture-book games (v27) live together in
-      // the Book Corner; it sits second, right after feeding a friend.
-      if(this.petKnowledge().length)choices.splice(1,0,'BookCorner');
+      choices.push('LetterBalloons');
+      // Letter Friends (v26) and the picture-book games (v27).
+      const n=this.petKnowledge().length;
+      if(n)choices.push('FriendBook','BusyMarket');
+      if(n>=2)choices.push('FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip');
+      if(n&&ns.LivingBooks?.catalog?.({known:this.knownItems()}).length)choices.push('LivingBooks');
       // Word-stage games (v36–v37) once there are decodable Quran words.
       if(this.shelfWords().length>=3)choices.push('ListenFind','WordGap');
       if((this.progress.done||[]).includes('shaddah'))choices.push('TwinCrown');
       // The Costume House (v62): letters' start, middle and end shapes, once the joining chapter is done.
-      if(ns.CostumeHouse&&(this.progress.done||[]).includes('join-1')&&this.petKnowledge().length>=3)choices.push('CostumeHouse');
+      if(ns.CostumeHouse&&(this.progress.done||[]).includes('join-1')&&this.petKnowledge().length>=3)choices.push(...ns.CostumeHouse.KINDS);
       // The Toy Box (v42–v47): pairs, nests, jigsaw, bath, fishing, colouring.
       if(this.petKnowledge().length>=2)choices.push('LetterFishing','BathTime','FriendPairs','FriendJigsaw','ColourFriend');
       if(new Set(this.petKnowledge().map(l=>(ns.ToyBoxGames?.dotsOf?.(l.char)||[]).length)).size>=2)choices.push('DotNests');
       // Looking games (v51–v52): spot the change; family buses once a family has two members.
       if(this.petKnowledge().length>=3)choices.push('SpotChange');
       if((ns.LookGames?.families?.(this.petKnowledge().map(l=>l.char))||[]).some(f=>f.length>1))choices.push('FamilyBuses');
-      // The Puzzle Tree (v31): Big Brain Academy-style thinking games.
-      if(this.petKnowledge().length>=2)choices.splice(2,0,'PuzzleTree');
+      // Thinking games (v31) and the letter workshop (v34).
+      if(n>=2){
+        const P=ns.PuzzleGames,known=this.petKnowledge().map(l=>l.char);
+        choices.push('EchoParade','LetterTrain','SameLetter','LanternHunt','LetterShadows','BuildLetter','FillGap');
+        if(known.some(c=>P?.siblings(c,known).length&&P.dotsOf(c).length))choices.push('DotsLast');
+      }
       if(this.petKnowledge().length>=3)choices.push('LetterHunt');
       if(this.petKnowledge().length&&this.taughtMarks().length)choices.push('SoundLab');
       // Vowel Hats (v33): the marks as things friends wear.
@@ -5283,41 +5191,9 @@
       if(this.worlds.dailySession(this.progress.done)&&!this.gentle)choices.push('Burst');
       // Encouragement pass (v57): too many choices overwhelm a 2–3-year-old.
       // A little sprout's garden keeps only the simplest, most physical toys.
-      const SPROUT_TOYS=['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BookCorner','BeatDrum']; // v61: the beat drum (no letters needed) takes Letter Delivery's place — still nine, now on pictured shelves
+      const SPROUT_TOYS=['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'];
       if(this.sprout)for(let i=choices.length-1;i>=0;i--)if(!SPROUT_TOYS.includes(choices[i]))choices.splice(i,1);
-      const groups=[['play',['LetterBalloons','Feed','LetterFishing','BathTime','LetterDelivery','GardenTogether']],['listen',['BeatDrum','SameStart','OddSound']],['read',['BookCorner','CostumeHouse','ListenFind','WordGap']],['think',['PuzzleTree','FriendPairs','DotNests','FamilyBuses','SpotChange','FriendJigsaw','Burst']],
-        ['write',['SandTable','ColourFriend','GardenPaths','DotGarden']],['explore',['HatShop','TwinCrown','WaterGarden','LetterHunt','SoundLab','LetterStudio','Workshop']]]
-        .map(([g,kinds])=>[g,kinds.filter(k=>choices.includes(k))]).filter(([,kinds])=>kinds.length);
-      if(this.sprout)groups.sort((a,b)=>(b[1].includes('LetterBalloons'))-(a[1].includes('LetterBalloons')));
-      // Never-tried toys twinkle (hubs like the Book Corner don't).
-      const triedList=(()=>{try{const t=this.loadJSON(TRIED_KEY,[]);return Array.isArray(t)?t:[];}catch{return [];}})();
-      // At most three twinkle at a time, so it invites rather than shouts;
-      // as each is tried, the next one starts to twinkle.
-      const invitations=new Set(groups.flatMap(([,kinds])=>kinds).filter(kind=>!['BookCorner','PuzzleTree','CostumeHouse','Workshop','GardenTogether','Burst'].includes(kind)&&!triedList.includes(kind)).slice(0,3));
-      const untried=kind=>invitations.has(kind);
-      const tileOf=kind=>`<button type="button" class="tc-toy" data-kind="${kind}" aria-label="${({CostumeHouse:'The costume house: letters change shape in words',BeatDrum:'Beat drum: tap a beat for each part of the word',SameStart:'Same start: which picture begins with the same sound?',OddSound:'Odd sound out: which picture begins differently?',Feed:'Feed a friend',DotGarden:'Dot Garden: place the dots',GardenPaths:'Garden Paths: draw letters',WaterGarden:'Water Garden: open the letter gates',LetterDelivery:'Letter Delivery: familiar letters',Workshop:'Word Workshop: build familiar sounds',Burst:'Optional timed letter challenge',LetterHunt:'Letter Hunt: find the letter in the picture',SoundLab:'Sound Lab: join a letter and a mark',LetterStudio:'Letter Studio: make a picture',GardenTogether:'Garden Together: play with a brother or sister',LetterBalloons:'Letter Balloons: pop and hear the letters',FriendFind:'Find my friend',FriendBook:'The Letter Friends book',BookCorner:'The Book Corner: picture-book games',SandTable:'The Sand Table: write in the sand',PuzzleTree:'The Puzzle Tree: thinking games',HatShop:'The hat shop: dress a friend in its vowel',ListenFind:'Listen and find the Quran word',WordGap:'Fill the gap in a Quran word',TwinCrown:'Twin crown: is the letter said twice?',FriendPairs:'Friend pairs: match each friend to its letter',DotNests:'Dot nests: count the dots',FriendJigsaw:'Friend jigsaw',BathTime:'Bath time: scrub the muddy friend',LetterFishing:'Letter fishing: catch the letter you hear',ColourFriend:'Colour a friend',SpotChange:'Spot the change',FamilyBuses:'Family buses: same shape, different dots'})[kind]}">${kind==='LetterDelivery'?ns.LetterDelivery.icon(120):ns.LettersGardenArt.practicePicture(kind,{petArt:kind==='Feed'?this.petSVG(100):''})}${untried(kind)?'<span class="pg-new" aria-hidden="true"></span>':''}</button>`;
-      const el=this.screen(`lg-meet lg-practice-garden lg-toy-chest${this.sprout?' is-sprout':''}`,`${this.topBar()}<div class="tc-room"></div>`);
-      this.wireTopBar(el);
-      // Small children ask for the same toy again and again, and learn from it.
-      // The chest reopens tomorrow on the shelf they last played from (2026-12-31).
-      const shelf=this.loadJSON(SHELF_KEY,null);
-      this.practiceShelfState=this.practiceShelfState||(typeof shelf?.family==='string'?{family:shelf.family,positions:{[shelf.family]:Math.max(0,Number(shelf.top)||0)}}:{});
-      this.game=ns.ToyChest.mount({host:el.querySelector('.tc-room'),groups,tile:tileOf,
-        familyArt:id=>ns.ToyChestArt.family(id),state:this.practiceShelfState,
-        onFamily:()=>this.sound.play('page'),reducedMotion:()=>this.prefersReducedMotion(),
-        onLaunch:kind=>{
-          if(!el.isConnected)return;
-          const {family,positions={}}=this.practiceShelfState;
-          this.saveJSON(SHELF_KEY,{family,top:Math.round(positions[family]||0)});
-          if(kind==='Burst')return this.startDaily(true);
-          if(kind==='Workshop')return this.renderWorkshop();
-          if(kind==='GardenTogether')return this.startTogether();
-          if(kind==='CostumeHouse')return this.renderCostumeHouse();
-          if(kind==='BookCorner')return this.renderBookCorner();
-          if(kind==='PuzzleTree')return this.renderPuzzleTree();
-          return this.startPractice(kind,this.practiceReturn(el,kind,()=>this.renderPracticeGarden()));
-        }});
-
+      return new Set(choices);
     }
 
     async saveStudioDrawing(url, pageId, pageSlots, el) {
@@ -5411,7 +5287,7 @@
     renderDecoratingGarden(pictureId = null) {
       this.session=null;
       const el=this.screen('lg-my-garden',`${this.topBar()}<div class="my-garden-stage"></div>`);
-      this.wireTopBar(el);
+      this.wireTopBar(el,()=>this.leavePlace());
       // The garden grows with the pet: 4 spaces, 6 at stage 2, 8 at stage 3.
       ns.LettersDecorations.setSize?.(2 + this.petStage() * 2);
       this.game=new ns.DecoratingGarden({
@@ -5420,19 +5296,9 @@
         catalog:ns.LettersDecorations.catalog({progress:this.progress,bests:this.bests,stickers:this.stickers,savedDrawings:this.savedDrawings,pet:this.pet,eggShell:()=>this.eggShell(),findsOwned:this.findsState().owned}),petArt:()=>this.petSVG(112,'proud'),petRig:host=>this.sceneRig(host),
         reducedMotion:()=>this.prefersReducedMotion(),play:name=>this.sound.play(name),
         onChange:layout=>{if(!el.isConnected)return;this.gardenLayout=layout;this.saveJSON('quran-trainer:letters:garden-layout',layout);},
-        onDone:()=>{if(el.isConnected)this.renderVillage();}
+        onDone:()=>{if(el.isConnected)this.leavePlace();}
       });
       this.addGardenVisitors(el);
-      if(ns.GardenAdventure&&this.knownItems().length){
-        const adventure=document.createElement('button');adventure.type='button';adventure.className='decorate-delivery practice-button';adventure.setAttribute('aria-label','Your garden adventures');adventure.innerHTML=ns.LettersGardenArt.practicePicture('WaterGarden');
-        el.querySelector('.decorate-tools')?.append(adventure);adventure.onclick=()=>{if(el.isConnected)this.renderWalk();};
-      }
-      if(this.petKnowledge().length){
-        const launch=document.createElement('button');launch.type='button';launch.className='decorate-delivery practice-button';
-        launch.setAttribute('aria-label','Play Letter Delivery');launch.innerHTML=ns.LetterDelivery.icon(44);
-        el.querySelector('.decorate-tools').prepend(launch);
-        launch.onclick=()=>{if(!el.isConnected)return;this.startPractice('LetterDelivery',()=>this.renderDecoratingGarden());};
-      }
     }
 
     // Offer only chapters whose Build mechanic is already familiar. Keep each
@@ -5472,7 +5338,7 @@
       const s=this.session;
       if(!s?.world || !(s.items||s.world.items()).length)return back?.();
       const actionHelpLabel = { LetterFishing: 'Show me how to catch a fish', DotNests: 'Show me how to find a nest',
-        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to lift a water gate' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
+        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to water a flower' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
       const practiceHelp = actionHelpLabel ? `<button class="lg-action-help" type="button" aria-label="${actionHelpLabel}" hidden>${ns.LettersActionCue?.hand || ''}</button>` : '';
       const firstActionVisit = !!actionHelpLabel && (() => {
         const tried = this.loadJSON(TRIED_KEY, []);
@@ -6117,5 +5983,6 @@
     }
   }
 
+  ns.CollectionArt = { words: REHAL, tree: TREE_TAB };
   ns.LettersGame = LettersGame;
 })(window.MiftahGame || (window.MiftahGame = {}));

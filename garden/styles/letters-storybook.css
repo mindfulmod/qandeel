@@ -591,3 +591,35 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 }
 @media (prefers-reduced-motion: reduce) { .lg-app .is-ready .stb-lid, .lg-app .stb-slot.is-new, .lg-app .stb-gift.is-soon .stb-pips .is-on { animation: none; } }
 .lg-app.lg-reduce-motion :is(.is-ready .stb-lid, .stb-slot.is-new, .stb-gift.is-soon .stb-pips .is-on) { animation: none; }
+
+/* ---------- the world map: hills to climb (v466, MapHills.js) ---------- */
+.lg-app.lg-app.lg-app .is-hills .map-trail { transform: translateY(var(--mh-foot)); overflow: visible; }
+.lg-app.lg-app.lg-app .is-hills .map-trail > path { stroke: #e5dcc8; stroke-width: 24; stroke-linecap: butt; stroke-dasharray: 2.5 13; stroke-dashoffset: 0; }
+.lg-app.lg-app.lg-app .is-hills .map-trail > path[data-ribbon] { stroke: #c9bda4; stroke-width: 31; stroke-dasharray: none; opacity: 1; }
+.lg-app.lg-app.lg-app .is-hills .map-trail > path[data-ribbon] + path[data-ribbon] { stroke: #fffaf0; stroke-width: 24; }
+.lg-app.lg-app.lg-app .is-hills .map-node { width: var(--mh-node); height: var(--mh-node); }
+.lg-app.lg-app.lg-app .is-hills .map-stop { filter: none; width: 100%; }
+.lg-app.lg-app.lg-app .is-hills .map-here .art-pet { width: calc(var(--mh-node) * .6); }
+.lg-app.lg-app.lg-app .is-hills .map-stop.is-current::before { display: none; }
+.lg-app.lg-app.lg-app .is-hills .map-flower-bed { display: none; }
+.lg-app.lg-app.lg-app .is-hills .map-here { margin-top: calc(var(--mh-foot) + 42px); }
+.is-hills :is(.mh-friends, .mh-cloud) { position: absolute; width: 0; height: 0; margin-top: var(--mh-foot); pointer-events: none; z-index: 2; }
+.is-hills .mh-cloud { z-index: 3; }
+.lg-app.lg-app.lg-app .is-hills .map-visitor { transform: translate(-50%, -100%); margin: calc(var(--mh-foot) + 8px) 0 0; }
+.lg-app.lg-app.lg-app .is-hills .map-landmark:not(.map-wheel) { width: clamp(88px, 23vw, 150px); margin-top: -8px; }
+.lg-app.lg-app.lg-app .is-hills :is(.map-journey-memento, .map-picnic-memento) { top: auto; bottom: 2px; width: 66px; right: auto; left: 50%; margin: 0; }
+.lg-app.lg-app.lg-app .is-hills :is(.map-journey-memento, .map-picnic-memento).is-right { transform: none; margin-left: calc(var(--mh-foot) + 2px); }
+.lg-app.lg-app.lg-app .is-hills :is(.map-journey-memento, .map-picnic-memento).is-left { transform: none; margin-left: calc(-68px - var(--mh-foot)); }
+.lg-app.lg-app.lg-app .is-hills .map-tap { margin-top: -26px !important; }
+.is-hills :is(.mh-friends, .mh-cloud) > svg { position: absolute; left: -20px; top: -20px; overflow: visible; }
+.mh-sky { position: absolute; inset: 0 0 auto; height: 132px; z-index: 2; pointer-events: none; background: linear-gradient(#7ad9f8 0, #96e4fa 42%, #96e4fa00 100%); }
+.mh-sky svg { display: block; width: 390px; max-width: 100%; height: 110px; margin: auto; }
+.lg-app[data-garden-phase="night"] .mh-sky { background: linear-gradient(#34375f 0, #34375f 42%, #34375f00 100%); }
+.lg-app[data-garden-phase="night"] .mh-sky svg { opacity: .25; }
+/* Safari stretches a grid dialog to the screen's height. */
+.lg-app.lg-app.lg-app .world-overview { inset: 50% 0 auto; translate: 0 -50%; height: auto; margin: 0 auto; }
+.lg-app.lg-app.lg-app .world-overview .wo-map { width: auto; height: auto; max-width: 100%; }
+.mh-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: mh-glow 2.4s ease-in-out infinite; }
+@keyframes mh-glow { 50% { transform: scale(1.06); opacity: .8; } }
+.lg-reduce-motion .mh-glow { animation: none; }
+@media (prefers-reduced-motion: reduce) { .mh-glow { animation: none; } }

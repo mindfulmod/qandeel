@@ -79,6 +79,8 @@
     const x=Math.min(...xs)-28,y=Math.min(...ys)-28,w=Math.max(80,Math.max(...xs)-x+28),h=Math.max(80,Math.max(...ys)-y+28);
     return `<svg x="-42" y="-29" width="84" height="52" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${d.strokes.map(s=>`<path d="M${s.points.map(p=>p.join(',')).join('L')}" fill="none" stroke="${s.color}" stroke-width="2.4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
   }
+  // Back to the garden's pictures when it was opened from there.
+  const leave=g=>g.place?g.leavePlace():g.renderVillage();
   function visitor(project) {
     return project==='bird'
       ? '<path d="M-24 5Q-28-25 2-21Q26-20 25 3L36 13L20 11Q2 28-17 16Z" fill="#62cdf4" stroke="#4a3620" stroke-width="3"/><path d="M-14 2Q0-9 12 8Q-4 19-14 2" fill="#96ecff"/><circle cx="12" cy="-8" r="3" fill="#4a3620"/><path d="M24-5L35 0L24 4" fill="#f3c955" stroke="#4a3620" stroke-width="2.4"/><path d="M-9 20V26M4 20V26" stroke="#4a3620" stroke-width="3" stroke-linecap="round"/>'
@@ -148,12 +150,12 @@
     shell(content,back) {
       const g=this.g;g.session=null;
       const el=g.screen('lg-adventure',`${g.topBar()}<div class="ga-stage">${content}</div>`);
-      g.wireTopBar(el,back||(()=>g.renderVillage()));return el;
+      g.wireTopBar(el,back||(()=>leave(g)));return el;
     }
     render() {
       if(this.pendingCommit)return this.retrySave(this.pendingCommit);
       const state=this.read(),a=state.active;
-      if(!this.available().length)return this.g.renderVillage();
+      if(!this.available().length)return leave(this.g);
       if(!a)return this.choose();
       if(a.step===3)return this.finish();
       const p=state.projects[a.project],g=this.g;
@@ -187,7 +189,7 @@
       if(!a||a.id!==id||a.step!==step)return this.render();
       const known=new Map(this.available().map(i=>[i.id,i]));
       const items=a.letters.map(c=>known.get(c)).filter(Boolean);
-      if(!items.length)return g.renderVillage();
+      if(!items.length)return leave(g);
       // Carry a letter that needed help across a different motor activity.
       const focus=items.find(i=>a.help.includes(i.id))||items[1]||items[0];
       const rows=ns.GardenLearning.support(ns.LettersStrength,items,{beginner:!!g.sprout});
@@ -230,7 +232,7 @@
       if(ns.GardenHabitat)return this.habitat(a.project,a);
       const g=this.g,p=state.projects[a.project],v=ns.GardenAdventurePlayArt?.visitorPlacement(a.project)||{x:190,y:92};
       const el=this.shell(`<div class="ga-story is-finished">${scene(a.project,3,p.drawing)}<button class="ga-visitor" style="--ga-visitor-x:${v.x/560*100}%;--ga-visitor-y:${v.y/320*100}%" aria-label="Play with your ${a.project}" type="button"><svg viewBox="-45 -40 90 80" aria-hidden="true">${visitorArt(a.project)}</svg></button><div class="ga-companion">${g.petSVG(110,'proud')}</div></div>${steps(3,a)}<div class="ga-finish-actions"><button type="button" class="ga-action" data-home aria-label="All done, go home">${ns.LettersArt.icon('home',48)}</button><button type="button" class="ga-action" data-garden aria-label="Play in your garden">${picture('WaterGarden')}</button><button type="button" class="ga-action" data-next aria-label="Choose another adventure">${ns.LettersArt.icon('next',42)}</button></div>`);
-      el.querySelector('[data-home]').onclick=()=>g.renderVillage();
+      el.querySelector('[data-home]').onclick=()=>leave(g);
       el.querySelector('[data-garden]').onclick=()=>this.visit(a.project);
       el.querySelector('[data-next]').onclick=()=>{this.choose();};
       const friend=g.sceneRig?.(el.querySelector('.ga-companion'));
@@ -256,7 +258,7 @@
       el.querySelector('.ga-stage').classList.add('is-habitat');
       const rig=g.sceneRig?.(el.querySelector('.ga-companion'));
       g.game=new ns.GardenHabitat({root:el.querySelector('.gh-host'),project,art:visitorArt(project),reducedMotion:()=>g.prefersReducedMotion(),react:()=>rig?.inspect?.(el.querySelector('.gh-visitor'),500),play:name=>g.sound.play(name)});
-      el.querySelector('[data-home]').onclick=()=>{if(el.isConnected)g.renderVillage();};
+      el.querySelector('[data-home]').onclick=()=>{if(el.isConnected)leave(g);};
       el.querySelector('[data-water]').onclick=()=>{if(el.isConnected)this.water(project);};
       el.querySelector('[data-next]').onclick=()=>{if(el.isConnected)(completed?this.choose():this.returnToGarden());};
       return el;

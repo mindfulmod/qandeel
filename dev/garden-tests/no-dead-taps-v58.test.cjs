@@ -343,12 +343,11 @@ test("v58 The book shelf sits in the middle of the screen", () => {
 });
 
 test("v58 Untried puzzles twinkle in the Puzzle Tree too (at most three)", () => {
-  assert.match(game, /const fresh=kind=>!tried\.includes\(kind\)&&twinkles<3&&\+\+twinkles>0;/);
-  assert.match(game, /\$\{fresh\(kind\)\?'<span class="pg-new" aria-hidden="true"><\/span>':''\}/);
+  assert.match(read("src/letters/GamePlaces.js"), /filter\(untried\)\.slice\(0, 3\)/);
 });
 
 test("v58 Untried books twinkle in the Book Corner (a read Living Book counts)", () => {
-  assert.match(game, /const fresh=kind=>!tried\.includes\(kind\)&&!tried\.includes\(kind\.replace\(\/s\$\/,''\)\)&&twinkles<3&&\+\+twinkles>0;/);
+  assert.match(read("src/letters/GamePlaces.js"), /!tried\.includes\(k\.replace\(\/s\$\/, ""\)\)/);
 });
 
 test("v58 A few decorations sit centred in the tray (auto margins keep a full tray scrollable)", () => {
@@ -874,7 +873,7 @@ test("2026-10-16 daily treasures: one find waits on the map each new play day; t
   assert.match(game, /if \(!this\.pet \|\| !ids\.length \|\| f\.day === today\) return null;/, "one a day, only after hatching");
   assert.match(game, /class="map-find" data-find="\$\{find\}"/);
   assert.match(game, /f\.day = todayStr\(\); f\.pending = null;/);
-  assert.match(game, /if \(!tabs \|\| !f\.owned\.length \|\|/, "the shelf tab appears only once something is found");
+  assert.match(game, /this\.findsState\(\)\.owned\.length \? `<button type="button" role="tab"/, "the treasure tab appears only once something is found");
   assert.doesNotMatch(game.slice(game.indexOf("// ---------- Daily treasures"), game.indexOf("// 2026-10-13: a price a pre-reader")).replace(/\/\/[^\n]*/g, ""), /streak|missed|spendStars/i, "no streaks, no counting missed days, nothing to buy");
   const css = read("styles/letters-map-world.css");
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{\.lg-home \.map-find,\.lg-home \.map-find \.map-find-glint\{animation:none\}\}/);

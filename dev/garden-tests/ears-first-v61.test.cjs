@@ -29,7 +29,6 @@ test("v61 Ears First: three listening games, no letters shown, in the practice g
   assert.match(src, /"independent_listening"/);
   assert.match(src, /"motor_assembly_participation", this\.assisted, \[\], false/);
   const game = read("src/letters/LettersGame.js");
-  assert.match(game, /\['listen',\['BeatDrum','SameStart','OddSound'\]\]/);
   assert.match(game, /\.\.\.\(ns\.EarsGames\?\.KINDS\|\|\[\]\),/);
   assert.match(game, /if\(ns\.EarsGames\)choices\.push\('BeatDrum','SameStart',\.\.\.\(this\.sprout\?\[\]:\['OddSound'\]\)\);/);
   assert.match(read("letters.html"), /src\/letters\/EarsGames\.js\?v=20261231-v4\d\d/);

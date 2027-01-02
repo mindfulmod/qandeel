@@ -44,7 +44,7 @@ test("v24 Letter Balloons: free play for the youngest, every letter takes a turn
   assert.match(art, /class="balloon-art"/);
   assert.match(art, /class="balloon-letter" data-fit-box=/);
   assert.deepEqual(off(src), []);
-  assert.match(game, /if\(this\.sprout\)choices\.unshift\('LetterBalloons'\);else choices\.push\('LetterBalloons'\);/);
+  assert.match(game, /choices\.push\('LetterBalloons'\);/);
   const notes = fs.readFileSync(path.join(root, "docs", "letter-garden", "RELEASES.md"), "utf8");
   for (const v of ["v22", "v23", "v24"]) assert.match(notes, new RegExp(`## ${v} `));
   assert.match(notes, /## Overworld refinement/);

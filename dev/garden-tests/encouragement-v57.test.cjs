@@ -74,7 +74,7 @@ test("v57 Encouragement: after a right answer the other choices rest, so waiting
 });
 
 test("v57 Encouragement: a little sprout's garden offers a handful of simple toys, not two dozen", () => {
-  assert.match(game, /const SPROUT_TOYS=\['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BookCorner','BeatDrum'\];/);
+  assert.match(game, /const SPROUT_TOYS=\['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'\];/);
   assert.match(game, /if\(this\.sprout\)for\(let i=choices\.length-1;i>=0;i--\)if\(!SPROUT_TOYS\.includes\(choices\[i\]\)\)choices\.splice\(i,1\);/);
 });
 
@@ -165,10 +165,9 @@ test("v57 Encouragement: the map always shows where to go — a breathing invite
   assert.match(game, /this\.feel\.point = \(target\) => \{/);
 });
 
-test("v57 Encouragement: the same first three never-tried toys twinkle after family changes", () => {
+test("v57 Encouragement: the first three never-tried toys of a place twinkle", () => {
   assert.match(game, /const TRIED_KEY = "quran-trainer:letters:tried";/);
-  assert.match(game, /const invitations=new Set\(groups\.flatMap\(\(\[,kinds\]\)=>kinds\)\.filter\(kind=>!\['BookCorner','PuzzleTree','CostumeHouse','Workshop','GardenTogether','Burst'\]\.includes\(kind\)&&!triedList\.includes\(kind\)\)\.slice\(0,3\)\);/);
-  assert.match(game, /const untried=kind=>invitations\.has\(kind\);/, "redrawing a family does not spend an invitation");
+  assert.match(read("src/letters/GamePlaces.js"), /const fresh = new Set\(toys\.map\(\(t\) => turnOf\(this, t\)\)\.filter\(untried\)\.slice\(0, 3\)\);/);
   assert.match(css, /\.pg-new \{ position: absolute;/);
 });
 

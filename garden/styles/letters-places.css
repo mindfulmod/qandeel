@@ -1,0 +1,54 @@
+/* Inside a village place: its building on top, then the games as framed
+   pictures (the frames come from letters-storybook.css). */
+.lg-app.lg-app.lg-app .lg-place { display: flex; flex-direction: column; overflow: hidden; }
+.lg-app.lg-app.lg-app .gp-room.gp-room { flex: 0 1 auto; min-height: 0; width: min(760px, 100%); overflow-y: auto; margin: auto; padding: 0 10px 14px; display: flex; flex-direction: column; align-items: center; }
+.gp-sign { display: block; flex: 0 0 auto; height: clamp(80px, 18vh, 220px); width: auto; margin-bottom: -2px; overflow: visible; pointer-events: none; }
+.lg-app.lg-app.lg-app .gp-room .practice-garden-choices { flex: 0 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 3.4vh, 34px) 32px; width: 100%; max-width: calc(48vh + 4px); padding: 10px 12px 16px; }
+.lg-app.lg-app.lg-app .gp-room .practice-garden-choices > button { flex: 0 0 calc(50% - 16px); width: auto; }
+.lg-app.lg-app.lg-app .gp-room .practice-garden-choices > button > svg { width: 84% !important; height: 90% !important; }
+/* A full page with arrows under it. */
+.gp-room:has(.gp-turns):has(.practice-garden-choices > :nth-child(5)) .gp-sign { height: 14vh; }
+.lg-app.lg-app.lg-app .gp-room:has(.gp-turns):has(.practice-garden-choices > :nth-child(5)) .practice-garden-choices { max-width: 44vh; }
+/* Near twins: a second card behind the first. */
+.lg-app.lg-app.lg-app .gp-room .gp-twins::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 2.4px solid var(--sb-ink); border-radius: 18px; background: #ffe49a; box-shadow: var(--sb-frame-s); transform: rotate(4deg) translate(4px, -5px); }
+.lg-app.lg-app.lg-app .gp-room .practice-garden-choices { isolation: isolate; }
+/* Today's practice is the big one; the check-up and the race stand under it. */
+.lg-app.lg-app.lg-app .gp-room[data-place="daily"] .gp-sign { display: none; }
+.lg-app.lg-app.lg-app .gp-room[data-place="daily"] [data-kind="today"] { flex-basis: 100%; aspect-ratio: 10 / 7; }
+.gp-turns { display: flex; align-items: center; gap: 18px; flex: 0 0 auto; padding-top: 4px; }
+.gp-dots { display: flex; gap: 8px; }
+.gp-dots i { width: 13px; height: 13px; border: 2.4px solid #4a3620; border-radius: 50%; background: #fffaf0; }
+.gp-dots i.is-on { background: #f3c955; }
+@media (min-aspect-ratio: 11 / 10) {
+  .lg-app.lg-app.lg-app .gp-room.gp-room { width: min(1040px, 100% - 20px); display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; justify-items: center; align-items: center; }
+  .gp-sign.gp-sign.gp-sign { height: min(46vh, 27vw); }
+  .lg-app.lg-app.lg-app .gp-room .practice-garden-choices { max-width: calc(104vh + 20px) !important; gap: clamp(18px, 4vh, 34px) 28px; }
+  .lg-app.lg-app.lg-app .gp-room .practice-garden-choices > button { flex-basis: calc((100% - 56px) / 3); }
+  .lg-app.lg-app.lg-app .gp-room .practice-garden-choices:has(> :nth-child(4):last-child) { max-width: 72vh !important; }
+  .lg-app.lg-app.lg-app .gp-room .practice-garden-choices:has(> :nth-child(4):last-child) > button { flex-basis: calc(50% - 14px); }
+  .lg-app.lg-app.lg-app .gp-room[data-place="daily"] .practice-garden-choices { flex-wrap: nowrap; align-items: center; max-width: 150vh !important; }
+  .lg-app.lg-app.lg-app .gp-room[data-place="daily"] { grid-template-columns: minmax(0, 1fr); }
+  .lg-app.lg-app.lg-app .gp-room[data-place="daily"] [data-kind="today"] { flex-basis: 40%; }
+  .gp-turns { grid-column: 2; }
+}
+/* The pet's house holds the sticker book and the treasures. */
+.pet-doors { position: absolute; z-index: 4; left: 8px; top: 0; display: flex; flex-direction: column; gap: 14px; }
+.pet-doors button { display: grid; place-items: center; width: 66px; height: 66px; padding: 5px; border: 3px solid #4a3620; border-radius: 20px; background: #fffaf0; box-shadow: 0 5px 0 #a89478; cursor: pointer; touch-action: manipulation; }
+.pet-doors button:active { transform: translateY(3px); box-shadow: 0 2px 0 #a89478; }
+.pet-doors button > svg { width: 100%; height: 100%; pointer-events: none; }
+/* Shown once: new buildings, and the toy chest being unpacked. */
+.vg-spot.is-coming { visibility: hidden; }
+.gp-chest { position: absolute; z-index: 6; left: 50%; bottom: 3%; width: clamp(120px, 34vw, 190px); transform: translateX(-50%); pointer-events: none; animation: gp-in var(--lg-t-enter) var(--lg-spring, var(--lg-out)) backwards; }
+.gp-gift { position: absolute; z-index: 7; left: 50%; top: 50%; width: 110px; height: 84px; display: grid; place-items: center; background: #fffdf7; border: 3px solid #4a3620; border-radius: 18px; pointer-events: none; }
+.gp-gift > :first-child { width: 90%; height: 90%; }
+.gp-gift svg { width: 100%; height: 100%; }
+@keyframes gp-in { from { transform: translateX(-50%) translateY(60px) scale(.4); opacity: 0; } }
+/* The word tree's game and the surahs had no room of their own on a phone on
+   its side: they lay under the tree and under the word shelf. */
+.lg-app.lg-app .lg-word-tree .album-stage { min-height: 0; max-height: 100%; }
+.lg-app.lg-app .lg-word-tree .wt-tree { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.lg-app.lg-app .lg-word-tree .wt-play { flex: 0 0 auto; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .lg-app.lg-app.lg-app .lg-word-shelf .album-stage > .ayah-doors, .lg-app.lg-app.lg-app .lg-word-tree .album-stage > .wt-play { grid-column: 1; grid-row: 2; align-self: start; max-height: 100%; }
+  .lg-app.lg-app.lg-app .lg-word-shelf .album-stage > .ayah-doors { max-width: 250px; align-self: stretch; align-content: start; overflow-y: auto; }
+}

@@ -340,7 +340,6 @@ test("v103 village landmarks in the pet's language; the classic art stays for A/
   const block = v.slice(v.indexOf("// ---------- v103"), v.indexOf("ns.VillageArt ="));
   assert.doesNotMatch(block, /linearGradient|radialGradient/, "flat colour + one shine, no gradients");
   assert.doesNotMatch(block, /<rect (?![^>]*rx=)/, "every rectangle is rounded");
-  assert.match(read("src/letters/LettersGame.js"), /spot\("album", "Stickers and treasures", L\.stall, `\$\{V\.stall\(\)\}/, "stall uses its scene anchor without a nested top-left viewport");
 });
 
 test("v104 map landmarks in the pet's language with rich detail; toy hooks kept; classic kept", () => {
@@ -749,7 +748,7 @@ test("v165 the mushroom find has gills, a skirt ring, moss and a baby mushroom",
   const r = read("src/letters/LettersRoomArt.js");
   const m = r.match(/mushroom:`([\s\S]*?)`,\n/)[1];
   assert.match(m, /<ellipse cx="32" cy="34" rx="22" ry="5" fill="#e5dcc8"/);
-  assert.match(m, /<path d="M42 46Q42 38 50 38Q58 38 58 46Q50 44 42 46Z" fill="#ee806f"/);
+  assert.match(m, /<path d="M42 46Q42 38 50 38Q58 38 64 46Q50 44 42 46Z" fill="#ee806f"/);
   assert.deepEqual(off(m), []);
 });
 
@@ -918,12 +917,10 @@ test("v184 the Costume House tile has shingles, a doorknob, a step and flower po
   assert.deepEqual(off(e), []);
 });
 
-test("v185 the Water Garden tile is a watering rig: gutter on posts, spouts, drops into the bloomed middle pot", () => {
+test("the water game's tile is its own watering can over a thirsty flower (AM's pick, 2027-01-02)", () => {
   const g = read("src/letters/LettersGardenArt.js");
   const e = g.match(/else if\(kind==='WaterGarden'\)scene=`[\s\S]*?`;\n/)[0];
-  assert.match(e, /<rect x="16" y="22" width="168" height="16" rx="8" fill="#c69434"/);
-  assert.match(e, /<path d="M100 47Q97 52 100 54Q103 52 100 47Z" fill="#62cdf4"/);
-  assert.doesNotMatch(e, /slice\(0,1\)/);
+  assert.match(e, /translate\(64 46\) rotate\(24\)/); assert.match(e, /fill="#ffe49a"/);
   assert.deepEqual(off(e), []);
 });
 

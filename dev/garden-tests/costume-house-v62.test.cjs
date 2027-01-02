@@ -36,8 +36,7 @@ test("v62 the Costume House: three games, opened after the joining chapter, word
   const src = read("src/letters/CostumeHouse.js");
   assert.deepEqual(off(src), []);
   const game = read("src/letters/LettersGame.js");
-  assert.match(game, /if\(ns\.CostumeHouse&&\(this\.progress\.done\|\|\[\]\)\.includes\('join-1'\)&&this\.petKnowledge\(\)\.length>=3\)choices\.push\('CostumeHouse'\);/);
-  assert.match(game, /\['read',\['BookCorner','CostumeHouse','ListenFind','WordGap'\]\]/);
+  assert.match(game, /if\(ns\.CostumeHouse&&\(this\.progress\.done\|\|\[\]\)\.includes\('join-1'\)&&this\.petKnowledge\(\)\.length>=3\)choices\.push\(\.\.\.ns\.CostumeHouse\.KINDS\);/);
   assert.match(game, /\.\.\.\(ns\.CostumeHouse\?\.KINDS\|\|\[\]\),/);
   const css = read("styles/letters-friends.css");
   assert.match(css, /\.ch-word \{ display: flex; flex-direction: row; justify-content: center;/, "dir=rtl does the ordering; row-reverse would flip words backwards");
