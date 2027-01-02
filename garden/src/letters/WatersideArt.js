@@ -10,14 +10,22 @@
       { light: "#ccfbef", base: "#96ecff", shade: "#62cdf4" },
     ];
     const colors = ramps[((index % ramps.length) + ramps.length) % ramps.length];
+    // Fins, gill and tail lines make it a fish; the middle stays plain, because
+    // in Letter fishing a letter sits there.
     return `<svg viewBox="0 0 120 70" aria-hidden="true">
-      <g>
-        <path d="M21 35Q8 20 3 17Q4 35 3 53Q10 49 21 35Z" fill="${colors.shade}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M16 35Q29 10 65 12Q93 12 105 35Q93 58 65 58Q29 60 16 35Z" fill="${colors.base}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M24 30Q28 22 35 19" fill="none" stroke="${colors.light}" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="98" cy="31" rx="3.2" ry="4" fill="#fffdf7" stroke="${INK}" stroke-width="1.6"/>
-        <circle cx="99" cy="32" r="1.7" fill="${INK}"/>
-        <path d="M100 40Q104 42 107 39" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 35Q12 14 2 9Q5 22 9 35Q5 48 2 61Q12 56 22 35Z" fill="${colors.shade}" stroke="${INK}" stroke-width="3"/>
+        <path d="M8 20L15 31M8 50L15 39" fill="none" stroke="${colors.light}" stroke-width="2.4"/>
+        <path d="M38 17Q46 2 66 4Q72 8 74 14Z" fill="${colors.shade}" stroke="${INK}" stroke-width="2.4"/><path d="M52 8L54 13M62 7L63 12" stroke="${colors.light}" stroke-width="1.6"/>
+        <path d="M44 55Q46 67 60 67Q62 62 58 56Z" fill="${colors.shade}" stroke="${INK}" stroke-width="2.4"/>
+        <path d="M16 35Q29 10 65 12Q97 13 110 36Q95 58 65 58Q29 60 16 35Z" fill="${colors.base}"/>
+        <path d="M107 39Q94 58 65 58Q34 59 20 41Q60 56 107 39Z" fill="${colors.shade}" opacity=".45"/>
+        <path d="M16 35Q29 10 65 12Q97 13 110 36Q95 58 65 58Q29 60 16 35Z" fill="none" stroke="${INK}" stroke-width="3"/>
+        <path d="M27 29Q34 20 46 18" fill="none" stroke="${colors.light}" stroke-width="4"/>
+        <path d="M84 18Q76 35 84 52" fill="none" stroke="${INK}" stroke-width="2.4"/>
+        <circle cx="96" cy="30" r="6" fill="#fffdf7" stroke="${INK}" stroke-width="1.6"/>
+        <circle cx="97.5" cy="30.5" r="3.4" fill="${INK}"/><circle cx="96.3" cy="29.2" r="1.2" fill="#fffdf7"/>
+        <path d="M99 43Q104 44 107 40" fill="none" stroke="${INK}" stroke-width="2.4"/><ellipse cx="92" cy="42" rx="3" ry="2" fill="#ffa798"/>
       </g>
     </svg>`;
   }
