@@ -10,14 +10,20 @@ const palette = (() => {
 })();
 const offPalette = text => (text.match(/#[0-9a-fA-F]{6}/g) || []).map(h => h.toLowerCase()).filter(h => !palette.has(h));
 
-test("the redrawn sticker animals use only the locked palette and scale strokes", () => {
+test("every sticker animal is drawn whole, once, in the allowed colours", () => {
+  const ns = {}, context = { window: { MiftahGame: ns } };
+  require("node:vm").runInNewContext(source("GardenAnimals.js"), context);
+  const A = ns.GardenAnimals;
+  assert.deepEqual(offPalette(source("GardenAnimals.js")), [], "colours listed in ART.md section 2");
   const art = source("LettersArt.js");
-  for (const id of ["camel", "hoopoe", "elephant", "whale", "turtle", "ant"]) {
-    const line = art.split("\n").find(l => l.startsWith(`    ${id}: \``));
-    assert.ok(line, id);
-    assert.deepEqual(offPalette(line), [], `${id} colours`);
-    const widths = [...line.matchAll(/stroke-width="([\d.]+)"/g)].map(m => m[1]);
-    assert.ok(widths.every(w => ["1.6", "2.4", "3", "4", "6", "8"].includes(w)), `${id} stroke widths ${widths}`);
+  for (const id of ["cat", "camel", "hoopoe", "elephant", "whale", "turtle", "ant", "fish", "dove", "bee", "butterfly", "snake", "crow", "spider"]) {
+    assert.match(art, new RegExp(`^    ${id}: null,$`, "m"), `${id} has no second drawing`);
+    assert.ok(A.sticker(id).length > 400, id);
+  }
+  for (const id of A.ids) {
+    assert.doesNotMatch(A.body(id), /NaN|undefined/, id);
+    const [x, y, w, h] = A.box(id);
+    assert.ok(x > -40 && y > -20 && x + w < 240 && y + h < 205, `${id} stays in its box`);
   }
 });
 

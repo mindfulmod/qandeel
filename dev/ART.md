@@ -27,6 +27,8 @@ The owner picked this direction from four. One page, one frame, one letter.
 - **Where it lives:** `styles/letters-storybook.css`, loaded last, owns pages, frames, buttons and bubbles. Other sheets keep scenes and motion. Put a new game's frame there.
 - **Other devices (2026-12-31):** `styles/letters-devices.css` comes after the storybook sheet and makes toys fit tablets and small phones. Check 390x553, 360x560, 844x340 and 1024x698. Write `calc(20 * var(--cqw))`, never `20cqw`: iOS 15 lacks that unit, so `LettersArt.boxUnits` measures the boxes and needs every new container in its list.
 
+**Animals (2027-01-02).** One whole drawing per animal, in `GardenAnimals.js`, used wherever it appears, so its colours and face never change. Draw first what tells it apart (hump, crest, trunk and tusk, ringed horns, mane, stripes), then the face. Two-tone coat, shade on the lower right, blush, two lights in the eye, feet on the ground. Judge it at 48 px with no name beside it.
+
 **Buildings and world (2026-12-31).** A building is made of real parts (footing, wall, frame, roof, door, trim), lit from the top left, with one shaded right side, and grass, stones or flowers where it meets the ground. Wood is honey (`#c69434`, lit `#f3c955`), never grey; grey is for stone. Anything that stands gets ground under it. One paved path leads to the lessons on the map. The shared strokes, leaves and flowers are in `StoryKit.js`, the drawings in `VillageBuildings.js`, `MapLand.js` and `GameScenes.js`; they load after the older files and replace them, and share the helpers in `VillageKit`. In a picture, press feedback moves a shape (`translate`), because scaling pulls it to the picture's corner.
 
 **The village street (2027-01-01).** The village is a street the pet walks along (`VillageStreet.js`). The lesson gate stands on the hill behind it and never leaves the screen; it is the biggest thing to tap. What a touch means lives apart, in `StreetWalk.js`. The pet stops beside a door, never in front of it. A building that only peeps in is walked up to before it is entered. Nothing on the way (flowers, puddle, ball) can be missed, lost or won.
@@ -56,6 +58,9 @@ navy or grey; it stops at warm mauve.
 | Accent-coral (delight, rewards) | `#ffa798` | `#ee806f` | `#c25a49` | `#8a3a2d` |
 | Sage (olive, dates, snake, dry herbs — fruit-world greens only) | `#c4d39b` | `#93ab6c` | `#647d4e` | `#3e5236` |
 | Lavender (grapes, figs, spider, the check-up button) | `#e6d6f0` | `#b49fcf` | `#8c74b0` | `#5e4680` |
+
+**Animal coats (2027-01-02, `GardenAnimals.js` only).** Real animals need their own
+colours to be known at a glance, so that one file may also use: `#2b2f40`, `#2f6c9a`, `#2f6fc0`, `#2f9fb3`, `#454a5e`, `#4b8534`, `#4da35a`, `#559030`, `#5f9236`, `#67b86a`, `#6a5a4a`, `#6b4022`, `#6fb04c`, `#70452a`, `#70655c`, `#7d82a0`, `#7f88a6`, `#7fb4ea`, `#8a6a45`, `#8f94b0`, `#9cc4d0`, `#9fb0cc`, `#a5702a`, `#a8622f`, `#a8703f`, `#a9adc4`, `#a9c9da`, `#a9cf78`, `#b5702a`, `#b5783c`, `#b6bfd0`, `#b97f3e`, `#b98054`, `#bfc3d6`, `#c97636`, `#c98f7c`, `#cfd6e2`, `#d98a35`, `#d98f93`, `#d9a05a`, `#dca866`, `#dff2f7`, `#e0554a`, `#e08c2a`, `#e0a878`, `#e8b98a`, `#e8c094`, `#e9bd6a`, `#eaf5fa`, `#f0a850`, `#f2b3b0`, `#f5b042`, `#ffe9bd`. Nothing else may.
 
 *Sage and Lavender added 2026-10-01 (palette pass 2): the fruit stickers and the
 map check-up button carried ~40 hand-mixed olives and lilacs with no ramp to land
