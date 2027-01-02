@@ -100,6 +100,7 @@ const SHELL = [
   "src/letters/VillageArt.js",
   "src/letters/StoryKit.js",
   "src/letters/VillageBuildings.js",
+  "src/letters/VillagePlaces.js",
   "src/letters/StreetWalk.js",
   "src/letters/StreetLanterns.js",
   "src/letters/StreetEid.js",
