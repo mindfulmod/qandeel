@@ -2234,11 +2234,11 @@
       // Two of them came out wrong, so the reciter reads those until they are
       // recorded again (AM, 2027-01-02). Offline, or when his clip does not
       // start, the garden's own recording still steps in.
-      if (this.voice?.has(text) && !(item.audioPath && RECITER_WORDS.has(text.normalize("NFC")))) return this.speak(text, onEnd);
+      if (this.voice?.has(text) && !(item.audioPath && RECITER_WORDS.has(text.normalize("NFC")))) return this.speak(text, onEnd, item.recordedOnly);
       if (item.audioPath && this.sound.enabled && ns.RecitationAudio && navigator.onLine !== false) return this.recite(item, onEnd);
       // Keep names/diacritics from the curriculum, including word displays.
       // The local bank matches the exact teaching request, including diacritics.
-      return this.speak(item.speak || item.display, onEnd);
+      return this.speak(item.speak || item.display, onEnd, item.recordedOnly);
     }
 
     reciter() {
@@ -2332,7 +2332,8 @@
       try { this.recitation?.stop(); } catch {}
     }
 
-    speak(text, onEnd) {
+    // `recordedOnly`: silence rather than the phone's own voice.
+    speak(text, onEnd, recordedOnly = false) {
       this.stopSpeech();
       if (!text || !this.sound.enabled) return;
       const turn = this.speechTurn;
@@ -2355,7 +2356,7 @@
       };
       this.utterance = job;
       this.sound.setSpeaking?.(true);
-      const fallback = () => turn === this.speechTurn && this.sound.enabled && this.startNativeSpeech(text, job);
+      const fallback = () => !recordedOnly && turn === this.speechTurn && this.sound.enabled && this.startNativeSpeech(text, job);
       if (this.voice?.play(text, job, fallback) || fallback()) return job;
       job.onerror();
     }
@@ -5845,8 +5846,20 @@
       const s = this.session;
       this.sound.play('click');
       s.gameIndex += 1;
-      if (s.gameIndex >= s.world.games.length) this.finishWorld();
+      if (s.gameIndex >= s.world.games.length) return this.finishWorld();
+      const question = this.pictureQuestion(s);
+      if (question) ns.PictureQuestion.show(this, question, () => this.startGame());
       else this.startGame();
+    }
+
+    // One picture question on a first trip through a letter chapter, before its
+    // last game (see PictureQuestion.js). Asked by ear, so never with sound off.
+    pictureQuestion(s) {
+      if (s.pictureAsked || s.world.kind !== "letters" || s.daily || s.checkup || s.plan || s.gameIndex !== s.world.games.length - 1
+        || this.progress.done.includes(s.world.id) || !this.sound.enabled) return null;
+      s.pictureAsked = true;
+      return ns.PictureQuestion?.pick({ letters: s.items, extras: s.extraItems, matched: [...(s.matchedIds || [])], helped: s.supportedItemIds,
+        recorded: (text) => !!this.voice?.hasClip?.(text) }) || null;
     }
 
     // The friend stop (v32, 2026-10-03): every chapter can end with one of the
