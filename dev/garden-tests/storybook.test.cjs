@@ -80,7 +80,7 @@ test("the way forward arrives after the letter and its friend, not before", () =
   const game = read("src/letters/LettersGame.js");
   const reveal = game.slice(game.indexOf("const reveal = () =>"), game.indexOf("const friendArrives ="));
   assert.ok(reveal.indexOf("friendArrives(") < reveal.indexOf(".meet-next"));
-  assert.match(reveal, /hasFriend \? 4300 : 2400/);
+  assert.match(reveal, /hasFriend && !thing \? 4300 : 2400/);
 });
 
 test("every friend has a face, whatever kind of thing it is", () => {
