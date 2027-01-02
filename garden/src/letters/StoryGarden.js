@@ -194,7 +194,7 @@
           ? `<button type="button" class="sg-plot is-home" data-char="${c}" aria-label="${F().get(c).en}"><span class="sg-mound" aria-hidden="true">${MOUND}</span>${F().art(c, { size: 84 })}</button>`
           : `<button type="button" class="sg-plot" data-char="${c}" aria-label="On the way home">${BURROW}<span class="sg-label" aria-hidden="true">${plotLabel(c)}</span></button>`).join("")}</div>
       </div>`);
-      this.wireTopBar(el, () => (ns.VillageArt ? this.renderVillage() : this.renderHome()));
+      this.wireTopBar(el, () => (ns.GamePlaces ? this.leavePlace() : this.renderHome()));
       el.querySelector(".sg-replay-story").onclick = () => this.renderWindStory(() => this.renderFriendsGarden());
       el.querySelector(".sg-keepsake")?.addEventListener("click", () => this.renderGraduation({ replay: true }));
       this.wireMeadow(el);

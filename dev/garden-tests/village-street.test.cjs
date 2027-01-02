@@ -24,6 +24,7 @@ test("the pet walks the street to every place, and the lessons are one tap away"
     await page.addInitScript(() => {
       localStorage.setItem("quran-trainer:letters:pet", JSON.stringify({ hue: 200, species: "blob", worn: [], bodies: ["blob"] }));
       localStorage.setItem("quran-trainer:letters:story-seen", "true");
+      localStorage.setItem("quran-trainer:letters:places", '["friends","listen","draw","pet","daily","puzzle","books","words","garden"]');
       const wait = setInterval(() => { const L = window.MiftahGame?.LettersGame; if (!L || L.seen) return; L.seen = true; clearInterval(wait); const real = L.prototype.screen; L.prototype.screen = function (...a) { window.game = this; return real.apply(this, a); }; }, 1);
     });
     await page.goto(base);
@@ -39,7 +40,6 @@ test("the pet walks the street to every place, and the lessons are one tap away"
     // A new day starts beside the pet's house, with the day's practice in sight next door.
     await page.evaluate(() => { localStorage.setItem("quran-trainer:letters:street", '{"by":"walk","off":0,"day":"yesterday"}'); window.game.progress.done = ["pack-boat"]; window.game.renderVillage(); });
     for (const near of ["pet", "daily"]) assert.ok((await at(`.vg-spot[data-go="${near}"]`)).in, `${near} is in sight`);
-    await page.evaluate(() => { window.game.progress.done = []; });
 
     // The gate is on screen, big enough, and works from both ends of the street.
     for (const end of [0, 1]) {
@@ -54,23 +54,18 @@ test("the pet walks the street to every place, and the lessons are one tap away"
     // A tap on a place far down the street walks there and goes in; coming back, the pet stands beside it.
     await S((s) => s.street.goTo(s.spots.find((p) => p.id === "pet").g, true)); await until("lg-pet");
     await open(); await S((s) => s.street.walkTo(s.spots.find((p) => p.id === "pet").x + 130)); await page.waitForTimeout(900);
-    const shop = await at('.vg-spot[data-go="album"]'), before = await x();
+    const shop = await at('.vg-spot[data-go="daily"]'), before = await x();
     await page.touchscreen.tap(Math.min(shop.x, 380), shop.y); await page.waitForTimeout(250);
     assert.match(await name(), /lg-village/, "it walks first"); assert.ok(await x() > before);
-    await until("lg-album"); await open();
-    const gap = await S((s) => Math.abs(s.pet.x - s.spots.find((p) => p.id === "album").x)); assert.ok(gap > 40 && gap < 100, `beside the shop (${gap})`);
+    await until("lg-place"); await open();
+    const gap = await S((s) => Math.abs(s.pet.x - s.spots.find((p) => p.id === "daily").x)); assert.ok(gap > 40 && gap < 100, `beside the sun (${gap})`);
 
     // A place that only peeps in at the edge is walked up to first, then entered.
     await S((s) => s.street.walkTo(s.spots.find((p) => p.id === "pet").x + 70)); await page.waitForTimeout(1500);
-    const chest = await page.evaluate(() => { const s = document.querySelector(".lg-village").street, p = s.spots.find((q) => q.id === "decorate"); s.street.goTo(p.g); return p.x; });
+    const chest = await page.evaluate(() => { const s = document.querySelector(".lg-village").street, p = s.spots.find((q) => q.id === "garden"); s.street.goTo(p.g); return p.x; });
     await page.waitForFunction((to) => Math.abs(document.querySelector(".lg-village").street.pet.x - to) < 80, chest, { timeout: 12000 });
     await page.waitForTimeout(900); assert.match(await name(), /lg-village/, "only a look");
-    const bed = await at('.vg-spot[data-go="decorate"]'); await page.touchscreen.tap(bed.x, bed.y); await until("lg-my-garden"); await open();
-
-    // The closed toy chest answers, and nothing gets stuck.
-    await S((s) => s.street.goTo(s.spots.find((p) => p.id === "practice").g, true));
-    await page.waitForFunction(() => { const s = document.querySelector(".lg-village")?.street; return s && !s.busy && Math.abs(s.pet.x - s.spots.find((p) => p.id === "practice").x) < 90; }, null, { timeout: 12000 });
-    await page.waitForTimeout(900); assert.match(await name(), /lg-village/); assert.equal(await S((s) => s.busy), false);
+    const bed = await at('.vg-spot[data-go="garden"]'); await page.touchscreen.tap(bed.x, bed.y); await until("lg-place"); await open();
 
     // A hand resting on the grass does not keep a finger from the gate.
     const cdp = await context.newCDPSession(page), touch = (type, touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
@@ -91,7 +86,7 @@ test("the pet walks the street to every place, and the lessons are one tap away"
     await S((s) => s.street.walkTo(s.width - 400)); assert.ok(Math.abs(await S((s) => s.pet.x - (s.width - 400))) < 1);
     const g2 = await at(gateQ); await page.touchscreen.tap(g2.x, g2.y); await until("lg-home");
     // A keyboard or a switch gets in as well.
-    await open(); await page.focus('.vg-spot[data-go="friends"]'); await page.keyboard.press("Enter"); await until("lg-friends-garden");
+    await open(); await page.focus('.vg-spot[data-go="friends"]'); await page.keyboard.press("Enter"); await until("lg-place");
     assert.deepEqual(errors, []);
   } finally { await browser.close(); server.close(); }
 });

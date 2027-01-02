@@ -340,7 +340,6 @@ test("v103 village landmarks in the pet's language; the classic art stays for A/
   const block = v.slice(v.indexOf("// ---------- v103"), v.indexOf("ns.VillageArt ="));
   assert.doesNotMatch(block, /linearGradient|radialGradient/, "flat colour + one shine, no gradients");
   assert.doesNotMatch(block, /<rect (?![^>]*rx=)/, "every rectangle is rounded");
-  assert.match(read("src/letters/LettersGame.js"), /spot\("album", "Stickers and treasures", L\.stall, `\$\{V\.stall\(\)\}/, "stall uses its scene anchor without a nested top-left viewport");
 });
 
 test("v104 map landmarks in the pet's language with rich detail; toy hooks kept; classic kept", () => {

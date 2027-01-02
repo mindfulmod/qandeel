@@ -15,7 +15,10 @@
   const KEY = "quran-trainer:letters:street";
   // In street order: [size, from its middle to its foot]. The day's practice
   // is next door to the pet's house, so both show where a visit begins.
-  const PLACES = { friends: [1.05, 89], practice: [1.15, 76], pet: [1.2, 101], daily: [1.75, 47], album: [1.2, 82], checkup: [1.7, 37], decorate: [1.5, 38], walk: [1.6, 30] };
+  // Which places a child has is decided in GamePlaces.js.
+  const PLACES = { friends: [1.08, 92], listen: [1.12, 92], draw: [1.15, 92], pet: [1.2, 101], daily: [1.08, 93], puzzle: [1.08, 92], books: [1.12, 92], words: [1.08, 92], garden: [1.08, 92] };
+  // Where the pet stood before the toy chest was unpacked (2027-01-02).
+  const MOVED = { practice: "friends", album: "pet", checkup: "daily", decorate: "garden", walk: "garden" };
   const GATE_FOOT = 105, GAP = 275, END = 40, PET = 118;
   const today = () => new Date().toDateString();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -70,7 +73,7 @@
     spots.forEach((p, i) => { const [k, foot] = PLACES[p.id]; p.k = k * f.k; p.x = END + GAP * (i + 0.5); p.place = `translate(${p.x} ${(f.base + 10 - foot * p.k).toFixed(1)}) scale(${p.k.toFixed(3)})`; });
 
     // The pet stands where the child left it. A new day starts beside its house.
-    const near = back?.day === today() && spots.find((p) => p.id === back.by);
+    const near = back?.day === today() && spots.find((p) => p.id === (MOVED[back.by] || back.by));
     const house = spots.find((p) => p.id === "pet") || spots[0];
     const pet = { x: clamp(near ? near.x + (Number(back.off) || 0) : house.x + GAP / 2 - 8, 36, width - 36), hop: 0, k: 1, dir: 1 };
     const halfway = (i) => END + GAP * i; // under a tree, between two places
@@ -168,7 +171,7 @@
       const inside = g.matches(".vg-spot") && g.getAttribute("aria-disabled") !== "true";
       press(g);
       if (inside) { const p = spots.find((q) => q.g === g), x0 = pet.x, to = g === gate ? x0 : p.x; if (Math.abs(to - x0) < 130) await tween(240, (k) => { pet.x = x0 + (to - x0) * k; pet.hop = Math.sin(k * Math.PI / 2) * 24; pet.k = 1 - 0.35 * k; }); }
-      // Still here: nothing opened (a closed toy chest, a treasure).
+      // Still here: nothing opened (a treasure).
       setTimeout(() => { if (!el.isConnected) return; Object.assign(pet, { hop: 0, k: 1 }); busy = false; draw(); }, inside ? 700 : 420);
     }
     // To the lessons from anywhere: one leap up the hill.
@@ -202,6 +205,13 @@
         if (p && !always && width > f.W && Math.abs(p.x - cam - f.W / 2) > f.W / 2 - 24) return street.walkTo(door(p), () => hello(g));
         if (Math.abs((p ? p.x : lieX) - pet.x) < (p ? 90 : 60)) return arrive(g);
         street.walkTo(p ? door(p) : lieX - (pet.x < lieX ? 1 : -1) * 46, () => arrive(g));
+      },
+      // The street glides to a place and the pet stays put; null gives it back.
+      async look(to, ms = 800) {
+        if (to === null) { busy = false; kick(); return; }
+        busy = true; goal = null; rig?.walk?.(0);
+        const from = cam, end = camFor(to);
+        await tween(ms, (k) => { cam = from + (end - from) * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); });
       },
       stop() { if (goal) { goal = null; rig?.walk?.(0); } },
       next(dir) { const p = spots.filter((q) => (q.x - pet.x) * dir > 70).sort((a, b) => Math.abs(a.x - pet.x) - Math.abs(b.x - pet.x))[0]; return p ? { x: p.x, door: p.x - dir * 62, g: p.g } : null; },
