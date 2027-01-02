@@ -168,6 +168,8 @@
     if (name === "reduced-motion") return typeof value === "boolean" ? value : copy(fallback);
     // Seasons (v21): the household's hemisphere.
     if (name === "hemisphere") return value === "south" ? "south" : "north";
+    // Ramadan and Eid a day earlier or later than the calendar (v457).
+    if (name === "moon-days") return value === 1 || value === -1 ? value : 0;
     // Little Sprout (v22) is per child: the youngest players.
     if (name === "sprout") return typeof value === "boolean" ? value : copy(fallback);
     // Gentle mode (v17) is per child, unlike reduced motion.
@@ -188,7 +190,7 @@
   // Family Garden (v9): each child has their own garden. The first child keeps
   // the original keys (so existing progress is theirs, untouched); every other
   // child's keys carry "@id:". Device settings are shared by the household.
-  const SHARED = new Set(["reduced-motion", "profiles", "profile", "hemisphere"]);
+  const SHARED = new Set(["reduced-motion", "profiles", "profile", "moon-days", "hemisphere"]);
   const PROFILE_ID = /^p\d{1,3}$/;
   // The child is settled once, as the page opens, and stays the same until it
   // reloads. Another tab can change who is playing at any moment; asking the
