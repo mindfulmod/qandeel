@@ -50,7 +50,7 @@ test("v57 Encouragement: no empty stars, ever — only what was earned, and one 
 
 test("v57 Encouragement: 'not enough stars yet' is soon, never wrong; finishing plants a flower", () => {
   assert.doesNotMatch(game, /this\.sound\.play\("wrong"\)/, "no wrong sound for anything that isn't an answer");
-  assert.match(game, /class="stand-pips"/, "the stand fills up toward a visit");
+  assert.match(read("src/letters/StickerBook.js"), /class="stb-pips"/, "the present's stars fill up toward a sticker");
   assert.doesNotMatch(game, /this\.starBalance\(\) >= 5 \? "" : "disabled"/, "the stand is never a dead button");
   assert.match(game, /this\.finishBloom\(el,go,friend,this\.payPractice\(kind\),again,creation\);/);
   assert.match(read('styles/letters-practice-finish.css'), /@keyframes practice-finish-arrive/);
