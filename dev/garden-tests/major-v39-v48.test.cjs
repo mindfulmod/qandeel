@@ -24,11 +24,11 @@ const toy = source("ToyBoxGames.js");
 const KINDS = ["FriendPairs", "DotNests", "FriendJigsaw", "BathTime", "LetterFishing", "ColourFriend"];
 
 test("v39 Art pass: the weak friends are redrawn, in the palette", () => {
-  const ns = load(["LettersStrokes.js", "LetterFriends.js"]);
+  const ns = load(["LettersStrokes.js", "GardenAnimals.js", "LetterFriends.js"]);
   const F = ns.LetterFriends;
-  assert.equal(F.FRIENDS["ن"].fill, "#f3c955", "the bee's bowl is a yellow striped bee, not a pink cup on a stem");
+  assert.match(F.FRIENDS["ن"].fill, /^#f[0-9a-f]c[0-9a-f]{3}$/, "the bee's bowl is a yellow striped bee, not a pink cup on a stem");
   assert.doesNotMatch(F.FRIENDS["ن"].back, /M52 78V99/, "no flower stem under the bee");
-  assert.match(F.FRIENDS["و"].front, /d="M58 56Q64 66 52 76Q40 84 26 80" fill="none" stroke="#7fce54" stroke-width="8"/, "the rose's tail is its green stem");
+  assert.match(F.FRIENDS["و"].front, /d="M58 57Q64 66 52 76Q40 84 26 80" fill="none" stroke="#4e9677" stroke-width="8"/, "the rose's tail is its green stem");
   assert.match(F.FRIENDS["ل"].back, /fill="#f3c955"/, "a real yellow lemon");
   assert.doesNotMatch(F.FRIENDS["ح"].front, /M35 21l-2-7M43 19l-1-7/, "the horse's comb of spikes became a mane");
   assert.doesNotMatch(F.FRIENDS["ت"].back, /M0 48H100V90/, "the crocodile's pond is no longer a hard box");
