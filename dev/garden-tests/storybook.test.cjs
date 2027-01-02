@@ -87,6 +87,7 @@ test("every friend has a face, whatever kind of thing it is", () => {
   const window = { MiftahGame: { LettersStrokes: null } };
   const context = vm.createContext({ window });
   vm.runInContext(read("src/letters/LettersStrokes.js"), context);
+  vm.runInContext(read("src/letters/GardenAnimals.js"), context);
   vm.runInContext(read("src/letters/LetterFriends.js"), context);
   const { CHARS, art } = window.MiftahGame.LetterFriends;
   assert.equal(CHARS.length, 28);

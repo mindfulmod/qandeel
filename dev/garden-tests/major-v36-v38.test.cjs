@@ -42,7 +42,7 @@ test("v37 word games: real recitation, honest reading evidence, joins kept aroun
 test("v38 Living Friends: eyes blink, calm friends breathe, a tap wiggles and lights the letter", () => {
   const F = source("LetterFriends.js");
   assert.match(F, /const eye = \(x, y, r = 1\.8\) => `<g class="lf-eye"><circle/);
-  assert.match(F, /id: "sheep"[\s\S]*?puffs\.map\(\(\[x, y\]\) => `<circle cx="\$\{x\}" cy="\$\{y\}" r="11\.5" fill="\$\{INK\}"\/>`\)/, "the sheep's wool is one clean cloud");
+  assert.match(source("GardenAnimals.js"), /class="lf-eye"/, "the animals blink too");
   assert.deepEqual(off(F), []);
   const css = fs.readFileSync(path.join(root, "styles", "letters-friends.css"), "utf8");
   for (const k of ["lf-blink", "lf-breathe", "lf-wiggle", "lf-glow"]) assert.match(css, new RegExp(`@keyframes ${k}`));

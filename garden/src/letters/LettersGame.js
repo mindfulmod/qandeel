@@ -2596,7 +2596,10 @@
             // Try each selector in order, so "an untried toy" wins over "any toy".
             let target = null;
             for (const sel of pick.split(/,\s*(?![^(]*\))/)) { target = [...screenEl.querySelectorAll(sel)].find((b) => !b.hidden && !b.disabled && b.getClientRects().length && (() => { const r = b.getBoundingClientRect(); return r.bottom > 60 && r.top < window.innerHeight - 40; })()); if (target) break; }
-            if (target) this.feel?.point?.(target);
+            // Nothing to press yet (a letter's story is still playing): look again
+            // soon, so the arrow is shown when it comes, not a whole wait later.
+            if (!target) return arm(1000);
+            this.feel?.point?.(target);
             if (++shown < 2) arm(ms + 5000);
           } catch {}
         }, wait);
