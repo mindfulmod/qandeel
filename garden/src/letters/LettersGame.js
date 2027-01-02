@@ -2766,7 +2766,7 @@
           </div>
           <div class="gu-section lg-panel gu-privacy">
             <h3>Privacy</h3>
-            <p class="gu-sub">Progress stays on this device. To learn which activities help, the garden sends anonymous counts: which games are opened, when a letter or word becomes strong, roughly how many days it has been played, and how long the page was open. They go to Plausible, a statistics service in Europe, which also notes the kind of device, the rough area (such as your city) and the site that led here. No names, no answers, no cookies, nothing that identifies your child. When this is off, nothing is sent to it.</p>
+            <p class="gu-sub">Progress stays on this device. You can help us learn which activities work by turning on anonymous counts. They start off. When they are on, the garden sends which games are opened, when a letter or word becomes strong, roughly how many days it has been played, and how long the page was open. They go to Plausible, a statistics service in Europe, which also notes the kind of device, the rough area (such as your city) and the site that led here. No names, no answers, no cookies, nothing that identifies your child. While this is off, nothing is sent to it.</p>
             <button type="button" class="lg-big-btn gu-analytics-toggle" aria-pressed="${!!ns.LettersAnalytics?.enabled()}">Anonymous counts ${ns.LettersAnalytics?.enabled() ? "are on" : "are off"}</button>
           </div>
         </div>`,

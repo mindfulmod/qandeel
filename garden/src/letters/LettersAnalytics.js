@@ -9,12 +9,15 @@
 //   • "Item Strong" the first time an item's mastery crosses 0.7, with the item
 //     (a letter, a voweled syllable or a decodable word) and its kind;
 //   • "Graduated" when the Bismillah graduation is reached.
-// No names, no profiles, no free text, no answers. A grown-up can switch it off
-// (the grown-up page), which also sets Plausible's own plausible_ignore flag.
+// No names, no profiles, no free text, no answers. It starts off, and only a
+// grown-up's yes on the grown-up page turns it on (AM, 2027-01-01). Before that
+// question existed the counts were on for everyone, so no earlier silence is a
+// yes. Switching off also sets Plausible's own plausible_ignore flag.
 // Off means off: the script is not even fetched, and one already running can
 // send nothing more (its last "time on page" note ignores that flag).
 (function (ns) {
-  const OFF_KEY = "quran-trainer:analytics-off";
+  const ON_KEY = "quran-trainer:analytics-on";
+  const OFF_KEY = "quran-trainer:analytics-off"; // still written, so an older version obeys a no
   const STRONG_KEY = "quran-trainer:letters:analytics-strong";
   const STRONG_AT = 0.7;
 
@@ -33,7 +36,7 @@
     enabled() {
       if (off !== null) return !off;
       const s = store();
-      return !(s && s.getItem(OFF_KEY) === "1");
+      try { return !!s && s.getItem(ON_KEY) === "1" && s.getItem(OFF_KEY) !== "1"; } catch { return false; }
     },
 
     load() {
@@ -52,8 +55,8 @@
     setEnabled(on) {
       const s = store();
       if (s) try {
-        if (on) { s.removeItem(OFF_KEY); s.removeItem("plausible_ignore"); }
-        else { s.setItem(OFF_KEY, "1"); s.setItem("plausible_ignore", "true"); }
+        if (on) { s.removeItem(OFF_KEY); s.removeItem("plausible_ignore"); s.setItem(ON_KEY, "1"); }
+        else { s.removeItem(ON_KEY); s.setItem(OFF_KEY, "1"); s.setItem("plausible_ignore", "true"); }
       } catch {}
       off = null;
       if (this.enabled() !== !!on) off = !on;
