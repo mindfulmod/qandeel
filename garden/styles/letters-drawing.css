@@ -301,3 +301,9 @@
 @keyframes tg-pulse{from{transform:scale(.85)}to{transform:scale(1.15)}}
 .lg-reduce-motion .tg-start{animation:none}
 @media(prefers-reduced-motion:reduce){.tg-start{animation:none}.tg-ink-path{transition:none}}
+
+/* Where to start writing (2027-01-02): see startMark in GardenPractice.js. */
+.lg-app .path-start { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.lg-app .path-start path { stroke-width:12px; stroke-dasharray:1 2; stroke-dashoffset:1; opacity:0; animation:path-start-show 2.4s ease-in-out .5s 2; }
+@keyframes path-start-show { 0% { stroke-dashoffset:1; opacity:.75; } 70%,85% { stroke-dashoffset:0; opacity:.75; } 100% { stroke-dashoffset:0; opacity:0; } }
+@media(prefers-reduced-motion:reduce) { .lg-app .path-start path { animation:none; } }
