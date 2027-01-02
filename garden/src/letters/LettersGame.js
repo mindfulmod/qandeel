@@ -5162,6 +5162,7 @@
       const n=this.petKnowledge().length;
       if(n)choices.push('FriendBook','BusyMarket');
       if(n>=2)choices.push('FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip');
+      if(ns.ThingMatch?.ready(this.petKnowledge().map(l=>l.char)))choices.push('ThingMatch');
       if(n&&ns.LivingBooks?.catalog?.({known:this.knownItems()}).length)choices.push('LivingBooks');
       // Word-stage games (v36–v37) once there are decodable Quran words.
       if(this.shelfWords().length>=3)choices.push('ListenFind','WordGap');
@@ -5191,7 +5192,7 @@
       if(this.worlds.dailySession(this.progress.done)&&!this.gentle)choices.push('Burst');
       // Encouragement pass (v57): too many choices overwhelm a 2–3-year-old.
       // A little sprout's garden keeps only the simplest, most physical toys.
-      const SPROUT_TOYS=['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'];
+      const SPROUT_TOYS=['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','ThingMatch','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'];
       if(this.sprout)for(let i=choices.length-1;i>=0;i--)if(!SPROUT_TOYS.includes(choices[i]))choices.splice(i,1);
       return new Set(choices);
     }
@@ -5333,12 +5334,12 @@
       el.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>this.startPractice(b.dataset.practice,back));
     }
     startPractice(kind,back,onDone,options={}) {
-      if(!['Feed','Workshop','DotGarden','GardenPaths','WaterGarden','LetterDelivery','LetterHunt','SoundLab','LetterStudio','GardenTogether','LetterBalloons','FriendFind','FriendBook','PeekFlaps','SoundSort','HoopoeTrip','FriendShapes','BusyMarket','SandTable','LivingBook','EchoParade','DotsLast','LetterTrain','SameLetter','LanternHunt','LetterShadows','HatShop','BuildLetter','FillGap','TwinCrown','ListenFind','WordGap',...(ns.ToyBoxGames?.KINDS||[]),...(ns.LookGames?.KINDS||[]),...(ns.EarsGames?.KINDS||[]),...(ns.CostumeHouse?.KINDS||[]),...(ns.WordTree?.KINDS||[])].includes(kind))return back?.();
+      if(!['Feed','Workshop','DotGarden','GardenPaths','WaterGarden','LetterDelivery','LetterHunt','SoundLab','LetterStudio','GardenTogether','LetterBalloons','FriendFind','FriendBook','PeekFlaps','SoundSort','ThingMatch','HoopoeTrip','FriendShapes','BusyMarket','SandTable','LivingBook','EchoParade','DotsLast','LetterTrain','SameLetter','LanternHunt','LetterShadows','HatShop','BuildLetter','FillGap','TwinCrown','ListenFind','WordGap',...(ns.ToyBoxGames?.KINDS||[]),...(ns.LookGames?.KINDS||[]),...(ns.EarsGames?.KINDS||[]),...(ns.CostumeHouse?.KINDS||[]),...(ns.WordTree?.KINDS||[])].includes(kind))return back?.();
       if(kind==='LetterDelivery'&&!options.context?.adventure){const items=this.petKnowledge().map(letter=>({id:letter.char,display:letter.char,speak:letter.arName}));if(!items.length)return back?.();this.session={world:this.worlds.worlds.find(w=>w.id==='pack-boat'),items};}
       const s=this.session;
       if(!s?.world || !(s.items||s.world.items()).length)return back?.();
       const actionHelpLabel = { LetterFishing: 'Show me how to catch a fish', DotNests: 'Show me how to find a nest',
-        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to water a flower' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
+        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', ThingMatch: 'Show me how to bring a thing to its letter', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to water a flower' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
       const practiceHelp = actionHelpLabel ? `<button class="lg-action-help" type="button" aria-label="${actionHelpLabel}" hidden>${ns.LettersActionCue?.hand || ''}</button>` : '';
       const firstActionVisit = !!actionHelpLabel && (() => {
         const tried = this.loadJSON(TRIED_KEY, []);
@@ -5427,7 +5428,7 @@
           return saved;
         },
         // Letter Friends (v26): distractors and book pages come from every letter met.
-        known:kind==='FriendFind'||kind==='FriendBook'||kind==='LivingBook'||ns.BookGames?.KINDS?.includes(kind)||ns.PuzzleGames?.KINDS?.includes(kind)||ns.ShadowGames?.KINDS?.includes(kind)||ns.WorkshopGames?.KINDS?.includes(kind)||ns.ToyBoxGames?.KINDS?.includes(kind)||ns.LookGames?.KINDS?.includes(kind)||kind==='HatShop'?this.knownItems():undefined,
+        known:kind==='FriendFind'||kind==='ThingMatch'||kind==='FriendBook'||kind==='LivingBook'||ns.BookGames?.KINDS?.includes(kind)||ns.PuzzleGames?.KINDS?.includes(kind)||ns.ShadowGames?.KINDS?.includes(kind)||ns.WorkshopGames?.KINDS?.includes(kind)||ns.ToyBoxGames?.KINDS?.includes(kind)||ns.LookGames?.KINDS?.includes(kind)||kind==='HatShop'?this.knownItems():undefined,
         // Living Books (v29): which book, which words this child can decode,
         // and a read count so favourites come first on the shelf.
         bookId:kind==='LivingBook'?s.bookId:undefined,

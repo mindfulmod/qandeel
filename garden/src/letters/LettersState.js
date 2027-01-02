@@ -87,7 +87,7 @@
       return { ...current, ...(others.length ? { others: Object.fromEntries(others) } : {}) };
     }
     if (name === "walk") {
-      const KINDS = /^(Feed|WaterGarden|LetterHunt|LetterDelivery|GardenPaths|DotGarden|SoundLab|LetterStudio|LetterBalloons|FriendFind|FriendBook|PeekFlaps|SoundSort|HoopoeTrip|FriendShapes|BusyMarket|SandTable|LivingBook|EchoParade|DotsLast|LetterTrain|SameLetter|LanternHunt|LetterShadows|HatShop|BuildLetter|FillGap|TwinCrown|ListenFind|WordGap|FriendPairs|DotNests|FriendJigsaw|BathTime|LetterFishing|ColourFriend|SpotChange|FamilyBuses)$/;
+      const KINDS = /^(Feed|WaterGarden|LetterHunt|LetterDelivery|GardenPaths|DotGarden|SoundLab|LetterStudio|LetterBalloons|FriendFind|FriendBook|PeekFlaps|SoundSort|HoopoeTrip|FriendShapes|BusyMarket|SandTable|LivingBook|EchoParade|DotsLast|LetterTrain|SameLetter|LanternHunt|LetterShadows|HatShop|BuildLetter|FillGap|TwinCrown|ListenFind|WordGap|FriendPairs|DotNests|FriendJigsaw|BathTime|LetterFishing|ColourFriend|ThingMatch|SpotChange|FamilyBuses)$/;
       if (!isObject(value) || !validDate(value.date) || !Array.isArray(value.stops)) return null;
       const stops = value.stops.filter((st) => isObject(st) && KINDS.test(st.kind)).slice(0, 8).map((st) => ({
         kind: st.kind, skill: typeof st.skill === "string" ? st.skill.slice(0, 12) : "name",

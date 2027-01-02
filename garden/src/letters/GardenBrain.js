@@ -148,6 +148,7 @@
       const rand = seeded(`${date}:${profile}:${known.length}`);
       const pickOne = (list) => list[Math.floor(rand() * list.length)];
       const letters = this.dueLetters(known, sprout ? 3 : 4);
+      const things = ns.ThingMatch?.ready(known) ? ["ThingMatch"] : [];
       const stops = [];
       const add = (kind, skill, items = letters) => stops.push({ kind, skill, letters: items.slice() });
       if (sprout) {
@@ -158,14 +159,14 @@
       }
       add("Feed", "name");
       // The association stop rotates through the picture-book games (v27).
-      if (known.length >= 2) add(pickOne(["FriendFind", "PeekFlaps", "SoundSort", "FriendShapes", "FillGap", "FriendPairs", "FriendJigsaw", "BathTime"]), "friend");
+      if (known.length >= 2) add(pickOne(["FriendFind", "PeekFlaps", "SoundSort", "FriendShapes", "FillGap", "FriendPairs", "FriendJigsaw", "BathTime", ...things]), "friend");
       add(pickOne(known.length >= 3 && huntable ? ["WaterGarden", "LetterHunt", "LetterDelivery", "DotsLast", "SameLetter", "EchoParade", "LanternHunt", "LetterShadows", "LetterFishing", "LetterFishing", "DotNests", "SpotChange", "FamilyBuses", ...(reader ? ["ListenFind", "ListenFind", "WordGap"] : [])] : ["WaterGarden", "LetterDelivery", "LetterFishing"]), "name");
       // The weakest practisable skill gets the fourth stop.
       const can = ["write", "friend"];
       if (marks.length) can.push("sound");
       const weak = this.weakestSkill(known, can);
       if (weak === "sound") add(pickOne(["SoundLab", "HatShop", "HatShop"]), "sound");
-      else if (weak === "friend" && known.length >= 2) add(pickOne(["PeekFlaps", "SoundSort", "FriendShapes", "HoopoeTrip"]), "friend");
+      else if (weak === "friend" && known.length >= 2) add(pickOne(["PeekFlaps", "SoundSort", "FriendShapes", "HoopoeTrip", ...things]), "friend");
       else add(pickOne(["SandTable", "SandTable", "GardenPaths", "DotGarden", "BuildLetter"]), "write");
       // The walk ends with a quiet book: one friend's page, or (v29) the
       // goodnight book read along word by word.

@@ -15,7 +15,7 @@
   if (!Game || !V) return;
   const PLACES = [
     { id: "friends", label: "The bench: play with the letter friends", toys: ["meadow", "Feed", "BathTime", "LetterBalloons", ["FriendFind", "FriendShapes"], "FriendPairs", "GardenTogether"] },
-    { id: "listen", label: "The birdhouse: listening games", toys: ["LetterFishing", "BeatDrum", ["SameStart", "OddSound"], "EchoParade", "SoundSort"] },
+    { id: "listen", label: "The birdhouse: listening games", toys: ["LetterFishing", "BeatDrum", ["SameStart", "OddSound"], "EchoParade", ["ThingMatch", "SoundSort"]] },
     { id: "draw", label: "The paint pot: drawing and making", toys: [["GardenPaths", "SandTable"], ["DotGarden", "DotsLast", "BuildLetter"], "ColourFriend", "LetterStudio"] },
     { id: "pet", label: "Your pet's house: clothes, stickers and treasures", toys: [] },
     { id: "daily", label: "The sun: today's practice", toys: ["today", "checkup", "Burst"] },
@@ -65,6 +65,7 @@
     FillGap: "Fill the gap: which letter starts the word?",
     PeekFlaps: "Peekaboo flaps",
     SoundSort: "Sort the pictures",
+    ThingMatch: "Match the things to their letters",
     FriendShapes: "Friend shapes",
     HoopoeTrip: "The hoopoe's trip",
     BusyMarket: "Busy market",

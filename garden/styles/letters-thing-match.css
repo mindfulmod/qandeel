@@ -1,0 +1,41 @@
+/* Match the things (v466, 2027-01-02): see src/letters/ThingMatch.js. */
+.lg-app .tm { --tm: min(29vw, 20vh, 190px); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: clamp(14px, 4vh, 48px); width: 100%; height: 100%; min-height: 0; padding: 4px 6px 10px; box-sizing: border-box; }
+.lg-app .tm[data-n="2"] { --tm: min(37vw, 21vh, 220px); }
+.lg-app .tm-homes, .lg-app .tm-tray { display: flex; justify-content: center; gap: clamp(8px, 3vw, 34px); width: 100%; }
+.lg-app.lg-app .tm .tm-home { display: grid; justify-items: center; width: var(--tm); margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+/* The empty ring: something belongs here. */
+.lg-app .tm-seat { position: relative; display: block; width: calc(var(--tm) * .8); height: calc(var(--tm) * .8); margin-bottom: calc(var(--tm) * -.1); border: 4px dotted #a89478; border-radius: 50%; background: #fffdf780; box-sizing: border-box; z-index: 1; }
+.lg-app .tm-home.is-full .tm-seat { border-color: transparent; background: none; }
+.lg-app .tm-seat svg { position: absolute; inset: -4px; display: block; width: calc(100% + 8px); height: calc(100% + 8px); }
+.lg-app .tm-card { display: grid; place-items: center; width: 100%; height: calc(var(--tm) * .98); box-sizing: border-box; border: 3px solid #4a3620; border-radius: 24px; background: #fffdf7; box-shadow: 0 6px 0 #a89478; transition: transform var(--lg-t-tap) var(--lg-spring), box-shadow var(--lg-t-quick) ease; }
+.lg-app .tm-card .pq-glyph { display: block; width: 94%; height: auto; overflow: visible; transition: opacity var(--lg-t-quick) ease; }
+.lg-app .tm-home.is-receiving .tm-card { transform: translateY(-4px) scale(1.04); box-shadow: 0 0 0 5px #ffe49a, 0 10px 0 2px #a89478; }
+.lg-app .tm-home.is-hint .tm-card { box-shadow: 0 0 0 6px #f3c955, 0 9px 0 2px #a89478; }
+.lg-app .tm-home.is-full .tm-card { border-color: #c69434; box-shadow: 0 0 0 4px #ffe49a, 0 9px 0 2px #a89478; }
+.lg-app .tm-home.is-no .pq-glyph { opacity: .35; }
+.lg-app .tm-spot { width: var(--tm); height: var(--tm); animation: tm-in var(--lg-t-arrive) var(--lg-spring) backwards; }
+.lg-app.lg-app .tm .tm-thing { display: grid; place-items: center; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 30px; background: none; cursor: grab; touch-action: none; }
+.lg-app .tm-spot:nth-child(2) { animation-delay: 90ms; }
+.lg-app .tm-spot:nth-child(3) { animation-delay: 180ms; }
+.lg-app .tm-thing svg { display: block; width: 100%; height: 100%; transition: transform var(--lg-t-tap) var(--lg-spring); }
+.lg-app.lg-app .tm .tm-thing.is-picked { background: radial-gradient(closest-side, #fffdf7 62%, #ffe49a 64% 78%, transparent 80%); }
+.lg-app .tm-thing.is-picked svg { transform: translateY(-4px) scale(.86); }
+.lg-app.lg-app .tm .tm-thing.is-dragging { background: none; cursor: grabbing; z-index: 5; position: relative; }
+.lg-app .tm-thing.is-dragging svg { transform: scale(1.06); }
+.lg-app .tm-thing.is-gone { visibility: hidden; }
+.lg-app .tm-thing.is-wide svg { scale: .86; }
+.lg-app .tm-seat.is-wide svg { scale: 1.06; }
+.lg-app .tm-seat.is-landing svg { animation: tm-hop var(--lg-t-arrive) var(--lg-spring) both; }
+.lg-app .tm.is-party .tm-seat { animation: tm-joy .6s ease-in-out 2; }
+.lg-app .tm.is-party .tm-home:nth-child(2) .tm-seat { animation-delay: 90ms; }
+.lg-app .tm.is-party .tm-home:nth-child(3) .tm-seat { animation-delay: 180ms; }
+@keyframes tm-in { from { opacity: 0; transform: translateY(18px) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes tm-hop { from { transform: translate(var(--tm-x, 0), var(--tm-y, 160px)) scale(var(--tm-s, 1)); } to { transform: none; } }
+@keyframes tm-joy { 0%, 100% { transform: none; } 45% { transform: translateY(-14px) rotate(-4deg); } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .lg-app .tm, .lg-app .tm[data-n="2"] { --tm: min(33vh, 15vw); gap: 10px; flex-direction: row; justify-content: space-evenly; }
+  .lg-app .tm-homes, .lg-app .tm-tray { width: auto; gap: 12px; }
+  .lg-app .tm[data-n="3"] { --tm: min(31vh, 12.4vw); }
+}
+.lg-reduce-motion .tm *, .lg-reduce-motion .tm { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .lg-app .tm * { transition: none !important; animation: none !important; } }

@@ -52,7 +52,7 @@ test("each building holds its games, and a child from before keeps everything", 
     assert.deepEqual(facts.fresh, ["friends", "pet", "garden"]);
     assert.deepEqual(facts.one.filter((id) => facts.fresh.includes(id)), facts.fresh); assert.ok(!facts.one.includes("words"));
     assert.ok(facts.eight.includes("words"), "the letter blocks come when letters start to join");
-    assert.equal(facts.all.length, 9); assert.ok(!facts.small.includes("words") && !facts.small.includes("puzzle")); assert.equal(facts.toys, 16);
+    assert.equal(facts.all.length, 9); assert.ok(!facts.small.includes("words") && !facts.small.includes("puzzle")); assert.equal(facts.toys, 17);
     assert.deepEqual(facts.sizes, [[1], [6], [4, 3], [4, 4], [6, 4], [6, 6, 1]]);
     assert.equal(facts.all[facts.all.indexOf("pet") + 1], "daily", "practice is next door to the pet");
 

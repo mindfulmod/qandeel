@@ -74,7 +74,7 @@ test("v57 Encouragement: after a right answer the other choices rest, so waiting
 });
 
 test("v57 Encouragement: a little sprout's garden offers a handful of simple toys, not two dozen", () => {
-  assert.match(game, /const SPROUT_TOYS=\['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'\];/);
+  assert.match(game, /const SPROUT_TOYS=\['LetterBalloons','Feed','BathTime','LetterFishing','FriendPairs','ColourFriend','SandTable','BeatDrum','FriendBook','FriendFind','PeekFlaps','SoundSort','ThingMatch','FriendShapes','HoopoeTrip','BusyMarket','LivingBooks'\];/);
   assert.match(game, /if\(this\.sprout\)for\(let i=choices\.length-1;i>=0;i--\)if\(!SPROUT_TOYS\.includes\(choices\[i\]\)\)choices\.splice\(i,1\);/);
 });
 
