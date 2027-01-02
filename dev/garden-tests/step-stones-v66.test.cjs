@@ -917,12 +917,10 @@ test("v184 the Costume House tile has shingles, a doorknob, a step and flower po
   assert.deepEqual(off(e), []);
 });
 
-test("v185 the Water Garden tile is a watering rig: gutter on posts, spouts, drops into the bloomed middle pot", () => {
+test("the water game's tile is its own watering can over a thirsty flower (AM's pick, 2027-01-02)", () => {
   const g = read("src/letters/LettersGardenArt.js");
   const e = g.match(/else if\(kind==='WaterGarden'\)scene=`[\s\S]*?`;\n/)[0];
-  assert.match(e, /<rect x="16" y="22" width="168" height="16" rx="8" fill="#c69434"/);
-  assert.match(e, /<path d="M100 47Q97 52 100 54Q103 52 100 47Z" fill="#62cdf4"/);
-  assert.doesNotMatch(e, /slice\(0,1\)/);
+  assert.match(e, /translate\(64 46\) rotate\(24\)/); assert.match(e, /fill="#ffe49a"/);
   assert.deepEqual(off(e), []);
 });
 

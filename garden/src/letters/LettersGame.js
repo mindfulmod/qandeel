@@ -5338,7 +5338,7 @@
       const s=this.session;
       if(!s?.world || !(s.items||s.world.items()).length)return back?.();
       const actionHelpLabel = { LetterFishing: 'Show me how to catch a fish', DotNests: 'Show me how to find a nest',
-        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to lift a water gate' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
+        Feed: 'Show me how to feed my friend', Workshop: 'Show me how to build this', LetterTrain: 'Show me how to board the train', DotsLast: 'Show me how to print a dot', SameLetter: 'Show me how to turn a letter', PeekFlaps: 'Show me how to open a door', SoundSort: 'Show me how to carry a picture', HoopoeTrip: 'Show me how to bring a friend', FriendShapes: 'Show me how to fit the letter', BusyMarket: 'Show me how to play in the market', WordGap: 'Show me how to fit the missing letter', WaterGarden: 'Show me how to water a flower' }[kind] || (ns.FirstShow?.has(kind) ? 'Show me how to play' : undefined);
       const practiceHelp = actionHelpLabel ? `<button class="lg-action-help" type="button" aria-label="${actionHelpLabel}" hidden>${ns.LettersActionCue?.hand || ''}</button>` : '';
       const firstActionVisit = !!actionHelpLabel && (() => {
         const tried = this.loadJSON(TRIED_KEY, []);

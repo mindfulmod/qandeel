@@ -31,7 +31,7 @@
     Feed: "Feed a friend",
     DotGarden: "Dot Garden: place the dots",
     GardenPaths: "Garden Paths: draw letters",
-    WaterGarden: "Water Garden: open the letter gates",
+    WaterGarden: "Thirsty flowers: water the letter you hear",
     LetterDelivery: "Letter Delivery: familiar letters",
     Workshop: "Word Workshop: build familiar sounds",
     Burst: "Optional timed letter challenge",
