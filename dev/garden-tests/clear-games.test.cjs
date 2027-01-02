@@ -49,3 +49,10 @@ test("Friend jigsaw starts with a puzzle and offers the child's own picture afte
   const s = JS("ToyBoxGames"), c = s.slice(s.indexOf("class FriendJigsaw"), s.indexOf("class BathTime"));
   assert.doesNotMatch(c, /choosePictureMode/); assert.match(c, /chooseJigsawPicture && ns\.JigsawPicture && !this\.customPicture \? this\.offerPicture\(\) : this\.finish\(\)/);
 });
+
+test("the page carries no merge marks and loads no file twice", () => {
+  const html = fs.readFileSync(path.join(__dirname, "..", "..", "..", "letters.html"), "utf8");
+  assert.doesNotMatch(html, /^(<{7}|={7}|>{7})/m);
+  const files = [...html.matchAll(/(?:src|href)="((?:src|styles)\/[^"?]+)/g)].map((m) => m[1]);
+  assert.deepEqual(files.filter((f, i) => files.indexOf(f) !== i), []);
+});
