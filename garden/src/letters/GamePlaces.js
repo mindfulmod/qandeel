@@ -112,7 +112,9 @@
     return PLACES.filter((p) => p.id === "pet" || toysIn(game, p, kinds).length).map((p) => ({ id: p.id, label: p.label,
       art: p.id === "friends" ? V.bench(game.homeFriends?.() || [], (c) => ns.LetterFriends.art(c, { size: 70 })) : p.id === "daily" ? V.daily(game.stampedToday()) : V[p.id]() }));
   }
-  const picture = (game, kind) => (PAGES[kind] ? PAGES[kind].art(game) : kind === "LetterDelivery" ? ns.LetterDelivery.icon(120) : ns.LettersGardenArt.practicePicture(kind, { petArt: kind === "Feed" ? game.petSVG(100) : "" }));
+  // No width or height of its own: Safari would keep that size and leave the
+  // picture tiny on its card.
+  const picture = (game, kind) => String(PAGES[kind] ? PAGES[kind].art(game) : kind === "LetterDelivery" ? ns.LetterDelivery.icon(120) : ns.LettersGardenArt.practicePicture(kind, { petArt: kind === "Feed" ? game.petSVG(100) : "" })).replace(/^\s*<svg[^>]*>/, (tag) => tag.replace(/ (?:width|height)="[^"]*"/g, ""));
   // Even pages, so the last one is never a single lonely picture.
   function pagesOf(toys) {
     if (toys.length <= PER) return [toys];
