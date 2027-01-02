@@ -111,7 +111,7 @@
       ${shade("M22 14A36 36 0 0 1 0 78A36 36 0 0 0 22 14Z", 0.45, `hsl(${hue} 50% 38%)`)}
       ${many([20, 65, 110, 155, 200, 245, 290, 335], (a) => `<circle cy="11.5" r="2.4" fill="#ffe49a" transform="rotate(${a} 0 42)"/>`)}${light("M-29 34Q-25 20-13 14", 4)}
       <circle cy="42" r="25" fill="#fffdf7" ${ink(3)}/>
-      ${letter === "★" ? star5(0, 43, 1.5) : `<text y="${latin ? 50 : 54}" text-anchor="middle" font-family="${latin ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${latin ? 22 : 32}" fill="${INK}" ${latin ? "" : 'direction="rtl"'}>${letter}</text>`}</g>
+      ${letter === "★" ? star5(0, 43, 1.5) : `<text y="${latin ? 50 : 54}" text-anchor="middle" font-family="${latin ? "ui-rounded, system-ui, sans-serif" : "'Amiri Quran', serif"}" font-size="${latin ? 22 : 32}" fill="${INK}" ${latin ? 'font-weight="800"' : 'direction="rtl"'} data-fit-box="0,42,37,30,34">${letter}</text>`}</g>
       ${shrub(-80, 97, 0.95, PINK)}${shrub(80, 97, 0.95, SUN)}`;
   }
 
