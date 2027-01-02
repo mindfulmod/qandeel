@@ -62,6 +62,9 @@
     if (form === "end") return TATWEEL + letter;
     return letter;
   }
+  // A letter shape drawn to fit its card. Amiri's tall line box used to push the
+  // shapes to the bottom edge and cut the tail of م off (2027-01-02).
+  const fitted = (text, color = "#4a3620") => `<svg class="ch-glyph" viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="66" text-anchor="middle" direction="rtl" font-family="Amiri Quran, serif" font-size="62" fill="${color}" data-fit-box="50,50,84,80,74">${text}</text></svg>`;
   const canStart = (letter) => !RIGHT_ONLY.has(letter);
   const wordHTML = (pieces, cls = "") => `<div class="ch-word ${cls}" dir="rtl" lang="ar">${pieces.map((p, i) => `<span class="ch-piece" data-i="${i}">${p.text}</span>`).join("")}</div>`;
 
@@ -147,7 +150,7 @@
       this.root.innerHTML = `<div class="ch-top"><button type="button" class="ch-friend" aria-label="Hear the letter ${F().get(q.letter).en}">${F().art(q.letter, { size: 84 })}</button>
           <button type="button" class="ch-pic" aria-label="Hear the word">${P().art(q.p, 84)}</button></div>
         <div class="ch-lesson-prop">${ns.FormPlayArt?.wordStand?.() || ""}${wordHTML(this.pieces)}</div>
-        <div class="ch-choice-tray" role="group" aria-label="Choose the matching letter region">${this.choices.map((c,k)=>`<button type="button" class="ch-piece" data-k="${k}" aria-label="${c.label}" dir="rtl" lang="ar">${c.text}</button>`).join("")}</div>${this.dots()}`;
+        <div class="ch-choice-tray" role="group" aria-label="Choose the matching letter region">${this.choices.map((c,k)=>`<button type="button" class="ch-piece" data-k="${k}" aria-label="${c.label}" dir="rtl" lang="ar">${fitted(c.text)}</button>`).join("")}</div>${this.dots()}`;
       const friendButton = root.querySelector(".ch-friend");
       friendButton.onclick = () => { if(this.current(token,root)&&!this.busy&&root.querySelector(".ch-friend")===friendButton)this.sayLetter(q.letter); };
       const pictureButton = root.querySelector(".ch-pic");
@@ -200,7 +203,7 @@
       this.root.innerHTML = `<button type="button" class="ch-pic ch-pic-big" aria-label="Hear the word">${P().art(q.p, 96)}</button>
         <div class="ch-lesson-prop">${ns.FormPlayArt?.wordStand?.() || ""}
         <div class="ch-word is-gapped" dir="rtl" lang="ar">${this.pieces.map((p, i) => i === q.i ? `<span class="ch-piece ch-gap" data-i="${i}" aria-label="Missing letter shape"><span class="ch-gap-ghost">${p.text}</span></span>` : `<span class="ch-piece" data-i="${i}">${p.text}</span>`).join("")}</div></div>
-        <div class="ch-choice-tray" role="group" aria-label="Choose the letter shape"><span class="ch-rail-art" aria-hidden="true">${art}</span><div class="ch-costumes">${this.options.map((f, k) => `<button type="button" class="ch-costume" data-k="${k}" aria-label="${f} shape" dir="rtl" lang="ar">${costume(q.letter, f)}</button>`).join("")}</div></div>${this.dots()}`;
+        <div class="ch-choice-tray" role="group" aria-label="Choose the letter shape"><span class="ch-rail-art" aria-hidden="true">${art}</span><div class="ch-costumes">${this.options.map((f, k) => `<button type="button" class="ch-costume" data-k="${k}" aria-label="${f} shape" dir="rtl" lang="ar">${fitted(costume(q.letter, f))}</button>`).join("")}</div></div>${this.dots()}`;
       const pictureButton = root.querySelector(".ch-pic");
       pictureButton.onclick = () => { if(this.current(token,root)&&!this.busy&&root.querySelector(".ch-pic")===pictureButton)this.sayWord(q.p); };
       this.ctx.beginRound?.(this.known.find(i=>i.display===q.letter),"letter-form");
@@ -254,8 +257,8 @@
       const cars=this.forms.map(f=>[f,f!=="end",f!=="start"]);
       const engine=ns.FormPlayArt?.trainEngine?.()||`<svg viewBox="0 0 70 80" aria-hidden="true"><rect x="6" y="18" width="50" height="42" rx="8" fill="#ee806f" stroke="#4a3620" stroke-width="3"/><rect x="34" y="4" width="14" height="18" rx="4" fill="#4a3620"/><circle cx="20" cy="66" r="10" fill="#70501b" stroke="#4a3620" stroke-width="3"/><circle cx="46" cy="66" r="10" fill="#70501b" stroke="#4a3620" stroke-width="3"/></svg>`;
       this.root.innerHTML=`<button type="button" class="ch-friend" aria-label="Hear the letter ${F().get(letter).en}">${F().art(letter,{size:76})}</button>
-        <div class="ch-train-prop"><div class="ch-cars" dir="rtl"><span class="ch-engine" aria-hidden="true">${engine}</span>${cars.map(([f,left,right])=>`<button type="button" class="ch-car" data-form="${f}" aria-label="${f} car"><span class="ch-car-body">${ns.FormPlayArt?.trainCar?.(left,right)||CAR(left,right)}</span><span class="ch-car-seat" dir="rtl" lang="ar">${this.visitLevel?"":`<span class="ch-car-guide">${costume(letter,f)}</span>`}</span></button>`).join("")}</div></div>
-        <div class="ch-choice-tray" role="group" aria-label="Choose a matching car"><div class="ch-costumes">${this.cards.map((f,k)=>`<button type="button" class="ch-costume" data-k="${k}" aria-label="${f} shape" dir="rtl" lang="ar">${costume(letter,f)}</button>`).join("")}</div></div>${this.dots()}`;
+        <div class="ch-train-prop"><div class="ch-cars" dir="rtl"><span class="ch-engine" aria-hidden="true">${engine}</span>${cars.map(([f,left,right])=>`<button type="button" class="ch-car" data-form="${f}" aria-label="${f} car"><span class="ch-car-body">${ns.FormPlayArt?.trainCar?.(left,right)||CAR(left,right)}</span><span class="ch-car-seat" dir="rtl" lang="ar">${this.visitLevel?"":`<span class="ch-car-guide">${fitted(costume(letter,f),"#a89478")}</span>`}</span></button>`).join("")}</div></div>
+        <div class="ch-choice-tray" role="group" aria-label="Choose a matching car"><div class="ch-costumes">${this.cards.map((f,k)=>`<button type="button" class="ch-costume" data-k="${k}" aria-label="${f} shape" dir="rtl" lang="ar">${fitted(costume(letter,f))}</button>`).join("")}</div></div>${this.dots()}`;
       const friendButton=root.querySelector(".ch-friend");
       friendButton.onclick=()=>{if(this.current(token,root)&&!this.busy&&root.querySelector(".ch-friend")===friendButton)this.sayLetter(letter);};
       this.ctx.beginRound?.(item,"letter-form");
@@ -279,7 +282,7 @@
       const right=car.dataset.form===f;
       if(!right)this.report(this.letter,false,f,this.cards);
       if(!right){this.busy=true;this.missed=true;this.ctx.sfx?.("softwrong");this.wobble(car);this.root.querySelectorAll(".ch-car").forEach(c=>c.classList.toggle("is-hint",c.dataset.form===f));btn.disabled=true;this.later(()=>{this.busy=false;btn.disabled=false;},650,token,root);return handledDrop;}
-      car.classList.remove("is-hint");car.classList.add("is-full");car.querySelector(".ch-car-seat").textContent=costume(this.letter,f);btn.classList.add("is-used");btn.disabled=true;btn.classList.remove("is-picked");this.selected=null;this.placed+=1;this.ctx.sfx?.("drop");
+      car.classList.remove("is-hint");car.classList.add("is-full");car.querySelector(".ch-car-seat").innerHTML=fitted(costume(this.letter,f));ns.LettersArt?.fitGlyphs?.(car);btn.classList.add("is-used");btn.disabled=true;btn.classList.remove("is-picked");this.selected=null;this.placed+=1;this.ctx.sfx?.("drop");
       if(this.placed<this.forms.length)return true;
       this.report(this.letter,true,f,this.cards);
       this.busy=true;this.ctx.sfx?.("chime");const train=this.root.querySelector(".ch-cars");if(!this.ctx.reducedMotion?.())train.animate?.([{transform:"none"},{transform:"translateX(12px)"},{transform:"none"}],{duration:700,easing:"ease-in-out"});this.cheer(train);this.later(()=>this.sayLetter(this.letter),400,token,root);this.round+=1;this.later(()=>this.next(),1000,token,root);return true;

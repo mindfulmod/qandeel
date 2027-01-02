@@ -132,3 +132,9 @@
   .lg-app :is(.ch,.wt-game) *, .lg-app :is(.ch,.wt-game) *::before { animation:none!important; transition:none!important; }
 }
 .lg-app.lg-reduce-motion :is(.ch,.wt-game) *, .lg-app.lg-reduce-motion :is(.ch,.wt-game) *::before { animation:none!important; transition:none!important; }
+
+/* Letter shapes are drawn to fit their card (2027-01-02). */
+.lg-app .ch .ch-glyph { display:block; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.lg-app .ch :is(.ch-costume,button.ch-piece) { padding:6px 6px 10px; line-height:1; }
+.lg-app .ch .ch-car-guide { display:block; width:100%; height:100%; }
+.lg-app .ch .ch-car-seat { inset:14% 12% 34%; }

@@ -5605,6 +5605,14 @@
       this.fitStage(ctx.stage);
       this.keepFocus(ctx.stage);
       if(kind!=='LetterDelivery')friend=this.petLife(kind==='Feed'?el.querySelector('.feed-creature'):el.querySelector('.practice-heading'),ctx.stage);
+      // The pet is the first thing a small child touches, and it used to do
+      // nothing (2027-01-02). It asks its question again, or says hello in a
+      // game without one.
+      el.querySelector('.practice-heading')?.addEventListener?.('click',e=>{
+        if(!el.isConnected||practiceFinished||practiceCancelled||!e.target?.closest?.('svg')||e.target.closest('button'))return;
+        friend?.wave?.();
+        if(replay.hidden)this.sound.voice?.(this.pet?.species);else replay.click();
+      });
       // A few games discover an empty plan just after construction and cancel
       // on their first timer tick. Wait through that startup check before
       // retiring the garden's "new" invitation. Screen/game identity checks
