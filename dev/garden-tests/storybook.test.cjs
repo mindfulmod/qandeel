@@ -108,3 +108,19 @@ test("a won star flies from the child's touch, and simply lands when motion is o
   assert.match(stars, /if \(still \|\| !from \|\| !target\?\.animate\) return false;/);
   assert.match(stars, /classList\.add\("is-landing"\); else land\(\)/);
 });
+
+test("Ramadan: lanterns on the street for the month only, and lessons stay in daylight", () => {
+  const ns = { VillageKit: { ink: () => "", line: () => "", tuft: () => "" }, LettersArt: { season: () => "ramadan" } };
+  const context = vm.createContext({ window: { MiftahGame: ns } });
+  vm.runInContext(read("src/letters/StreetLanterns.js"), context);
+  const S = ns.StreetLanterns;
+  assert.equal(S.on(), true);
+  ns.LettersArt.season = () => "eid-fitr"; assert.equal(S.on(), false);
+  ns.LettersArt.season = () => null; assert.equal(S.on(), false);
+  const src = read("src/letters/StreetLanterns.js");
+  assert.doesNotMatch(src, /saveJSON|localStorage|addStars/, "nothing is counted or lost");
+  assert.match(read("src/letters/LettersArt.js"), /function dayPhase\(hour = 12\)/, "other screens keep their daylight");
+  const street = read("src/letters/VillageStreet.js");
+  assert.match(street, /closest\?\.\("\.vs-lamp"\); if \(lamp\) \{ Lamps\.ring/, "a touched lantern answers, and the pet does not walk off");
+  assert.match(read("styles/letters-storybook.css"), /prefers-reduced-motion: reduce\) \{ \.is-evening \.is-rung \.sl-swing \{ animation: none/);
+});

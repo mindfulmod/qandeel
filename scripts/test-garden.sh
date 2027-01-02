@@ -16,6 +16,6 @@ cp "$here/garden/sw.js" "$work/garden-sw.js"
 # The auto-player one old test asks for was never saved in miftah; this is ours.
 mkdir -p "$work/.qa" && cp "$here/dev/autoplay.cjs" "$work/.qa/autoplay.js"
 cp "$here"/dev/garden-tests/*.cjs "$work/src/letters/tests/"
-sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", "src/letters/StoryKit.js", "src/letters/VillageBuildings.js", "src/letters/StreetWalk.js", "src/letters/VillageStreet.js", "src/letters/MapLand.js", "src/letters/GameScenes.js", "src/letters/GardenAnimals.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", "styles/letters-storybook-motion.css", "styles/letters-devices.css", &#' "$work/sw.js"
+sed -i.bak -e 's#"src/letters/LettersGame.js"#"src/letters/FirstShow.js", "src/letters/StoryStars.js", "src/letters/StoryKit.js", "src/letters/VillageBuildings.js", "src/letters/StreetWalk.js", "src/letters/StreetLanterns.js", "src/letters/VillageStreet.js", "src/letters/MapLand.js", "src/letters/GameScenes.js", "src/letters/GardenAnimals.js", &#' -e 's#"styles/letters-landscape.css"#"styles/letters-storybook.css", "styles/letters-storybook-motion.css", "styles/letters-devices.css", &#' "$work/sw.js"
 cd "$work"
 if [ $# -gt 0 ]; then node --test --test-concurrency=4 "$@"; else node --test --test-concurrency=4 src/letters/tests/*.test.cjs; fi
