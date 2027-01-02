@@ -10,6 +10,8 @@
 // picture are the same thing (the cat, the camel), they share a name.
 (function (ns) {
   const W = (sticker, word, en) => ({ id: `pic:${sticker}`, sticker, word, en, char: [...word][0] });
+  // The butterfly (فَرَاشَة) and the drop (قَطْرَة) are left out until their
+  // recordings, which came out wrong, are made again (AM, 2027-01-02).
   const LIST = [
     W("egg", "بَيْضَة", "egg"),
     W("fig", "تِين", "fig"), W("dates", "تَمْر", "dates"),
@@ -23,8 +25,8 @@
     W("shell", "صَدَفَة", "seashell"),
     W("spider", "عَنْكَبُوت", "spider"), W("grapes", "عِنَب", "grapes"), W("nest", "عُشّ", "nest"),
     W("crow", "غُرَاب", "crow"), W("cloud", "غَيْمَة", "cloud"),
-    W("butterfly", "فَرَاشَة", "butterfly"), W("lantern", "فَانُوس", "lantern"), W("elephant", "فِيل", "elephant"),
-    W("moon", "قَمَر", "moon"), W("cat", "قِطَّة", "cat"), W("waterdrop", "قَطْرَة", "drop"),
+    W("lantern", "فَانُوس", "lantern"), W("elephant", "فِيل", "elephant"),
+    W("moon", "قَمَر", "moon"), W("cat", "قِطَّة", "cat"),
     W("key", "مِفْتَاح", "key"),
     W("star", "نَجْمَة", "star"), W("palm", "نَخْلَة", "palm tree"), W("bee", "نَحْلَة", "bee"), W("ant", "نَمْلَة", "ant"),
     W("hoopoe", "هُدْهُد", "hoopoe"),
