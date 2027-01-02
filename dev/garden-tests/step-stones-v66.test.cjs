@@ -748,7 +748,7 @@ test("v165 the mushroom find has gills, a skirt ring, moss and a baby mushroom",
   const r = read("src/letters/LettersRoomArt.js");
   const m = r.match(/mushroom:`([\s\S]*?)`,\n/)[1];
   assert.match(m, /<ellipse cx="32" cy="34" rx="22" ry="5" fill="#e5dcc8"/);
-  assert.match(m, /<path d="M42 46Q42 38 50 38Q58 38 64 46Q50 44 42 46Z" fill="#ee806f"/);
+  assert.match(m, /<path d="M42 46Q42 38 50 38Q58 38 58 46Q50 44 42 46Z" fill="#ee806f"/);
   assert.deepEqual(off(m), []);
 });
 
