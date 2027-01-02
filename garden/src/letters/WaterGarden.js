@@ -558,6 +558,6 @@
   }
 
   ns.GardenPractice = Object.assign(ns.GardenPractice || {}, { WaterGarden });
-  ns.WaterGarden = { scene, classic: sceneClassic, LANES };
+  ns.WaterGarden = { taughtItems, scene, classic: sceneClassic, LANES };
   ns.WaterGardenState = { normalize: normalizeWaterState };
 })(window.MiftahGame || (window.MiftahGame = {}));
