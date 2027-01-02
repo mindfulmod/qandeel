@@ -40,7 +40,7 @@
     SoundLab: (g, s) => ({ type: "pair", source: s.querySelector(".lab-tile.is-mark:not(:disabled)"), destination: all(s, ".lab-tile:not(.is-mark):not(:disabled)")[0] }),
     LetterStudio: (g, s) => tap(s.querySelector(".studio-easel")),
     ColourFriend: (g, s) => ({ type: "pair", source: s.querySelector(".tb-crayon"), destination: s.querySelector(".ts-easel") }),
-    DotGarden: (g, s) => tap(s.querySelector(".dot-pattern-choice")),
+    DotGarden: (g, s) => drag(s.querySelector(".dp-piece:not([disabled])"), s.querySelector(".dp-hole.is-next")),
     LetterHunt: (g, s) => tap(all(s, ".hunt-spot").find(b => g.letters?.[b.dataset.spot]?.id === g.target?.id)),
     CostumeRail: (g, s) => drag(all(s, ".ch-costume")[g.options?.indexOf(g.q?.form)], s.querySelector(".ch-gap")),
     LeafHome: (g, s) => drag(s.querySelector(".wt-falling"), all(s, ".wt-home")[g.homes?.indexOf(g.home)]),

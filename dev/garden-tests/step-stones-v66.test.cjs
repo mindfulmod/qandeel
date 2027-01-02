@@ -788,12 +788,11 @@ test("v169 the Letter Studio tile stands on an easel with a tray and clamp; the 
   assert.deepEqual(off(e), []);
 });
 
-test("v170 the Dot Garden tile: a raised bed, the letter as a furrow, the dot as a seed with a path to its ring", () => {
+test("the Dot Garden tile: a wooden board, one round piece home, and one on its way to the last hole", () => {
   const g = read("src/letters/LettersGardenArt.js");
   const e = g.match(/else if\(kind==='DotGarden'\)scene=`[\s\S]*?`;\n/)[0];
-  assert.match(e, /<rect x="28" y="34" width="124" height="60" rx="12" fill="#70501b"/);
-  assert.match(e, /<circle cx="91" cy="86" r="6.5" fill="none" stroke="#e5dcc8"/);
-  assert.match(e, /translate\(180 56\) rotate\(-18\)/);
+  assert.match(e, /<circle cx="98" cy="50" r="12" fill="#a89478"/);
+  assert.equal(e.match(/fill="#ee806f"/g).length, 2);
   assert.deepEqual(off(e), []);
 });
 

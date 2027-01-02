@@ -5427,6 +5427,7 @@
           return saved;
         },
         // Letter Friends (v26): distractors and book pages come from every letter met.
+        knownLetters:kind==='DotGarden'?()=>this.knownItems():undefined,
         known:kind==='FriendFind'||kind==='FriendBook'||kind==='LivingBook'||ns.BookGames?.KINDS?.includes(kind)||ns.PuzzleGames?.KINDS?.includes(kind)||ns.ShadowGames?.KINDS?.includes(kind)||ns.WorkshopGames?.KINDS?.includes(kind)||ns.ToyBoxGames?.KINDS?.includes(kind)||ns.LookGames?.KINDS?.includes(kind)||kind==='HatShop'?this.knownItems():undefined,
         // Living Books (v29): which book, which words this child can decode,
         // and a read count so favourites come first on the shelf.
