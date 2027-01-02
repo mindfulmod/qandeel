@@ -183,24 +183,14 @@
     </svg>`;
   }
 
+  // The garden's own drawings (GardenAnimals.js), turned to face the flowers.
+  // Box: about 80 units wide, feet at y 27.
   function visitor(project) {
-    if (project === "bird") {
-      return `<g>
-        <path d="M-25 5Q-30-24 0-24Q23-22 25 1L39 12L21 10Q3 29-18 16Z" fill="${SKY_BLUE}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M-15 2Q-1-10 13 7Q-3 20-15 2Z" fill="${SKY_LIGHT}"/>
-        <path d="M-14 2Q-3-7 7 4" fill="none" stroke="${SKY_BLUE_DARK}" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="12" cy="-9" r="4" fill="${PAPER_LIGHT}" stroke="${INK}" stroke-width="2.4"/><circle cx="13" cy="-9" r="1.8" fill="${INK}"/>
-        <path d="M24-6L39 0L24 5Q20 0 24-6Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-        <path d="M-10 20V27M5 20V27" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-      </g>`;
-    }
-    return `<g>
-      <path d="M0-3C-20-39-47-34-39-11Q-34 0-9 7C-33 36-8 39 0 6C8 39 33 36 9 7Q34 0 39-11C47-34 20-39 0-3Z" fill="${CORAL}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M-4-6C-27-32-40-19-31-8Q-22 1-6 4M4-6C27-32 40-19 31-8Q22 1 6 4M-3 9Q-14 26-5 31M3 9Q14 26 5 31" fill="none" stroke="${CORAL_DARK}" stroke-width="2.4" stroke-linecap="round"/>
-      <path d="M0-12Q-7 1 0 20Q7 1 0-12Z" fill="${WOOD_DARK}" stroke="${INK}" stroke-width="2.4"/>
-      <path d="M-2-12L-10-22M2-12L10-22" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-      <circle cx="0" cy="-9" r="2.4" fill="${PAPER_LIGHT}"/>
-    </g>`;
+    const A = ns.GardenAnimals;
+    if (!A) return "";
+    return project === "bird"
+      ? `<g transform="translate(50 -50) scale(-.405 .405)">${A.body("bird")}</g>`
+      : `<g transform="translate(-50 -52) scale(.5)">${A.body("butterfly")}</g>`;
   }
 
   ns.GardenAdventurePlayArt = { scene, visitor, visitorPlacement: project => ({ x:100, y:project === "bird" ? 140 : 186 }) };
