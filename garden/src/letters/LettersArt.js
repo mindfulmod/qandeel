@@ -908,7 +908,11 @@
   function hijri(date = new Date()) {
     for (const cal of ["islamic-umalqura", "islamic"]) {
       try {
-        const parts = new Intl.DateTimeFormat(`en-u-ca-${cal}`, { year: "numeric", month: "numeric", day: "numeric" }).formatToParts(date);
+        const format = new Intl.DateTimeFormat(`en-u-ca-${cal}`, { year: "numeric", month: "numeric", day: "numeric" });
+        // A browser without this calendar quietly answers in ordinary dates,
+        // and September would pass for Ramadan. Better no season at all.
+        if (format.resolvedOptions().calendar !== cal) continue;
+        const parts = format.formatToParts(date);
         const get = (t) => Number(parts.find((p) => p.type === t)?.value);
         const out = { year: get("year"), month: get("month"), day: get("day") };
         if (out.month >= 1 && out.month <= 12) return out;
@@ -916,8 +920,24 @@
     }
     return null;
   }
+  // Families follow their own moon sighting, mosque or country, often a day
+  // from the calendar. A grown-up can move the days (v457): 1 is a day later.
+  const MOON_DAYS = "quran-trainer:letters:moon-days";
+  const moonDays = () => { const n = Number(ns.LettersState?.read?.(MOON_DAYS, 0)); return n === 1 || n === -1 ? n : 0; };
+  const moonDate = (date) => { const n = moonDays(); return hijri(n ? new Date(date.getFullYear(), date.getMonth(), date.getDate() - n, 12) : date); };
+  // The next (or present) first day of each, for the grown-ups' page.
+  function seasonStarts(from = new Date()) {
+    const out = {}; let before = null, began = null;
+    for (let i = -31; i < 390 && Object.keys(out).length < 3; i += 1) {
+      const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i, 12), kind = season(day);
+      if (kind && kind !== before) began = day;
+      if (kind && i >= 0 && !out[kind]) out[kind] = began;
+      before = kind;
+    }
+    return out;
+  }
   function season(date = new Date()) {
-    const h = hijri(date);
+    const h = moonDate(date);
     if (!h) return null;
     if (h.month === 9) return "ramadan";
     if (h.month === 10 && h.day <= 3) return "eid-fitr";
@@ -927,7 +947,7 @@
   // An Eid gift waits about a week for a child who was away. The names are
   // season()'s, because the once-a-year tag is made from them.
   function giftSeason(date = new Date()) {
-    const h = hijri(date);
+    const h = moonDate(date);
     if (h?.month === 10 && h.day <= 10) return "eid-fitr";
     if (h?.month === 12 && h.day >= 10 && h.day <= 20) return "eid-adha";
     return null;
@@ -1703,7 +1723,7 @@
   }
 
   ns.LettersArt = {
-    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, giftSeason, season, seasonLayer, dayPhase, PHASES, mapStop,
+    keyMascot, blobCard, letterSign, stickerMotif, yearSeason, yearLayer, creature, icon, artIcon, backdrop, storybook, landLife, weatherFor, weatherLayer, hijri, giftSeason, season, seasonStarts, MOON_DAYS, moonDays, seasonLayer, dayPhase, PHASES, mapStop,
     bloomCluster, confetti, ICONS, pet, egg, eggShells, sticker, stickerPack, skillFlower,
     inkShift, inkBox, warmInk, fitGlyphs, fitInlineGlyphs, watchGlyphs,
   };

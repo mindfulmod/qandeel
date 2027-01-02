@@ -60,8 +60,9 @@
   function mount(game, el, rig, back) {
     const stage = el.querySelector(".vg-stage"), old = el.querySelector(".vg-scene");
     const w = stage.clientWidth, h = stage.clientHeight;
-    // In Ramadan the street is in its evening, with lanterns (StreetLanterns.js).
-    const Lamps = ns.StreetLanterns?.on() ? ns.StreetLanterns : null, phase = Lamps ? "night" : ns.LettersArt?.dayPhase?.();
+    // In Ramadan the street is in its evening, with lanterns (StreetLanterns.js);
+    // at Eid it is morning, with visitors (StreetEid.js).
+    const Lamps = ns.StreetLanterns?.on() ? ns.StreetLanterns : null, Eid = ns.StreetEid?.on() ? ns.StreetEid : null, phase = Lamps ? "night" : ns.LettersArt?.dayPhase?.();
     const night = phase === "night", still = () => game.prefersReducedMotion();
     const f = fit(w, h), S = f.s, take = (q) => el.querySelector(q);
     const spots = Object.keys(PLACES).map((id) => ({ id, g: take(`.vg-spot[data-go="${id}"]`) })).filter((p) => p.g);
@@ -83,7 +84,7 @@
     const box = ["x", "y", "width", "height"].map((a) => Number(fo.getAttribute(a)));
     const far = document.createElement("div"), world = document.createElement("div"), petEl = document.createElement("div");
     far.className = "vs-far"; world.className = "vs-world"; petEl.className = "vs-pet";
-    far.innerHTML = `<svg viewBox="0 0 ${f.W} ${f.H}" width="${w}" height="${h}">${V.backdrop(f.W, f.H, { night, horizon: (f.gateY + 8) / f.H, phase })}${hill(f, night)}${Lamps ? Lamps.strings(f) : ""}</svg>`;
+    far.innerHTML = `<svg viewBox="0 0 ${f.W} ${f.H}" width="${w}" height="${h}">${V.backdrop(f.W, f.H, { night, horizon: (f.gateY + 8) / f.H, phase })}${hill(f, night)}${(Lamps || Eid)?.strings(f) || ""}</svg>`;
     gate.setAttribute("transform", `translate(${f.W / 2} ${(f.gateY - GATE_FOOT * f.gateK).toFixed(1)}) scale(${f.gateK})`);
     far.firstChild.append(gate);
     // The street keeps the class the village's own code measures by.
@@ -98,9 +99,9 @@
     petEl.firstChild.append(petG);
     world.append(shadow, petEl);
     stage.replaceChildren(far, world); old.remove();
-    stage.classList.add("is-street"); stage.classList.toggle("is-evening", !!Lamps);
+    stage.classList.add("is-street"); stage.classList.toggle("is-evening", !!Lamps); stage.classList.toggle("is-eid", !!Eid);
     // The strings beside the gate take the place of the garland at the top.
-    if (take(".sl-strings")) take(".lg-season")?.remove();
+    if (take(".sl-strings, .se-strings")) take(".lg-season")?.remove();
 
     // ---------- flowers, a puddle and a ball ----------
     const things = [];
@@ -115,6 +116,8 @@
       const held = document.createElement("div"); held.className = "vs-held"; held.innerHTML = art([-44, -8, 88, 78], `<g class="sl-swing">${Lamps.lantern(0)}</g>`, S * 0.9);
       held.style.cssText = `left:${(PET / 2 + 54 - 40) * S}px;top:${(PET * 0.93 - 66) * S}px`; petEl.append(held);
     }
+    // Presents by the house and balloons stand behind the pet, the rest in front.
+    Eid?.places(f, spots, GAP, END, game.petStage?.()).forEach((p) => { const t = thing("eid", p.x, p.y, p.box, p.body, p.k); t.d.dataset.eid = p.kind; if (!p.back) world.append(t.d); });
 
     // ---------- moving ----------
     let goal = null, busy = false, raf = 0, last = 0, stride = 0, cam = 0;
@@ -129,6 +132,7 @@
       for (const t of things) { const d = Math.abs(t.x - pet.x);
         if (t.kind === "bloom" && !t.open && d < 34) { t.open = true; t.d.classList.add("is-open"); game.sound.play("rustle"); }
         if (t.kind === "lamp") { if (d < 30 && !t.in && goal) { t.in = true; Lamps.ring(t.d, null, still()); } else if (d > 70) t.in = false; }
+        if (t.kind === "eid") { if (d < 34 && !t.in && goal) { t.in = true; if (t.d.dataset.eid === "friend") Eid.touch(t.d); } else if (d > 80) t.in = false; }
         if (t.kind === "puddle") { if (d < 26 && !t.in && goal) { t.in = true; game.sound.play("splash"); splash(t); } else if (d > 60) t.in = false; }
         if (t.kind === "ball") { if (d < 46 && goal && !t.hit) { t.hit = true; t.v = (t.x >= pet.x ? 1 : -1) * 420; game.sound.play("boing"); } else if (d > 80) t.hit = false;
           if (Math.abs(t.v) > 4) { moving = true; t.x += t.v * dt; t.a += t.v * dt * 3; t.v *= Math.exp(-dt * 1.7); const off = t.x - t.home; if (Math.abs(off) > 190 || t.x < 20 || t.x > width - 20) { t.x = clamp(t.home + Math.sign(off) * 190, 20, width - 20); t.v *= -0.7; }
@@ -213,6 +217,7 @@
       if (e.pointerType === "touch" && Math.max(e.width || 0, e.height || 0) > 80) return;
       if (e.target.closest?.(".vg-pet")) return;
       const lamp = e.target.closest?.(".vs-lamp"); if (lamp) { Lamps.ring(lamp, game.sound, still()); return; }
+      const treat = e.target.closest?.(".vs-eid"); if (treat) { Eid.touch(treat, game.sound); return; }
       way.down(read(e, e.target.closest?.(".vg-spot, .vg-find, .vg-bud") || null)); kick();
     });
     const signal = game.screenListeners?.signal;

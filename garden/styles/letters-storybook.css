@@ -477,8 +477,8 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]::before { display: none; }
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]::after { content: ""; position: static; display: block; flex: 0 0 58px; width: 58px; height: 34px; box-sizing: border-box; border: 3px solid var(--sb-ink); border-radius: 17px; opacity: 1; transform: none; background: radial-gradient(circle at 14px 50%, var(--sb-paper) 9px, var(--sb-ink) 9.6px 11.6px, transparent 12.2px) #c9bda4; }
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed="true"]::after { background: radial-gradient(circle at 38px 50%, var(--sb-paper) 9px, var(--sb-ink) 9.6px 11.6px, transparent 12.2px) #7fce54; }
-/* The seasons row picks one of two; it is not on or off. */
-.lg-app.lg-app.lg-app .gu-section .gu-hemisphere-toggle[aria-pressed]::after { content: "\21C4"; display: grid; place-items: center; background: var(--sb-paper); font-size: 20px; line-height: 1; }
+/* The seasons and moon rows pick one of a few; they are not on or off. */
+.lg-app.lg-app.lg-app .gu-section :is(.gu-hemisphere-toggle, .gu-moon-toggle)[aria-pressed]::after { content: "\21C4"; display: grid; place-items: center; background: var(--sb-paper); font-size: 20px; line-height: 1; }
 .lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]:active { transform: none; background: #e5dcc8; }
 .lg-app.lg-app .gu-row-note { margin: -2px 72px 12px 2px; }
 .lg-app.lg-app .gu-family-pet, .lg-app.lg-app .gu-family-add { width: 96px; height: 104px; box-sizing: border-box; justify-content: center; }
@@ -522,6 +522,24 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 @keyframes sl-swing { 0%, 100% { transform: none; } 15% { transform: rotate(17deg); } 38% { transform: rotate(-13deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(-4deg); } }
 @media (prefers-reduced-motion: reduce) { .is-evening .is-rung .sl-swing { animation: none; } }
 .lg-app.lg-reduce-motion .is-evening .is-rung .sl-swing { animation: none; }
+/* Eid morning: visitors and presents (StreetEid.js). */
+.is-eid .vs-eid svg > g { pointer-events: auto; }
+.is-eid .vs-eid svg > :is(rect, path) { pointer-events: auto; }
+.is-eid .se-stars { opacity: 0; }
+.is-eid .se-lid { transform-origin: 20px -22px; transition: transform .3s var(--lg-spring); }
+.is-eid .se-star, .is-eid .se-friend, .is-eid .se-balloon, .is-eid .se-sweet { transform-origin: 0 0; }
+.is-eid .is-glad .se-stars { opacity: 1; }
+.is-eid .is-glad .se-lid { transform: translate(2px, -3px) rotate(38deg); }
+.is-eid .is-glad .se-star { animation: se-star 1.5s ease-out calc(var(--n) * .08s) both; }
+.is-eid .is-glad .se-friend { animation: se-hop 1s ease-in-out both; }
+.is-eid .is-glad .se-balloon { animation: se-float 1.6s ease-in-out calc(var(--n) * .07s) both; }
+.is-eid .is-glad .se-sweet { animation: se-sweet .6s ease-out calc(var(--n) * .07s) both; }
+@keyframes se-star { 0% { transform: translateY(34px) scale(.2); } 45%, 75% { transform: none; } 100% { transform: translateY(34px) scale(.2); } }
+@keyframes se-hop { 0%, 46%, 100% { transform: none; } 8%, 54% { transform: scale(1.05, .93); } 24% { transform: translateY(-20px) scale(.97, 1.04); } 70% { transform: translateY(-13px) scale(.98, 1.03); } }
+@keyframes se-float { 0%, 100% { transform: none; } 25% { transform: rotate(8deg); } 55% { transform: rotate(-6deg); } 80% { transform: rotate(3deg); } }
+@keyframes se-sweet { 0%, 100% { transform: none; } 40% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) { .is-eid .is-glad :is(.se-star, .se-friend, .se-balloon, .se-sweet) { animation: none; } }
+.lg-app.lg-reduce-motion .is-eid .is-glad :is(.se-star, .se-friend, .se-balloon, .se-sweet) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .is-street .vs-petals { transition: none; } .is-street .vs-ring { animation: none; opacity: .7; } }
 .lg-app.lg-reduce-motion .is-street .vs-petals { transition: none; }
 .lg-app.lg-reduce-motion .is-street .vs-ring { animation: none; opacity: .7; }

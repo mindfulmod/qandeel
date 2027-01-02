@@ -2917,6 +2917,8 @@
             <button type="button" class="lg-big-btn gu-sound-toggle" aria-pressed="${!!this.sound.enabled}">${this.sound.enabled ? "Sound is on" : "Sound is off"}</button>
             <button type="button" class="lg-big-btn gu-motion-toggle" aria-pressed="${!!this.reduceMotion}">Reduce motion</button>
             <button type="button" class="lg-big-btn gu-hemisphere-toggle" aria-pressed="${this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south"}">Seasons: ${this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south" ? "southern" : "northern"} hemisphere</button>
+            ${Art.moonDays ? `<button type="button" class="lg-big-btn gu-moon-toggle" aria-pressed="false">Ramadan and Eid: ${{ 0: "calendar dates", 1: "one day later", [-1]: "one day earlier" }[Art.moonDays()]}</button>
+            <p class="gu-sub gu-row-note">${this.seasonDates()} These days are worked out by calculation and can differ by a day from a moon sighting: tap to move them. The garden has lanterns in Ramadan and visitors at Eid.</p>` : ""}
             <button type="button" class="lg-big-btn gu-sprout-toggle" aria-pressed="${!!this.sprout}">Little sprout (age 2–3)${this.sprout ? " is on" : ""}</button>
             <p class="gu-sub gu-row-note">Little sprout (this child only) turns on gentle mode, reaches further for near-miss taps, lights up the right answer after a wrong one, and needs a short hold on Home to leave an activity.</p>
             <button type="button" class="lg-big-btn gu-gentle-toggle" aria-pressed="${!!this.gentle}">Gentle mode${this.gentle ? " is on" : ""}</button>
@@ -2939,6 +2941,11 @@
       el.querySelector(".gu-hemisphere-toggle")?.addEventListener("click", () => {
         const south = this.loadJSON("quran-trainer:letters:hemisphere", "north") === "south";
         this.saveJSON("quran-trainer:letters:hemisphere", south ? "north" : "south");
+        this.renderGrownup();
+      });
+      el.querySelector(".gu-moon-toggle")?.addEventListener("click", () => {
+        this.saveJSON(Art.MOON_DAYS, { 0: 1, 1: -1, [-1]: 0 }[Art.moonDays()]);
+        this._seasonDay = null;
         this.renderGrownup();
       });
       el.querySelector(".gu-sprout-toggle")?.addEventListener("click", () => {
@@ -3147,6 +3154,13 @@
     season() {
       if (this._seasonDay !== todayStr()) { this._seasonDay = todayStr(); this._season = Art.season ? Art.season() : null; }
       return this._season;
+    }
+
+    // "Ramadan starts on 8 February, ..." in the order they come.
+    seasonDates() {
+      const names = { ramadan: "Ramadan", "eid-fitr": "Eid al-Fitr", "eid-adha": "Eid al-Adha" };
+      const list = Object.entries(Art.seasonStarts()).sort((a, b) => a[1] - b[1]).map(([k, d]) => `${names[k]} on ${d.toLocaleDateString("en-GB", { day: "numeric", month: "long" })}`);
+      return list.length ? `In the garden: ${list.join(", ")}.` : "";
     }
 
     giveSeasonGift(el, rig) {
