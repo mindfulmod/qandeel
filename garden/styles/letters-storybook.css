@@ -493,3 +493,22 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
 
 /* ---------- the last row of treasures keeps off the shelf's edge ---------- */
 .lg-app.lg-app .lg-finds .finds-shelf { padding-bottom: 14px; }
+
+/* ---------- the village street (VillageStreet.js) ---------- */
+.lg-app.lg-app .vg-stage.is-street { overflow: hidden; background: #7fce54; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.lg-app.lg-app[data-garden-phase="night"] .vg-stage.is-street { background: #4e9677; }
+.is-street :is(.vs-far, .vs-world, .vs-pet, .vs-shadow, .vs-thing) { position: absolute; left: 0; top: 0; }
+.is-street .vs-world { will-change: transform; }
+.is-street svg { display: block; overflow: visible; }
+/* Only the places themselves take a touch; anywhere else is the ground. */
+.is-street :is(.vs-world, .vs-far) { pointer-events: none; }
+.is-street :is(.vg-spot, .vg-find, .vg-bud, .vg-pet) { pointer-events: auto; }
+.is-street .vs-pet { transform-origin: 50% 80%; will-change: transform; }
+.is-street .vs-petals { transform: scale(0); transform-origin: 0 -14px; transition: transform var(--lg-t-arrive) var(--lg-spring); }
+.is-street .is-open .vs-petals { transform: none; }
+.is-street .vs-ring { position: absolute; border: 4px solid #fffaf0; border-radius: 50%; animation: vs-ring .6s ease-out both; }
+@keyframes vs-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.2); opacity: 0; } }
+.is-street .vs-drop { position: absolute; background: #62cdf4; border: 2px solid #4a3620; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .is-street .vs-petals { transition: none; } .is-street .vs-ring { animation: none; opacity: .7; } }
+.lg-app.lg-reduce-motion .is-street .vs-petals { transition: none; }
+.lg-app.lg-reduce-motion .is-street .vs-ring { animation: none; opacity: .7; }

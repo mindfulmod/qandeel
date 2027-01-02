@@ -1178,7 +1178,9 @@
       this.greetInVillage(el, rig);
       // Ten things to tap and nobody to say which (2026-12-31): a returning
       // child who holds still is shown the gate too, never only a newcomer.
-      this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
+      // Not once the pet yawns, though: that is the sign that it's time to stop.
+      if (!this.isSleepy?.()) this.idlePoint(el, 12000, '.vg-spot[data-go="journey"]');
+      this.wanderPoint?.(el);
       return el;
     }
 
@@ -2610,6 +2612,25 @@
         arm(ms);
       });
       arm(ms);
+    }
+
+    // A child who keeps touching the village is never still, so idlePoint never
+    // speaks (2027-01-01). After half a minute of touching without going in
+    // anywhere, the next short pause shows the gate: twice at most, and never
+    // while the child is on the way to a place they chose.
+    wanderPoint(el, after = 30000, pause = 1600) {
+      if (typeof el?.addEventListener !== "function") return;
+      let since = Date.now(), shown = 0, timer = null;
+      el.addEventListener("pointerdown", (e) => {
+        clearTimeout(timer);
+        if (shown >= 2 || Date.now() - since < after || e.target?.closest?.(".vg-spot, .lg-topbar") || this.isSleepy?.()) return;
+        timer = setTimeout(() => {
+          const gate = el.isConnected && el.querySelector('.vg-spot[data-go="journey"]');
+          if (!gate) return;
+          shown += 1; since = Date.now();
+          this.feel?.point?.(gate);
+        }, pause);
+      });
     }
 
     idleControls(screenEl = this.root) {
