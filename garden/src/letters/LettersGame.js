@@ -74,6 +74,10 @@
   };
   const pad3 = (n) => String(n).padStart(3, "0");
   const arabicDigits = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+  // Firewood (111:4) and the ants (27:18): see say().
+  const RECITER_WORDS = new Set(["ٱلْحَطَبِ", "ٱلنَّمْلِ"].map((w) => w.normalize("NFC")));
+  // 50 ms of silence as a WAV file: see unlockReciter.
+  const SILENCE = "data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICA" + "gICA".repeat(132) + "";
   const treasuryWord = (id) => {
     const e = TREASURY[id];
     if (!e) return null;
@@ -542,7 +546,7 @@
       window.addEventListener("pointerup", up, { passive: true });
       // iPhones count the end of a touch, not its start, as permission to play.
       // The spare voice needs the same, and only a real tap counts (2026-12-31).
-      window.addEventListener("click", (e) => { try { this.sound.unlock(); } catch {} if (e?.isTrusted) this.unlockSpeech(true); }, { capture: true, passive: true });
+      window.addEventListener("click", (e) => { try { this.sound.unlock(); } catch {} if (e?.isTrusted) { this.unlockSpeech(true); this.unlockReciter(); } }, { capture: true, passive: true });
       window.addEventListener("pointercancel", () => release(true), { passive: true });
       // Answers acknowledge the child's action locally. No flash, impact
       // rays, neighbour displacement or stage jolt. Keep assistance bookkeeping
@@ -2142,17 +2146,42 @@
 
     say(item, onEnd) {
       if (!item) return;
+      const text = item.speak || item.display;
       // Owner's Marin direction (2026-10-20): an approved exact local reading
       // wins on every screen, including a Quran word carrying an audioPath.
-      // Keep the existing fallback for gaps until replacements are reviewed.
-      if (this.voice?.has(item.speak || item.display)) return this.speak(item.speak || item.display, onEnd);
+      // Two of them came out wrong, so the reciter reads those until they are
+      // recorded again (AM, 2027-01-02). Offline, or when his clip does not
+      // start, the garden's own recording still steps in.
+      if (this.voice?.has(text) && !(item.audioPath && RECITER_WORDS.has(text.normalize("NFC")))) return this.speak(text, onEnd);
       if (item.audioPath && this.sound.enabled && ns.RecitationAudio && navigator.onLine !== false) return this.recite(item, onEnd);
       // Keep names/diacritics from the curriculum, including word displays.
       // The local bank matches the exact teaching request, including diacritics.
       return this.speak(item.speak || item.display, onEnd);
     }
 
+    reciter() {
+      const r = (this.recitation ||= new ns.RecitationAudio(() => this.sound.enabled));
+      // His recordings are about twice as loud as the evened garden voice, so a
+      // word would jump out after a letter. iPhones keep their own volume.
+      if (!r.el) { r.el = new Audio(); r.el.preload = "auto"; r.el.volume = 0.55; }
+      return r;
+    }
+
+    // iPhones may let a player start by itself only after it has played once
+    // inside a finished tap, and most words are spoken a moment after the tap.
+    // So the first tap plays a short silence on the reciter's player.
+    unlockReciter() {
+      if (this._reciterUnlocked || !ns.RecitationAudio) return;
+      this._reciterUnlocked = true;
+      const { el } = this.reciter();
+      if (!el.paused) return;
+      el.src = SILENCE;
+      el.play()?.catch?.((err) => { if (err?.name === "NotAllowedError") this._reciterUnlocked = false; });
+    }
+
     recite(item, onEnd) {
+      // His last clip came late or not at all: see fallback below.
+      if (Date.now() < this._reciterRests) return this.speak(item.speak || item.display, onEnd);
       this.stopSpeech();
       const turn = this.speechTurn;
       const text = item.speak || item.display;
@@ -2167,21 +2196,37 @@
       const job = { onstart: () => { if (!settled && turn === this.speechTurn) this.sound.setSpeaking?.(true); }, onend: () => done(true), onerror: () => done(false) };
       this.utterance = job;
       this.sound.setSpeaking?.(true);
-      this.recitation ||= new ns.RecitationAudio(() => this.sound.enabled);
-      const r = this.recitation;
-      if (!r.el) { r.el = new Audio(); r.el.preload = "auto"; }
+      const r = this.reciter();
+      // The player also carries the first tap's silence and the word before this
+      // one; their late events must not start, end or fail this word.
+      const mine = () => turn === this.speechTurn && String(r.el.src).endsWith(item.audioPath);
       // Fall back to the garden's voice on the SAME job, so callers' hooks hold.
+      // It also reads the next half minute: on a poor connection a child would
+      // otherwise wait for every single word (2027-01-01).
       const fallback = () => {
-        if (settled || turn !== this.speechTurn || started) return;
+        if (settled || turn !== this.speechTurn) return;
         started = true;
+        clearTimeout(late);
+        this._reciterRests = Date.now() + 30000;
+        r.el.onplaying = r.el.onended = r.el.onerror = null;
         try { r.el.pause(); } catch {}
         if (!(this.voice?.play(text, job, () => this.startNativeSpeech(text, job)) || this.startNativeSpeech(text, job))) job.onerror();
       };
-      r.el.onplaying = () => { started = true; job.onstart?.(); };
-      r.el.onended = () => { if (turn === this.speechTurn) job.onend?.(); };
-      r.el.onerror = fallback;
-      // A clip that never starts (blocked, slow network) hands over quickly.
+      // A clip that never starts (blocked, slow network) hands over quickly, and
+      // so does one that starts and then runs dry.
+      let late = 0;
+      // A quick child asks for the next word before this one has come. After a
+      // slow one the garden reads on, or that child would hear no words at all.
+      setTimeout(() => { if (!started && turn === this.speechTurn) this._reciterRests = Date.now() + 30000; }, 800);
       setTimeout(() => { if (!started) fallback(); }, 2500);
+      r.el.onplaying = () => {
+        if (!mine() || settled) return;
+        if (!started) { started = true; job.onstart?.(); }
+        clearTimeout(late);
+        late = setTimeout(fallback, (Number.isFinite(r.el.duration) ? r.el.duration - r.el.currentTime : 3) * 1000 + 1500);
+      };
+      r.el.onended = () => { if (mine()) { clearTimeout(late); job.onend?.(); } };
+      r.el.onerror = () => { if (mine()) fallback(); };
       this.afterNote(turn, () => r.playWord(item.audioPath));
       return job;
     }
@@ -2767,6 +2812,7 @@
           <div class="gu-section lg-panel gu-privacy">
             <h3>Privacy</h3>
             <p class="gu-sub">Progress stays on this device. You can help us learn which activities work by turning on anonymous counts. They start off. When they are on, the garden sends which games are opened, when a letter or word becomes strong, roughly how many days it has been played, and how long the page was open. They go to Plausible, a statistics service in Europe, which also notes the kind of device, the rough area (such as your city) and the site that led here. No names, no answers, no cookies, nothing that identifies your child. While this is off, nothing is sent to it.</p>
+            <p class="gu-sub">Two words of the Quran are read by a reciter. Their sound comes from Quran.com, which is asked for it when a child plays one.</p>
             <button type="button" class="lg-big-btn gu-analytics-toggle" aria-pressed="${!!ns.LettersAnalytics?.enabled()}">Anonymous counts ${ns.LettersAnalytics?.enabled() ? "are on" : "are off"}</button>
           </div>
         </div>`,
