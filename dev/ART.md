@@ -39,6 +39,8 @@ The owner picked this direction from four. One page, one frame, one letter.
 
 **The village street (2027-01-01).** The village is a street the pet walks along (`VillageStreet.js`). The lesson gate stands on the hill behind it and never leaves the screen; it is the biggest thing to tap. What a touch means lives apart, in `StreetWalk.js`. The pet stops beside a door, never in front of it. A building that only peeps in is walked up to before it is entered. Nothing on the way (flowers, puddle, ball) can be missed, lost or won.
 
+**A building per kind of play (2027-01-02).** Nine places: the friends' bench, the birdhouse (listen), the paint pot (draw), the pet's house (clothes, stickers, treasures), the sun (today's practice), the jigsaw house (look and think), the house of books (books, Quran words, surahs), the letter blocks (words) and the garden. Every game lives in one of them, listed in `GamePlaces.js`. Inside, the building stands on top and at most six framed pictures show without scrolling; more are a page turn away. Near twins share one frame, drawn as two cards, and take turns. A place with nothing to do in it yet isn't on the street; when it opens it is shown once, and any touch ends the showing. No locks, no grey doors.
+
 ## 1. North star
 - Visual foundation: **Toca Life World**. Owner direction also requests **Animal Crossing** cues: welcoming places, tactile materials, purposeful props and gentle environmental responses. Preserve Letter Garden’s existing cast and native paper-diorama style.
 - One-sentence look: *warm storybook paper diorama where the cast carries all the

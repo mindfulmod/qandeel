@@ -146,12 +146,12 @@ async function live(browser, who, { days = 28, minutes = 8, url = "http://localh
     const morning = await saved();
     if (kept) for (const k of Object.keys(kept)) if (!(k in morning)) lost.push(k); else if (morning[k] !== kept[k]) changed.push(k);
     await page.clock.pauseAt(opens + 60000);
-    const taps = [], did = [], asked = [], tasks = ["journey", "daily", "walk", "album", "practice", "practice", "practice"];
+    const taps = [], did = [], asked = [], tasks = ["journey", "daily", "garden", "pet", "friends", "listen", "draw", "puzzle", "books", "words"];
     const dead = {};
     let touched = "", over = false, waited = 0, since = 0, clock = 0, task = tasks.shift(), where = "", stuck = 0, worst = 0, busy = false, worstAt = "";
     const pass = async (ms) => { clock += ms; await page.clock.runFor(ms); };
     while (clock < minutes * 60000 * (child.leaves ? 1 : 1.6)) {
-      const { log, name, tap, same } = await page.evaluate(look, { task, bored: task === "practice" && clock - since > 120000 || task === "album" && clock - since > 30000 });
+      const { log, name, tap, same } = await page.evaluate(look, { task, bored: !["journey", "daily", "pet"].includes(task) && clock - since > 120000 || task === "pet" && clock - since > 30000 });
       if (process.env.TRACE) console.log(Math.round(clock / 1000), Date.now() % 1e6, task, name, tap?.why, tap?.cls, log.map((e) => e.kind + (e.id || e.toy || '')).join());
       // A touch on an activity that changed nothing and said nothing is a dead tap.
       if (touched && same && !log.length) { taps.push("dead"); const at = `${where || name}: ${touched}`; dead[at] = (dead[at] || 0) + 1; }

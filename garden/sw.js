@@ -5,7 +5,7 @@
 //   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v465-letter-garden-parents-hear";
+const VERSION = "qandeel-garden-miftah-v468-letter-garden-parents-hear";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -94,8 +94,6 @@ const SHELL = [
   "src/letters/StoryGarden.js",
   "src/letters/TogetherPlayArt.js",
   "src/letters/ToyBoxGames.js",
-  "src/letters/ToyChest.js",
-  "src/letters/ToyChestArt.js",
   "src/letters/ToyStudioArt.js",
   "src/letters/VillageArt.js",
   "src/letters/StoryKit.js",
@@ -106,6 +104,7 @@ const SHELL = [
   "src/letters/StreetEid.js",
   "src/letters/StickerBook.js",
   "src/letters/VillageStreet.js",
+  "src/letters/GamePlaces.js",
   "src/letters/MapLand.js",
   "src/letters/GameScenes.js",
   "src/letters/VowelGames.js",
@@ -158,7 +157,7 @@ const SHELL = [
   "styles/letters-sticker-cleanup.css",
   "styles/letters-studio-play.css",
   "styles/letters-together-play.css",
-  "styles/letters-toy-chest.css",
+  "styles/letters-places.css",
   "styles/letters-toy-scenes.css",
   "styles/letters-toy-studio.css",
   "styles/letters-toybox.css",

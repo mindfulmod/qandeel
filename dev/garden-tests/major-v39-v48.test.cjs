@@ -53,9 +53,8 @@ test("v40 Game quality: replay buttons always do something, Busy Market never st
 });
 
 test("v41 Polish: still hints, centred lone tiles, gentle round fades, a buzz on right answers", () => {
-  const css = read("styles/letters-friends.css") + read("styles/letters-toy-chest.css");
+  const css = read("styles/letters-friends.css") + read("styles/letters-places.css");
   assert.match(css, /:is\(\.ff, \.bk, \.pz, \.vh, \.ws, \.wd, \.sh, \.tb\) \.is-hint \{ box-shadow: 0 0 0 5px #f3c955/, "a hint shows even with motion reduced");
-  assert.match(css, /\.tc-toys\s*\{[^}]*display:\s*flex;[^}]*justify-content:\s*center;/, "a small family row stays centred when it has one toy");
   assert.match(css, /:where\(\.lg-app :is\(\.ff, \.bk, \.pz, \.vh, \.ws, \.wd, \.sh, \.tb\) > \*\) \{ animation: lg-round-in var\(--lg-t-quick\) ease-out backwards; \}/, "zero-specificity, opacity-only fade");
   assert.match(css, /@keyframes lg-round-in \{ from \{ opacity: 0; \} to \{ opacity: 1; \} \}/);
   assert.match(game, /correct:\(\)=>this\.sound\.play\('correct'\),/, "a right answer is felt through the correct cue's haptic");
@@ -110,7 +109,7 @@ test("v48 World integration: the toys are on the journey, the walk, the garden a
   assert.match(game, /\.\.\.\(ns\.ToyBoxGames\?\.KINDS\|\|\[\]\).*?\]\.includes\(kind\)\)return back\?\.\(\);/);
   assert.match(game, /ns\.ToyBoxGames\?\.KINDS\?\.includes\(kind\)(\|\|ns\.LookGames\?\.KINDS\?\.includes\(kind\))?\?`toy-\$\{kind\.toLowerCase\(\)\}`/);
   for (const k of KINDS) {
-    assert.match(game, new RegExp(`${k}:'`), `${k} has a tile label`);
+    assert.match(source("GamePlaces.js"), new RegExp(`${k}: "`), `${k} has a tile label`);
     assert.match(source("LettersGardenArt.js"), new RegExp(`kind==='${k}'`), `${k} has tile art`);
   }
   assert.match(source("LettersState.js"), /\|FriendPairs\|DotNests\|FriendJigsaw\|BathTime\|LetterFishing\|ColourFriend[|)]/);
