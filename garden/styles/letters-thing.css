@@ -1,0 +1,28 @@
+/* Thing to letter (v456, 2027-01-02): see src/letters/ThingToLetter.js. */
+.lg-app .tt-show { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; transition: opacity var(--lg-t-enter) ease; }
+.lg-app .tt-show > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.lg-app .tt-pic { overflow: visible; }
+.tt-pic .tt-thing, .tt-pic .tt-friend { transform-box: view-box; transform-origin: 50% 48%; transition: opacity var(--lg-t-enter) ease, transform var(--lg-t-arrive) var(--lg-spring); }
+.tt-show[data-step="thing"] .tt-thing { animation: tt-in var(--lg-t-arrive) var(--lg-spring) both; }
+.tt-show[data-step="thing"] .tt-friend { opacity: 0; transform: scale(.7); }
+.tt-show:not([data-step="thing"]) .tt-thing { opacity: 0; transform: scale(.62) rotate(-8deg); }
+/* The last step: only the letter-shaped body stays, and it fades as the same
+   shape is written underneath. */
+.lg-app .tt-show[data-step="letter"] { opacity: 0; pointer-events: none; }
+.tt-show[data-step="letter"] .lf-dress { opacity: 0; }
+@keyframes tt-in { from { opacity: 0; transform: translateY(26px) scale(.5); } to { opacity: 1; transform: none; } }
+/* The sign is already there: the letter is written on it, it does not pop in. */
+.lg-app .meet-card.is-born.is-told { animation: none; }
+/* The small button keeps the real thing. */
+.lg-app.lg-app.lg-app .lg-meet .meet-friend.is-thing { padding: 5%; }
+/* The Letter Friends book: the real thing shows while its name is said. */
+.lg-app .fb-book .fb-character .fb-thing { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transform: scale(.7); transition: opacity var(--lg-t-enter) ease, transform var(--lg-t-arrive) var(--lg-spring); }
+.lg-app .fb-book .fb-character .fb-thing svg { width: 86%; height: 86%; max-width: 280px; }
+.lg-app .fb-book .fb-character .lf { transition: opacity var(--lg-t-enter) ease; }
+.lg-app .fb-book .fb-character.is-thing .fb-thing { opacity: 1; transform: none; }
+.lg-app .fb-book .fb-character.is-thing .lf { opacity: 0; }
+.tt-show.is-still, .tt-show.is-still *, .lg-reduce-motion .fb-thing, .lg-reduce-motion .fb-character .lf { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tt-show, .tt-show *, .lg-app .fb-book .fb-character .fb-thing, .lg-app .fb-book .fb-character .lf { transition: none !important; animation: none !important; } }
+/* A friend's hidden plain letter spills past its button and took the taps of
+   the friend above it on the alphabet page. */
+.lf .lf-type { pointer-events: none; }

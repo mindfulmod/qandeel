@@ -4374,10 +4374,27 @@
       };
       // The reveal moment all three variants funnel into.
       let revealed = isReplay;
+      const thing = !parts && ns.ThingToLetter?.has(card.display) ? ns.ThingToLetter : null;
+      const tellThing = (then) => {
+        const host = el.querySelector(".meet-display");
+        if (host.querySelector(".tt-show")) return;
+        this.stopSpeech();
+        thing.play({
+          host, char: card.display, still: this.prefersReducedMotion(), quiet: !this.sound.enabled, then,
+          sfx: (name) => this.sound.play(name), say: (item, done) => this.say(item, done),
+        });
+      };
       const reveal = () => {
         if (!el.isConnected || revealed) return;
         revealed = true;
+        // A plain letter with a friend is told first: the real thing says its
+        // name, turns into its friend, and the friend becomes the letter.
+        if (thing) return tellThing(born);
+        born();
+      };
+      const born = () => {
         cardEl.hidden = false;
+        if (thing) cardEl.classList.add("is-told");
         cardEl.classList.add("is-born");
         el.querySelector(".meet-hear").hidden = false;
         // A letter joined with its mark is written first, then it speaks: the
@@ -4389,17 +4406,31 @@
           // A child who already tapped it has heard it.
           setTimeout(() => { if (el.isConnected && turn === this.speechTurn) sayWithMe(); }, ink * 1000 + 250);
         }
-        friendArrives(2300);
+        friendArrives(thing ? 1500 : 2300);
         // One thing at a time: hear the letter, meet its friend, and only then
         // the way forward. The arrow used to arrive first and ask to be pressed.
         const hasFriend = !!ns.LetterFriends?.FRIENDS?.[card.display];
-        setTimeout(() => { const next = el.querySelector(".meet-next"); if (el.isConnected && next) { next.hidden = false; next.classList.add("is-arriving"); } }, hasFriend ? 4300 : 2400);
+        setTimeout(() => { const next = el.querySelector(".meet-next"); if (el.isConnected && next) { next.hidden = false; next.classList.add("is-arriving"); } }, hasFriend && !thing ? 4300 : 2400);
       };
       // Letter Friends (v26): after the letter speaks, its friend arrives —
       // wearing the letter as its body — calls once and says its name.
       // v57: on a replayed chapter (no reveal step) the friend still comes.
       const friendArrives = (delay) => {
         const F = ns.LetterFriends, char = card.display;
+        // Told by its real thing, the letter keeps that thing beside it. A tap
+        // tells the story again; a replayed chapter's thing only says hello.
+        if (thing) return void setTimeout(() => {
+          if (!el.isConnected || el.querySelector(".meet-friend")) return;
+          el.querySelector(".meet-display").insertAdjacentHTML("beforeend", `<button type="button" class="meet-friend is-thing" aria-label="${F.get(char).en}">${thing.art(char, 104)}</button>`);
+          el.querySelector(".meet-friend").addEventListener("click", () => {
+            if (!el.isConnected) return;
+            cardEl.classList.remove("is-born", "is-your-turn");
+            tellThing(() => { cardEl.classList.add("is-born", "is-told"); speakCard(); });
+          });
+          if (!isReplay) return;
+          this.sound.play(F.get(char).call);
+          if (thing.name(char)) setTimeout(() => el.isConnected && !el.querySelector(".tt-show") && this.say(thing.name(char)), 520);
+        }, delay);
         if (F?.FRIENDS?.[char] && typeof el.querySelector(".meet-display")?.insertAdjacentHTML === "function") setTimeout(() => {
           if (!el.isConnected || el.querySelector(".meet-friend")) return;
           el.querySelector(".meet-display").insertAdjacentHTML("beforeend", `<button type="button" class="meet-friend" aria-label="${F.get(char).en}">${F.art(char, { size: 104, mode: "plain" })}</button>`);
