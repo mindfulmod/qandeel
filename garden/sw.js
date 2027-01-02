@@ -5,7 +5,7 @@
 //   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v471-letter-garden-thirsty-flowers";
+const VERSION = "qandeel-garden-miftah-v472-letter-garden-dot-puzzle";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
@@ -112,6 +112,7 @@ const SHELL = [
   "src/letters/WaterGarden.js",
   "src/letters/WaterPlayArt.js",
   "src/letters/WateringCan.js",
+  "src/letters/DotPuzzle.js",
   "src/letters/WatersideArt.js",
   "src/letters/WordGames.js",
   "src/letters/WordTree.js",
@@ -166,6 +167,7 @@ const SHELL = [
   "styles/letters-water-play.css",
   "styles/letters-water.css",
   "styles/letters-watering-can.css",
+  "styles/letters-dot-puzzle.css",
   "styles/letters-waterside.css",
   "styles/letters-word-wardrobe.css",
   "styles/letters-workshop-shadow.css",
