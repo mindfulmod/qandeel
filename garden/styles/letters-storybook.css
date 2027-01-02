@@ -168,6 +168,22 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 /* Tool rows are paper, never another colour of tray. */
 .lg-app.lg-app.lg-app .practice-stage :is(.tb-crayons, .drawing-palette, .practice-tools, .cf-pages, .tb-catch-tray, .tb-bath-tools, .pz-slots, .lk-row, .lk-road, .bk-bag, .balloon-modes) { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); box-shadow: 0 4px 0 #a89478; }
 
+/* ---------- one set: answers and picture cards all stand in the wooden frame (2027-01-02) ---------- */
+.lg-app.lg-app.lg-app .practice-stage .lk-spot .lk-row { width: min(100%, calc(var(--n, 2) * 168px)); gap: 28px; padding: 12px; background: none; border: 0; box-shadow: none; }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone, .ea-choice, .tb-pair-mode, .jp-mode, .tb-nests .tb-letter, .tb-nest:not(.is-home)) { background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: var(--sb-frame-s); }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone, .ea-choice, .tb-pair-mode, .jp-mode, .tb-nest:not(.is-home)):active { box-shadow: var(--sb-frame-down); }
+.lg-app.lg-app.lg-app .practice-stage .lk-stone { aspect-ratio: 1; }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone.is-found, .tb-nest.is-home) { background: var(--sb-paper); border: 2.4px solid var(--sb-ink); border-radius: 18px; box-shadow: 0 0 0 5px #7fce54, 0 0 0 8px var(--sb-ink), 0 5px 0 8px var(--sb-ink); }
+.lg-app.lg-app.lg-app .practice-stage :is(.lk-stone-art, .ea-choice-shell) { display: none; }
+.lg-app.lg-app.lg-app .practice-stage .tb-nests .tb-nest-row { gap: 26px; padding-inline: 8px; }
+.lg-app.lg-app.lg-app .practice-stage .tb-nest.is-near { background: #ffe49a; }
+.lg-app.lg-app.lg-app .practice-stage .lk-road { padding: 10px; background: #ccfbef; border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .practice-stage :is(.tb-pair-modes, .jp-modes) { gap: 30px; padding-inline: 10px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choice-pod { gap: 15px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices:has(> .ea-choice-pod:nth-child(3)) { column-gap: 26px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices:has(> .ea-choice-pod:nth-child(3)) .ea-choice { width: 100%; max-width: 132px; }
+.lg-app.lg-app.lg-app .practice-stage .ea-choices { width: calc(100% - 24px); }
+
 /* ---------- meeting a letter: one letter, its friend, then onwards ---------- */
 .lg-app.lg-app.lg-app .lg-meet .lesson-furniture { display: none; }
 .lg-app.lg-app.lg-app .lg-meet .meet-stage { flex: 1 1 0; width: min(680px, 100%); margin: 0 auto; padding: 8px 0 18px; gap: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -204,6 +220,10 @@ body:has(.lg-play, .lg-meet) .lg-ambient, .lg-app.lg-app.lg-app .lg-weather { di
 .lg-app.lg-app.lg-app .lg-meet .meet-display .meet-make { position: relative; inset: auto; width: 100%; gap: 14px; }
 .lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece { flex: 0 1 46%; }
 .lg-app.lg-app.lg-app .lg-meet .meet-display .meet-piece .art-blob { width: 100%; }
+
+/* The stamp studio's rows are paper too, like every other tool row. */
+.lg-app.lg-app.lg-app .studio :is(.studio-inks, .studio-tray) { background: var(--sb-cream); border: 2.4px solid var(--sb-ink); border-radius: 20px; box-shadow: none; }
+.lg-app.lg-app.lg-app .studio-tools :is(.studio-undo, .studio-hang):disabled { background: var(--sb-cream); }
 
 /* ---------- menus: the same framed cards on the same hills ---------- */
 body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.lg-home, .lg-village) > :is(.lg-year, .lg-season) { display: none; }
@@ -336,6 +356,8 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .practice-stage > :is(.vh, .wd, .ws, .ea) :is(.wd-pieces, .wd-cards, .vh-shelf, .pz-board) { padding-block: 8px 12px; }
   .lg-app.lg-app.lg-app .practice-stage > .ws-gap .ws-easel { width: min(100%, 30vh); margin-inline: auto; }
   .lg-app.lg-app.lg-app .practice-stage > .sh-lantern .sh-night.is-tall { width: min(100%, calc((100dvh - 326px) * .75)); }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio { gap: 8px; }
+  .lg-app.lg-app.lg-app .practice-stage > .tb-colour.is-studio .ts-easel { width: min(100%, 25vh); }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum { padding-block: 2px; gap: 6px; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-drum-btn { width: 23vh; }
   .lg-app.lg-app.lg-app .practice-stage > .ea-drum .ea-prompt-prop { height: 22vh; }
@@ -361,3 +383,113 @@ body:not(.lg-village-screen) .lg-ambient, .lg-app.lg-app.lg-app .lg-screen:not(.
   .lg-app.lg-app.lg-app .lg-play .play-bubble.is-listening-only:not([hidden]) { min-width: 0; width: 92px; }
   .lg-app.lg-app.lg-app .lg-play .play-prompt:has(.learning-help:not([hidden])) { gap: 10px; }
 }
+
+/* ---------- the journey path is the village's paved path (MapLand.js) ---------- */
+.lg-app.lg-app.lg-app .map-trail > path:nth-of-type(1) { stroke: #c9bda4; stroke-width: 40px; }
+.lg-app.lg-app.lg-app .map-trail > path:nth-of-type(2) { stroke: #e5dcc8; stroke-width: 34px; opacity: 1; }
+.lg-app.lg-app.lg-app .map-trail > path:nth-of-type(3) { stroke: #fffaf0; stroke-width: 24px; stroke-linecap: butt; stroke-dasharray: 17 6; }
+
+/* ---------- the friends' garden: a framed meadow, a wooden gate-line, one lawn ---------- */
+.lg-app.lg-app .lg-friends-garden .sg-meadow { border: 4px solid #4a3620; border-radius: 28px; overflow: hidden; box-shadow: none; }
+.lg-app.lg-app .lg-friends-garden .sg-fence { width: calc(100% - 44px); height: 44px; margin-bottom: -24px; z-index: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='44' viewBox='0 0 26 44'%3E%3Cpath d='M-2 17H28M-2 31H28' stroke='%234a3620' stroke-width='11'/%3E%3Cpath d='M-2 17H28M-2 31H28' stroke='%23f3c955' stroke-width='5'/%3E%3Crect x='5' y='3' width='16' height='42' rx='8' fill='%23fffaf0' stroke='%234a3620' stroke-width='3'/%3E%3Cpath d='M16.500 11V38' stroke='%23e5dcc8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") 50% 0 / 26px 44px repeat-x; }
+.lg-app.lg-app .lg-friends-garden .sg-plots { background: #b7e779 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='190' viewBox='0 0 170 190'%3E%3Cg fill='none' stroke='%237fce54' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M22 40q0-9-5-12M30 40q0-12 2-16M38 40q0-8 5-11M112 132q0-9-5-12M120 132q0-12 2-16M128 132q0-8 5-11'/%3E%3C/g%3E%3Cg fill='%23fffaf0' stroke='%23c9bda4' stroke-width='1.6'%3E%3Ccircle cx='140' cy='26' r='4'/%3E%3Ccircle cx='147' cy='31' r='4'/%3E%3Ccircle cx='144' cy='39' r='4'/%3E%3Ccircle cx='136' cy='39' r='4'/%3E%3Ccircle cx='133' cy='31' r='4'/%3E%3C/g%3E%3Ccircle cx='140' cy='33' r='3.500' fill='%23f3c955'/%3E%3C/svg%3E"); box-shadow: 0 0 0 4px #4a3620; border-radius: 26px; }
+.lg-app.lg-app[data-garden-phase="night"] .lg-friends-garden .sg-plots { background-color: #7fce54; }
+
+.lg-app.lg-app .lg-friends-garden .sg-plots { z-index: 1; }
+.lg-app.lg-app .lg-friends-garden .sg-plot.is-home > svg.lf { translate: 0 11px; }
+
+/* Big pictures hang in the same frame: sticker scenes, the star sky, the friends' garden. */
+.lg-app.lg-app.lg-app .ss-board { width: calc(100% - 20px); margin-top: 8px; border: 2.4px solid var(--sb-ink); border-radius: 22px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .ss-scene-tab:not(.is-on) { border-color: var(--sb-ink); }
+.lg-app.lg-app.lg-app .star-chart { border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+.lg-app.lg-app.lg-app .lg-friends-garden :is(.sg-meadow, .sg-plots) { border: 2.4px solid var(--sb-ink); border-radius: 26px; box-shadow: var(--sb-frame); }
+
+/* ---------- dots and nests: no gap between the tree and its nests ---------- */
+.lg-app.lg-app .tb-nests .tb-branch { overflow: visible; }
+
+/* ---------- letter delivery: the pet stands beside the planter, bigger packets ---------- */
+@media (orientation: portrait) {
+  .lg-app.lg-app .lg-play[data-activity=delivery] .delivery-destination { width: min(74%, 470px); }
+  .lg-app.lg-app .lg-play[data-activity=delivery] .delivery-pet { width: 27%; left: 0; }
+}
+@media (orientation: portrait) and (min-height: 700px) {
+  .lg-app.lg-app .lg-play[data-activity=delivery] .delivery-packets { min-height: 168px; }
+  .lg-app.lg-app .lg-play[data-activity=delivery] .delivery-packet { width: clamp(128px, 34vw, 190px); height: clamp(140px, 37vw, 206px); }
+}
+
+/* ---------- sound lab: made sounds stand on a wooden shelf ---------- */
+.lg-app.lg-app .lab-workshop .lab-strip { border: 0; border-radius: 0; padding-bottom: 12px; background: linear-gradient(#4a3620 0 3px, #f3c955 3px 5px, #c69434 5px 9px, #4a3620 9px) 50% 100% / 100% 12px no-repeat; }
+.lg-app.lg-app .lab-workshop .lab-history-slot { width: 40px; height: 34px; border: 3px solid #c9bda4; background: #fffaf0; opacity: 1; }
+.lg-app.lg-app .lab-workshop .lab-mix:disabled { background: #fffaf0; }
+
+/* ---------- water garden: use the phone's full width ---------- */
+@media (orientation: portrait) {
+  .lg-app.lg-app .water-play { padding-inline: 20px; }
+  .lg-app.lg-app .water-play .water-garden { width: min(calc(calc(100 * var(--cqw)) - 44px), calc((calc(100 * var(--cqh)) - 146px) * 1.125), 620px); }
+}
+
+/* ---------- things that stand on the ground get ground ---------- */
+.lg-app.lg-app .lg-play[data-activity=delivery] .delivery-scene { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 90' preserveAspectRatio='none'%3E%3Cpath d='M4 60Q20 16 110 14Q220 4 300 18Q352 28 356 58Q350 84 190 86Q14 86 4 60Z' fill='%237fce54'/%3E%3Cpath d='M12 56Q34 24 116 20Q222 12 296 24Q344 32 348 54Q330 70 190 72Q36 72 12 56Z' fill='%23b7e779'/%3E%3C/svg%3E") 50% 96% / 104% 32% no-repeat; }
+.lg-app.lg-app .tb-nests .tb-branch { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 90' preserveAspectRatio='none'%3E%3Cpath d='M4 60Q20 16 110 14Q220 4 300 18Q352 28 356 58Q350 84 190 86Q14 86 4 60Z' fill='%237fce54'/%3E%3Cpath d='M12 56Q34 24 116 20Q222 12 296 24Q344 32 348 54Q330 70 190 72Q36 72 12 56Z' fill='%23b7e779'/%3E%3C/svg%3E") 50% 108% / 104% 26% no-repeat; }
+.lg-app.lg-app .lg-friends-garden .sg-meadow::before { top: auto; bottom: 0; height: 100%; opacity: 1; background: radial-gradient(ellipse at 50% 100%, #7fce54 0 70%, transparent 71%) -10% 62% / 58% 34px no-repeat, radial-gradient(ellipse at 50% 100%, #7fce54 0 70%, transparent 71%) 105% 60% / 70% 28px no-repeat, linear-gradient(#b7e779, #b7e779) 0 100% / 100% 50% no-repeat; }
+.lg-app.lg-app[data-garden-phase="night"] .lg-friends-garden .sg-meadow::before { background: radial-gradient(ellipse at 50% 100%, #2f5c46 0 70%, transparent 71%) -10% 62% / 58% 34px no-repeat, radial-gradient(ellipse at 50% 100%, #2f5c46 0 70%, transparent 71%) 105% 60% / 70% 28px no-repeat, linear-gradient(#4e9677, #4e9677) 0 100% / 100% 50% no-repeat; }
+
+/* The pet's colours are flat paint, the very colour the pet turns. */
+.lg-app.lg-app.lg-app .hatch-hue { background: hsl(var(--h) 72% 62%); box-shadow: 0 4px 0 var(--sb-ink); }
+.lg-app.lg-app.lg-app .hatch-hue::before { display: none; }
+.lg-app.lg-app.lg-app .hatch-hue:active { box-shadow: 0 1px 0 var(--sb-ink); }
+
+/* ---------- the village answers the finger at once ---------- */
+.lg-app.lg-app .vg-spot .vg-spot-in { transition: translate var(--lg-t-quick) var(--lg-spring); }
+.lg-app.lg-app .vg-spot:active .vg-spot-in { translate: 0 5px; transition: translate var(--lg-t-tick) var(--lg-out); }
+@media (prefers-reduced-motion: reduce) { .lg-app.lg-app .vg-spot .vg-spot-in { transition: none; } .lg-app.lg-app .vg-spot:active .vg-spot-in { translate: none; opacity: .85; } }
+.lg-app.lg-app.lg-reduce-motion .vg-spot .vg-spot-in { transition: none; }
+.lg-app.lg-app.lg-reduce-motion .vg-spot:active .vg-spot-in { translate: none; opacity: .85; }
+
+/* Safari rings anything a finger has pressed; only a keyboard needs the ring,
+   which letters-toybox.css draws with a stronger rule. */
+.lg-app .trace-guided:focus { outline: none; }
+
+/* ---------- the grown-ups' corner (2026-12-31) ----------
+   Settings were orange slabs of six different widths that ran over the notes.
+   One row each now: the name on the left, a switch on the right. The orange
+   button stays for the one thing to start, reading together. */
+.lg-app.lg-app .gu-head { position: relative; }
+.lg-app.lg-app .gu-head h2, .lg-app.lg-app .gu-head > p:not(.gu-save-notice) { padding-right: 84px; }
+.lg-app.lg-app .gu-head-pet { position: absolute; top: 10px; right: 14px; width: 76px; }
+.lg-app.lg-app .gu-head-pet > * { display: block; width: 76px; height: auto; }
+.lg-app.lg-app .gu-stat-row { align-items: stretch; margin-top: 16px; }
+.lg-app.lg-app .gu-stat { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 68px; padding: 8px 2px; border: 2px solid #c9bda4; border-radius: 16px; background: var(--sb-paper); text-align: center; line-height: 1.15; }
+.lg-app.lg-app .gu-stat b { line-height: 1.1; }
+.lg-app.lg-app .gu-stat:nth-child(2) { border-color: #7fce54; }
+.lg-app.lg-app .gu-stat:nth-child(3) { border-color: #f3c955; }
+.lg-app.lg-app .gu-stat:nth-child(4) { border-color: #ee806f; }
+.lg-app.lg-app .gu-stat.gu-stamps-link { border: 2px solid var(--sb-ink); box-shadow: 0 3px 0 var(--sb-ink); }
+.lg-app.lg-app .gu-ar { display: block; line-height: 1.5; transform: translateY(-5px); }
+.lg-app.lg-app .lg-grownup .lg-big-btn { font: 700 1rem/1.25 Inter, ui-rounded, system-ui, sans-serif; }
+.lg-app.lg-app .gu-read-start { width: 100%; min-height: 60px; }
+/* This page is for reading: text a tired parent can read, and no line that runs
+   the whole width of a tablet. */
+.lg-app.lg-app .gu-scroll > * { box-sizing: border-box; width: 100%; max-width: 760px; margin-inline: auto; flex-shrink: 0; }
+.lg-app.lg-app .gu-section .gu-sub { font-size: 1rem; line-height: 1.4; }
+.lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed] { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-width: 0; min-height: 56px; height: auto; margin: 0; padding: 8px 2px; border: 0; border-top: 2px solid #e5dcc8; border-radius: 0; background: none; box-shadow: none; color: var(--sb-ink); text-align: left; }
+.lg-app.lg-app.lg-app .gu-section h3 + .lg-big-btn[aria-pressed] { border-top: 0; }
+.lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]::before { display: none; }
+.lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]::after { content: ""; position: static; display: block; flex: 0 0 58px; width: 58px; height: 34px; box-sizing: border-box; border: 3px solid var(--sb-ink); border-radius: 17px; opacity: 1; transform: none; background: radial-gradient(circle at 14px 50%, var(--sb-paper) 9px, var(--sb-ink) 9.6px 11.6px, transparent 12.2px) #c9bda4; }
+.lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed="true"]::after { background: radial-gradient(circle at 38px 50%, var(--sb-paper) 9px, var(--sb-ink) 9.6px 11.6px, transparent 12.2px) #7fce54; }
+/* The seasons row picks one of two; it is not on or off. */
+.lg-app.lg-app.lg-app .gu-section .gu-hemisphere-toggle[aria-pressed]::after { content: "\21C4"; display: grid; place-items: center; background: var(--sb-paper); font-size: 20px; line-height: 1; }
+.lg-app.lg-app.lg-app .gu-section .lg-big-btn[aria-pressed]:active { transform: none; background: #e5dcc8; }
+.lg-app.lg-app .gu-row-note { margin: -2px 72px 12px 2px; }
+.lg-app.lg-app .gu-family-pet, .lg-app.lg-app .gu-family-add { width: 96px; height: 104px; box-sizing: border-box; justify-content: center; }
+
+/* The loading seeds read as seeds, and the who-is-playing pets fill their card. */
+.lg-app.lg-app .loading-seeds i { width: 14px; height: 14px; border: 2.4px solid var(--sb-ink); background: #f3c955; }
+.lg-app.lg-app .who-pet > .art-pet { transform: scale(1.22); }
+.lg-app.lg-app .studio-canvas { clip-path: inset(0 round 12px); }
+/* A letter's breathing friend stays inside its own circle. In Safari it cut
+   the tip off the tail of jeem behind it, on most first showings. */
+.lg-app.lg-app .meet-friend { contain: paint; }
+
+/* ---------- the last row of treasures keeps off the shelf's edge ---------- */
+.lg-app.lg-app .lg-finds .finds-shelf { padding-bottom: 14px; }

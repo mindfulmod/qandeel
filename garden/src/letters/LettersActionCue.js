@@ -96,7 +96,7 @@
       return true;
     };
     const replay = () => show();
-    if (control) { control.hidden = false; control.addEventListener('click', replay); }
+    if (control) { control.hidden = false; control.dataset.seat = 'true'; control.addEventListener('click', replay); }
     document.addEventListener('pointerdown', stop, true);
     document.addEventListener('keydown', stop, true);
     window.addEventListener('resize', stop);

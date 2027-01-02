@@ -6,16 +6,72 @@
    - `translate` and `scale` are used here on purpose: pieces that are dragged
      or fall own `transform`, and must keep it. */
 
-/* ---------- a page opens: guide first, then the board ---------- */
+/* ---------- a page opens: guide first, then the board ----------
+   The top buttons are the same on every page, so they stay put. The whole
+   screen used to fade in from an empty sky, which read as a blink. */
+.lg-app.lg-app .lg-screen { animation: none; }
+:where(.lg-app .lg-screen:not([data-same]) > :not(.lg-topbar, .lg-year)) { animation: sb-page var(--lg-t-quick) ease-out backwards; }
 @keyframes sb-rise { from { opacity: 0; translate: 0 14px; } }
+@keyframes sb-open { from { opacity: .3; translate: 0 12px; } }
+@keyframes sb-page { from { opacity: .3; } }
 @keyframes sb-place { from { opacity: 0; scale: .9; } }
-.lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs) { animation: sb-rise var(--lg-t-move) var(--lg-out) backwards; }
-.lg-app.lg-app.lg-app :is(.play-stage, .practice-stage, .pet-racks, .tc-cabinet) { animation: sb-rise var(--lg-t-enter) var(--lg-out) 90ms backwards; }
+.lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs) { animation: sb-open var(--lg-t-move) var(--lg-out) backwards; }
+.lg-app.lg-app.lg-app :is(.play-stage, .practice-stage, .pet-racks, .tc-cabinet) { animation: sb-open var(--lg-t-enter) var(--lg-out) 40ms backwards; }
 .lg-app.lg-app.lg-app .practice-garden-choices > * { animation: sb-place var(--lg-t-move) var(--lg-spring) backwards; }
 .lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(2) { animation-delay: 50ms; }
 .lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(3) { animation-delay: 100ms; }
 .lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(4) { animation-delay: 150ms; }
 .lg-app.lg-app.lg-app :is(.practice-garden-choices) > :nth-child(n+5) { animation-delay: 200ms; }
+
+.lg-app.lg-app.lg-app.lg-app .lg-screen[data-same] :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *) { animation: none; }
+
+/* ---------- hatching: the shell stays where the egg was, the pet rises ---------- */
+/* The second tap: the pet comes up behind the broken edge, lifting the top. */
+.lg-app.lg-app .hatch-egg .art-egg { overflow: visible; }
+.lg-app.lg-app .hatch-egg .art-egg-peek { animation: sb-egg-peek var(--lg-t-arrive) var(--lg-spring) backwards; }
+@keyframes sb-egg-peek { from { transform: translateY(26px); } }
+.lg-app.lg-app .hatch-shell-cup { transform: none; translate: -50% 0; animation: none; }
+.lg-app.lg-app .hatch-pet-spot:not(.is-fresh) :is(.hatch-shell-cap, .hatch-shell-flecks, .hatch-pet) { animation: none; }
+.lg-app.lg-app .is-fresh .hatch-pet { transform-origin: 50% 86%; animation: sb-hatch-rise var(--lg-t-beat) var(--lg-spring) backwards; }
+@keyframes sb-hatch-rise { from { transform: translateY(-45px) scale(.683); } }
+.lg-app.lg-app .is-fresh .hatch-shell-cap { animation: sb-cap-off 1.8s linear both; }
+@keyframes sb-cap-off {
+  0% { transform: translate(-114px, -156px) rotate(32deg) scale(1.58); animation-timing-function: var(--lg-out); }
+  28% { transform: translate(-122px, -184px) rotate(6deg) scale(1.5); }
+  50% { transform: translate(-120px, -180px) rotate(14deg) scale(1.5); animation-timing-function: ease-out; }
+  66% { transform: translate(-48px, -206px) rotate(50deg) scale(1.2); animation-timing-function: ease-in; }
+  84% { transform: none; animation-timing-function: ease-out; }
+  92% { transform: translate(5px, -12px) rotate(8deg); animation-timing-function: ease-in; }
+  100% { transform: none; }
+}
+.lg-app.lg-app .is-fresh .hatch-shell-flecks { animation: attention-arrive var(--lg-t-move) var(--lg-t-quick) both; }
+/* The nest waits where the egg was, then makes room for the colours. */
+.lg-app.lg-app .hatch-stage:has(.is-fresh) .hatch-hero { --sb-from: 0 91px; animation: sb-make-room var(--lg-t-arrive) var(--lg-in-out) 1.1s backwards; }
+@keyframes sb-make-room { from { translate: var(--sb-from); } }
+@media (min-width: 700px) and (min-height: 620px) { .lg-app.lg-app .hatch-stage:has(.is-fresh) .hatch-hero { --sb-from: 0 70px; } }
+@media (orientation: landscape) and (max-height: 500px) { .lg-app.lg-app .hatch-stage:has(.is-fresh) .hatch-hero { --sb-from: 162px 0; } }
+.lg-app.lg-app .hatch-stage:has(.is-fresh) .hatch-hues { animation: sb-rise var(--lg-t-enter) var(--lg-out) 1.5s backwards; }
+.lg-app.lg-app .hatch-stage:has(.is-fresh) .hatch-go { animation: sb-rise var(--lg-t-enter) var(--lg-out) 1.7s backwards; }
+.lg-app.lg-app .lg-hatch:has(.hatch-pet) > * { animation: none; }
+
+/* ---------- a right answer: one hop ----------
+   The pet's own cheer is the hop. This older one played on top of it and
+   again each time the face changed, so the pet jumped three times over the
+   letter's name. */
+.lg-app.lg-app .play-pet.is-hop [data-rig="root"] > .art-pet-body { animation: none; }
+
+/* ---------- nothing around the letter moves by itself ----------
+   When the help hand leaves, its seat stays, so the pet and the letter do not
+   slide sideways. The "look closely" strip opens in the gap above the board
+   instead of pushing the board down under the child's finger. */
+.lg-app.lg-app.lg-app .lg-play .lg-action-help[hidden][data-seat] { display: block !important; visibility: hidden; flex: 0 0 auto; width: 52px; height: 56px; padding: 0; }
+@media (orientation: portrait) and (min-width: 700px) { .lg-app.lg-app.lg-app .lg-play .lg-action-help[hidden][data-seat] { width: 68px; height: 72px; } }
+@media (orientation: portrait) and (min-height: 780px) and (max-width: 600px) {
+  .lg-app.lg-app .lg-play > .learning-hint:not([hidden]) { position: relative; z-index: 3; margin-top: -10px; margin-bottom: -44px; }
+}
+
+/* A pond leaf that was not the one fades once, not down, up and down again. */
+.lg-app.lg-app.lg-app .lg-play .pop-bubble.is-no { animation: none; transition: opacity var(--lg-t-quick) var(--lg-out); }
 
 /* ---------- a reward tells its story top to bottom ---------- */
 .lg-app.lg-app.lg-app :is(.party-stage, .stars-stage) > * { animation: sb-rise var(--lg-t-enter) var(--lg-out) backwards; }
@@ -25,7 +81,9 @@
 
 /* ---------- touch: a small press, a soft return ---------- */
 .lg-app.lg-app.lg-app :is(button, [role="button"]) { transition-property: transform, scale, filter, opacity, box-shadow, background-color; }
-.lg-app.lg-app.lg-app :is(button, [role="button"]):not(:disabled):active { scale: .96; }
+/* Not for shapes inside a picture: they would shrink towards the picture's
+   corner, so a pressed village building jumped up and left. */
+.lg-app.lg-app.lg-app :is(button, [role="button"]:not(g)):not(:disabled):active { scale: .96; }
 
 /* ---------- the pet talks when the voice talks ---------- */
 @keyframes sb-talk { from { transform: scaleY(.55); } to { transform: scaleY(1.12); } }
@@ -39,12 +97,12 @@
 
 /* ---------- scenery ---------- */
 @keyframes sb-drift { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
-.lg-app.lg-app.lg-app:not(:has(.lg-play, .lg-meet)) .art-storybook .art-clouds { animation: sb-drift 24s ease-in-out infinite alternate; }
+.lg-app.lg-app.lg-app:not(:has(.lg-play, .lg-meet)) .art-storybook .art-clouds { animation: sb-drift 24s ease-in-out infinite alternate; animation-delay: var(--sb-cloud, 0s); }
 .lg-app.lg-app.lg-app .lg-year .yr-fall:nth-child(n+7) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .art-clouds, .art-mouth > *) { animation: none; }
+  .lg-app.lg-app.lg-app :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .hatch-hero, .hatch-pet, .hatch-shell-cap, .hatch-shell-flecks, .hatch-hues, .hatch-go, .lg-screen > *, .art-clouds, .art-mouth > *) { animation: none; }
   .lg-app.lg-app.lg-app :is(button, [role="button"]):not(:disabled):active { scale: none; }
 }
-.lg-app.lg-app.lg-app.lg-reduce-motion :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .art-clouds, .art-mouth > *) { animation: none; }
+.lg-app.lg-app.lg-app.lg-reduce-motion :is(.play-prompt, .practice-heading, .pet-hero, .tc-families, .album-tabs, .play-stage, .practice-stage, .pet-racks, .tc-cabinet, .practice-garden-choices > *, .party-stage > *, .stars-stage > *, .hatch-hero, .hatch-pet, .hatch-shell-cap, .hatch-shell-flecks, .hatch-hues, .hatch-go, .lg-screen > *, .art-clouds, .art-mouth > *) { animation: none; }
 .lg-app.lg-app.lg-app.lg-reduce-motion :is(button, [role="button"]):not(:disabled):active { scale: none; }

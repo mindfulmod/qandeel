@@ -648,8 +648,8 @@
       this.root.querySelectorAll(".pz-turn").forEach((b) => b.addEventListener("click", () => this.turn(Number(b.dataset.i), token)));
       this.root.querySelector(".pz-same-next")?.addEventListener("click", () => this.continueMatch(token));
       this.ctx.beginRound?.(item(target), "letter-form");
-      if (this.level) this.actionCue = this.ctx.setupActionCue?.({
-        source:this.root.querySelector(".pz-turn"), type:"tap",
+      this.actionCue = this.ctx.setupActionCue?.({
+        source:this.level ? this.root.querySelector(".pz-turn") : this.root.querySelectorAll(".pz-tile")[this.tiles.findIndex((t) => t.right)], type:"tap",
         automatic:this.ctx.firstActionDemo === true && this.round === 0,
       });
     }

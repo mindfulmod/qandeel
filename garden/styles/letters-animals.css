@@ -1,4 +1,4 @@
-.lg-animal{display:inline-block;flex:none;position:relative;vertical-align:middle;max-width:100%;--spring:cubic-bezier(.2,.8,.2,1)}
+.lg-animal{display:inline-block;flex:none;position:relative;vertical-align:middle;max-width:100%;--spring:var(--lg-out)}
 .lg-animal svg{display:block;width:100%;height:100%;overflow:visible}
 
 .lg-animal[data-stage="1"] .rig{transform:scale(.90)}
@@ -9,7 +9,7 @@
 .lg-animal .ear-inner{fill:var(--inner)}
 .lg-animal .foot{fill:var(--accent-dark)}
 .lg-animal .face-patch{fill:var(--overlay)}
-.lg-animal .eye-white{fill:#fffdf7}
+.lg-animal .eye-white{fill:#fffdf7;stroke:#4a3620;stroke-width:6}
 .lg-animal .pupil{fill:#4a3620}
 .lg-animal .eye-shine{fill:#fffdf7}
 .lg-animal .brow{fill:none;stroke:var(--highlight);stroke-width:13;stroke-linecap:round}
@@ -29,15 +29,15 @@
 .lg-animal .accessory{display:block;pointer-events:none}
 .lg-animal .prod-acc{stroke:#4a3620;stroke-width:7;stroke-linejoin:round;stroke-linecap:round}
 .lg-animal .species-head,.lg-animal .species-torso{fill:var(--body)}
-.lg-animal .rabbit-belly{fill:#e5dcc8}
+.lg-animal .rabbit-belly{fill:var(--inner)}
 .lg-animal .rabbit-foot{fill:var(--overlay)}
-.lg-animal .rabbit-tail{stroke:var(--overlay);stroke-width:9}
+.lg-animal .rabbit-tail{stroke:#4a3620}
 .lg-animal .rabbit-paw-pad{fill:var(--inner)}
 .lg-animal .paw-line,.lg-animal .toe-line{fill:none;stroke:var(--highlight);stroke-width:7;stroke-linecap:round}
-.lg-animal .bear-belly{fill:#e5dcc8}
+.lg-animal .bear-belly{fill:var(--inner)}
 .lg-animal .bear-foot{fill:var(--overlay)}
-.lg-animal .bear-paw-pad{fill:#e5dcc8}
-.lg-animal .rabbit-forepaw{fill:var(--overlay)}
+.lg-animal .bear-paw-pad{fill:var(--inner)}
+.lg-animal .rabbit-forepaw{fill:var(--body)}
 .lg-animal .bear-arm{fill:var(--body)}
 .lg-animal .cheek-glow{fill:#ffa798;opacity:.72}
 .lg-animal.pet-rafi .cheek-glow{fill:#ffa06e;opacity:.65}
@@ -70,6 +70,13 @@
 /* Keep the animal's ground aligned with its companion in short screens. */
 
 /* Flat cast with ink contour (ART.md "Flat cast", owner 2026-09-30): solid
-   fills, one warm ink outline on the silhouette, no shading layers. */
-.lg-animal .mammal-brow{fill:none;stroke:var(--overlay);stroke-width:6;stroke-linecap:round}
-.lg-animal .ink{stroke:#4a3620;stroke-width:6;stroke-linejoin:round}
+   fills, one warm ink outline, and the round pet's one shaded side and light. */
+.lg-animal .mammal-brow{fill:none;stroke:#4a3620;stroke-width:7;stroke-linecap:round}
+.lg-animal .ink{stroke:#4a3620;stroke-width:8;stroke-linejoin:round}
+.lg-animal .bird-belly{fill:var(--inner)}
+.lg-animal .belly-mark{stroke:var(--overlay);stroke-width:7;opacity:.5}
+.lg-animal .pet-shade{fill:var(--overlay);opacity:.26}
+.lg-animal .pet-shine,.lg-animal .pet-tuft,.lg-animal .wing-line{fill:none;stroke-linecap:round}
+.lg-animal .pet-shine{stroke:#fffdf7;stroke-width:12;opacity:.6}
+.lg-animal .pet-tuft{stroke:var(--overlay);stroke-width:7;opacity:.6}
+.lg-animal .wing-line{stroke:var(--inner);stroke-width:7;opacity:.7}

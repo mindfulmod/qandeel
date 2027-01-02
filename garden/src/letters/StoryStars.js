@@ -37,7 +37,48 @@
     return true;
   }
 
+  // Painting the same page again (a new colour, another shelf) is not a page
+  // turn, so nothing arrives anew. Clouds carry on from where they were.
+  let lastPage = "";
+  function page(screen) {
+    const root = screen?.parentElement, kind = screen?.className;
+    if (!root?.style?.setProperty || typeof kind !== "string") return;
+    if (kind === lastPage && !/lg-(play|meet|stars|party)$/.test(kind)) screen.dataset.same = "true";
+    lastPage = kind;
+    root.style.setProperty("--sb-cloud", `${-(performance.now() / 1000 % 48).toFixed(1)}s`);
+  }
+
+  // A game that swaps its tray for a button gets shorter, so everything above
+  // used to drop at once. The parts that stay now slide to their new height.
+  function settle(screen) {
+    const stage = screen.querySelector?.(".practice-stage"), still = () => screen.closest?.(".lg-reduce-motion") || globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (!stage || typeof MutationObserver === "undefined") return;
+    let before = new Map(), size = "", queued = false;
+    const read = () => {
+      const now = new Map(), game = [...stage.children].find((c) => c.offsetHeight);
+      for (const part of game?.children || []) {
+        const name = String(part.className?.baseVal ?? part.className).split(" ")[0];
+        if (name && part.offsetHeight && !now.has(name)) now.set(name, { part, top: part.offsetTop + (part.offsetParent === game ? game.offsetTop : 0) });
+      }
+      return now;
+    };
+    const check = () => {
+      queued = false;
+      if (!screen.isConnected) return watch.disconnect();
+      const now = read(), room = `${stage.clientWidth}x${stage.clientHeight}`;
+      if (room === size && !still()) for (const [name, { part, top }] of now) {
+        const by = (before.get(name)?.top ?? top) - top;
+        if (Math.abs(by) > 20 && Math.abs(by) < 120) part.animate?.([{ translate: `0 ${by}px` }, { translate: "0 0" }], { duration: 320, easing: "ease-out" });
+      }
+      before = now; size = room;
+    };
+    const watch = new MutationObserver(() => { if (!queued) { queued = true; queueMicrotask(check); } });
+    watch.observe(stage, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "hidden"] });
+  }
+
   function mount(screen) {
+    page(screen);
+    if (/\blg-play\b/.test(screen?.className)) settle(screen);
     const bar = screen?.querySelector?.(":scope > .lg-topbar");
     if (!bar || !/\blg-(play|meet)\b/.test(screen.className) || typeof MutationObserver === "undefined") return null;
     const row = document.createElement("div");
