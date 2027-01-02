@@ -1224,15 +1224,6 @@ test("v220 the village stepping stones have a crack line and a moss tuft on the 
   assert.deepEqual(off(f), []);
 });
 
-test("v221 the sticker stand's savings row shows only earned stars plus a sprout, never empty slots", () => {
-  const g = read("src/letters/LettersGame.js");
-  assert.match(g, /Array\.from\(\{ length: Math\.min\(5, this\.starBalance\(\)\) \}, \(\) => `<i class="is-on">/);
-  assert.match(g, /this\.starBalance\(\) < 5 \? `<i class="is-grow">/);
-  assert.doesNotMatch(g, /i < this\.starBalance\(\) \? "is-on" : ""/);
-  const c = read("styles/letters-materials.css");
-  assert.match(c, /\.lg-app \.stand-pips i\.is-grow \{ color: #7fce54; \}/);
-});
-
 test("v222 on phones the shore boat steps aside on the meet screen (upright and sideways); tablets keep it", () => {
   const c = read("styles/letters-materials.css");
   assert.match(c, /@media \(orientation: landscape\) and \(max-height: 500px\), \(max-width: 520px\) \{\n  \.lg-app\.lg-boat-chapter:has\(\.lg-meet\) \.garden-shore-boat \{ visibility: hidden; \}/);

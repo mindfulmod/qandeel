@@ -47,7 +47,7 @@ test("v58 A muted game shows the speaker; a new child is shown sooner, and twice
 test("v58 Nothing counts zero at a child: no 0 stars, no 0 friends", () => {
   assert.match(game, /\$\{\(Art\.artIcon\|\|Art\.icon\)\("star", 30\)\}\$\{this\.starBalance\(\) \? `<b>\$\{this\.starBalance\(\)\}<\/b>` : ""\}/);
   assert.doesNotMatch(game, /<span class="lg-star-chip">\$\{Art\.icon\("star", 20\)\} <b>\$\{this\.starBalance\(\)\}<\/b><\/span>\n/, "every star chip is conditional");
-  assert.equal((game.match(/\$\{this\.starBalance\(\) \? `<span class="lg-star-chip">/g) || []).length, 2);
+  assert.equal((game.match(/\$\{this\.starBalance\(\) \? `<span class="lg-star-chip">/g) || []).length, 1); // the sticker book shows no number since v459
   assert.match(read("src/letters/StoryGarden.js"), /\$\{this\.homeFriends\(\)\.length \? `<span class="sg-count"/);
 });
 
@@ -697,7 +697,7 @@ test("2026-10-13 first look: the hatched pet sits in its own shell", () => {
 test("2026-10-13 first look: a free stand visit is a drawn present; the sky's sleeping stars have faces", () => {
   const art = read("src/letters/LettersArt.js");
   assert.match(art, /gift: `<ellipse cx="32" cy="59"/);
-  assert.match(game, /<span class="stand-gift" aria-hidden="true">\$\{\(Art\.artIcon\|\|Art\.icon\)\("gift", 44\)\}<\/span>/);
+  assert.match(read("src/letters/StickerBook.js"), /pip\(free \|\| i < stars\)/, "a free visit is a present ready to open");
   assert.match(game, /\$\{free \? \(Art\.artIcon\|\|Art\.icon\)\("gift", 30\) :/);
   assert.match(game, /<path class="chart-eyes-shut" d="M-7 2Q-4\.5 5-2 2M2 2Q4\.5 5 7 2"/);
   assert.match(game, /star\._doze = setTimeout\(\(\) => star\.classList\.remove\("is-twinkle"\), 1300\);/, "a peeking star dozes off again");

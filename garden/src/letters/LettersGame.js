@@ -1663,29 +1663,25 @@
         this.saveJSON("quran-trainer:letters:stickers", this.stickers);
       }
       const owned = new Set(this.stickers.owned || []);
-      const grid = ns.LETTERS_STICKERS.map(
-        (s) =>
-          owned.has(s.id)
-            ? `<button type="button" class="album-slot${justOpened === s.id ? " is-new" : ""}${TREASURY[s.id] ? " is-treasury" : ""}" data-sticker="${s.id}" aria-label="View ${s.id} sticker${TREASURY[s.id] ? ", a Quran word" : ""}">${Art.sticker({id:s.id,size:78})}${TREASURY[s.id] ? `<svg class="treasury-glint" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9Q0 0 9 0Q0 0 0 9Q0 0-9 0Q0 0 0-9Z" fill="#f3c955" stroke="#70501b" stroke-width="1.6"/></svg>` : ""}</button>`
-            : `<span class="album-slot" role="img" aria-label="Sticker not collected">${Art.sticker({id:s.id,owned:false,size:78})}</span>`,
-      ).join("");
+      // Four to a page, the ones the child owns and no others (StickerBook.js).
+      const slot = (id) => `<button type="button" class="stb-slot${justOpened === id ? " is-new" : ""}${TREASURY[id] ? " is-treasury" : ""}" data-sticker="${id}" aria-label="View ${id} sticker${TREASURY[id] ? ", a Quran word" : ""}">${Art.sticker({ id, size: 160 })}${TREASURY[id] ? `<svg class="treasury-glint" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9Q0 0 9 0Q0 0 0 9Q0 0-9 0Q0 0 0-9Z" fill="#f3c955" stroke="#70501b" stroke-width="1.6"/></svg>` : ""}</button>`;
       const allOwned = ns.LETTERS_STICKERS.every(sticker=>owned.has(sticker.id));
       const el = this.screen(
         "lg-album",
         `${this.topBar()}
         <div class="album-stage">
           <div class="album-tabs" role="tablist" aria-label="Collections"><button type="button" role="tab" aria-selected="true" class="album-tab is-on" aria-label="Stickers">${(Art.artIcon||Art.icon)("star", 28)}</button><button type="button" role="tab" aria-selected="false" class="album-tab" data-book="letters" aria-label="My letters">${(Art.artIcon||Art.icon)("book", 30)}</button>${this.shelfWords().length ? `<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="words" aria-label="Quran words">${REHAL}</button>` : ""}<button type="button" role="tab" aria-selected="false" class="album-tab" data-book="sky" aria-label="Letter stars">${SKYTAB}</button></div>
-          <div class="album-supply">
-          ${this.starBalance() ? `<span class="lg-star-chip">${(Art.artIcon||Art.icon)("star", 22)} <b>${this.starBalance()}</b></span>` : ""}
-          ${allOwned
-            ? `<div class="album-complete" role="img" aria-label="All stickers collected">${ALBUM_ROSETTE}</div>`
-            : `<button type="button" class="album-pack album-stand${this.stickers.freeVisits ? " is-free" : ""}" aria-label="${this.stickers.freeVisits ? "Visit the sticker stand, free" : "Visit the sticker stand for 5 stars"}">${this.standArt(118)}${this.stickers.freeVisits ? `<span class="stand-gift" aria-hidden="true">${(Art.artIcon||Art.icon)("gift", 44)}</span>` : (this.starBalance() >= 5 ? `<span class="pet-acc-cost">${Art.icon("star", 14)} 5</span>` : `<span class="stand-pips" aria-hidden="true">${/* v221: only earned stars show, then a sprout while savings grow — never a row of empty slots. */""}${Array.from({ length: Math.min(5, this.starBalance()) }, () => `<i class="is-on">${Art.icon("star", 14)}</i>`).join("")}${this.starBalance() < 5 ? `<i class="is-grow"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 18V9" fill="none" stroke="#4e9677" stroke-width="2.4" stroke-linecap="round"/><path d="M10 11Q3 11 3 5Q9 5 10 11Z" fill="#b7e779" stroke="#4e9677" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 9Q17 9 17 3Q11 3 10 9Z" fill="#7fce54" stroke="#4e9677" stroke-width="1.6" stroke-linejoin="round"/></svg></i>` : ""}</span>`)}</button>`}
-          ${owned.size && ns.StickerScenes ? `<button type="button" class="album-scenes" aria-label="Play with your stickers in a picture">${SCENES_ICON}</button>` : ""}
-          </div><div class="album-grid lg-panel">${grid}</div>
+          ${ns.StickerBook.markup(`${owned.size && ns.StickerScenes ? `<button type="button" class="album-scenes" aria-label="Play with your stickers in a picture">${SCENES_ICON}</button>` : ""}`)}
         </div>`,
       );
       this.wireTopBar(el);
-      // A free visit waiting is shown, not hidden: a still child is pointed at the stand.
+      ns.StickerBook.open(el, {
+        owned: [...owned].filter((id) => ns.LETTERS_STICKERS.some((x) => x.id === id)), slot, show: justOpened,
+        stars: Math.min(5, this.starBalance()), free: !!this.stickers.freeVisits, all: allOwned,
+        rosette: `<div class="album-complete" role="img" aria-label="All stickers collected">${ALBUM_ROSETTE}</div>`,
+        still: () => this.prefersReducedMotion(), turned: () => this.sound.play("page"),
+      });
+      // A free visit waiting is shown, not hidden: a still child is pointed at the present.
       if (this.stickers.freeVisits && !allOwned) this.idlePoint(el, 3500, ".album-stand");
       const inspect = button => {
         if(!el.isConnected||el.querySelector("dialog"))return;
@@ -1702,7 +1698,7 @@
         dialog.addEventListener('close',()=>{this.stopSpeech();dialog.remove();if(button.isConnected)button.focus();},{once:true});
         dialog.showModal();
       };
-      el.querySelectorAll('[data-sticker]').forEach(button=>button.onclick=()=>inspect(button));
+      el.querySelector(".stb-page").addEventListener("click", e => { const button = e.target.closest?.("[data-sticker]"); if (button) inspect(button); });
       el.querySelector('.album-tab[data-book="letters"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderLetterBook(); });
       el.querySelector('.album-tab[data-book="words"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderWordShelf(); });
       el.querySelector('.album-tab[data-book="sky"]')?.addEventListener("click", () => { if (!el.isConnected) return; this.sound.play("page"); this.renderStarChart(); });
@@ -1713,10 +1709,10 @@
       // Sticker stand (v5, spec 02 "earn the choice"): three stickers, face up,
       // and the child picks one. Stars are spent (or a free visit used) only
       // when a sticker is chosen; closing the stand costs nothing.
-      const pack = el.querySelector(".album-stand");
-      if (pack)
-        pack.addEventListener("click", () => {
-          if(!el.isConnected||pack.disabled)return;
+      // The present moves from page to page, so the book listens for it.
+        el.querySelector(".stb").addEventListener("click", (e) => {
+          const pack = e.target.closest?.(".album-stand");
+          if(!pack||!el.isConnected)return;
           const unowned = ns.LETTERS_STICKERS.filter((s) => !owned.has(s.id));
           if (!unowned.length) return;
           // Encouragement pass (v57): not enough stars yet is "soon", never
@@ -1755,9 +1751,9 @@
       dialog.className = "sticker-stand";
       dialog.setAttribute("aria-label", "Choose a sticker");
       const free = !!this.stickers.freeVisits;
-      dialog.innerHTML = `<div class="stand-roof" aria-hidden="true">${this.standArt(90)}</div>
+      dialog.innerHTML = `<div class="stand-roof is-gift" aria-hidden="true">${ns.StickerBook.giftArt()}</div>
         <div class="stand-shelf">${offer.map(id => `<button type="button" class="stand-choice" data-sticker="${id}" aria-label="Choose the ${id} sticker">${Art.sticker({ id, size: 96 })}</button>`).join("")}</div>
-        <div class="stand-price" aria-hidden="true">${free ? (Art.artIcon||Art.icon)("gift", 30) : `${(Art.artIcon||Art.icon)("star", 20)} 5`}</div>
+        <div class="stand-price" aria-hidden="true">${free ? (Art.artIcon||Art.icon)("gift", 30) : [0, 1, 2, 3, 4].map(() => ns.StickerBook.pip(true)).join("")}</div>
         <span class="pack-friend" aria-hidden="true">${this.petSVG(76)}</span>
         <button type="button" class="lg-round-btn stand-close" aria-label="Leave the stand">${Art.icon("undo", 26)}</button>`;
       el.appendChild(dialog);
