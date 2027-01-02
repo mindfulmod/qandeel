@@ -40,7 +40,8 @@
     show(){
       if(!this.alive)return;
       const page=this.pages[this.at],F=ns.LetterFriends,friend=F.get(page.display);
-      this.character.innerHTML=F.art(page.display,{size:300,mode:'full'});
+      const thing=ns.ThingToLetter?.art(page.display,240)||'';
+      this.character.innerHTML=F.art(page.display,{size:300,mode:'full'})+(thing?`<span class="fb-thing">${thing}</span>`:'');
       this.friendBtn.setAttribute('aria-label',`${page.display}: ${friend.en}. Read this page`);
       this.letterBtn.innerHTML=ink(page.display);this.letterBtn.setAttribute('aria-label',`${page.display}: hear the letter and see its shape`);
       this.wordInk.innerHTML=ink(friend.word,true);this.wordBtn.setAttribute('aria-label',`${friend.word}: hear the friend's name`);
@@ -73,7 +74,10 @@
       const svg=this.character.querySelector('svg.lf');svg?.classList.toggle('is-plain',!!plain);
       this.letterBtn.setAttribute('aria-pressed',String(!!plain));
     }
+    // The real thing stands in for its friend while its name is said.
+    showThing(on){this.character?.classList?.toggle('is-thing',!!on&&!!ns.ThingToLetter?.has(this.pages[this.at].display));}
     stop(){
+      this.showThing(false);
       this.token++;for(const cancel of [...this.pending])cancel();this.pending.clear();this.telling=false;
       this.friendBtn?.setAttribute('aria-busy','false');this.letterBtn?.classList.remove('is-speaking');this.wordBtn?.classList.remove('is-speaking');
     }
@@ -97,8 +101,8 @@
           if(!await this.pause(180)||!live())return;
           this.ctx.sfx?.(F.get(page.display).call);if(!await this.pause(420)||!live())return;
         }
-        this.markFirst();this.wordBtn.classList.add('is-speaking');await this.speak(F.item(page.display));
-      }finally{if(live()){this.telling=false;this.friendBtn.setAttribute('aria-busy','false');this.letterBtn.classList.remove('is-speaking');this.wordBtn.classList.remove('is-speaking');}}
+        this.markFirst();this.showThing(true);this.wordBtn.classList.add('is-speaking');await this.speak(F.item(page.display));
+      }finally{if(live()){this.showThing(false);this.telling=false;this.friendBtn.setAttribute('aria-busy','false');this.letterBtn.classList.remove('is-speaking');this.wordBtn.classList.remove('is-speaking');}}
     }
     tell(){return this.narrate('story');}
     turn(dir,keyboard=false){
