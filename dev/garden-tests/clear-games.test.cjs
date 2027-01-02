@@ -44,3 +44,8 @@ test("a writing page shows where to start, and the mark leaves with the first in
   }
   assert.match(s, /\.path-start'\);if\(start\)start\.style\.display=this\.hasInk/);
 });
+
+test("Friend jigsaw starts with a puzzle and offers the child's own picture afterwards", () => {
+  const s = JS("ToyBoxGames"), c = s.slice(s.indexOf("class FriendJigsaw"), s.indexOf("class BathTime"));
+  assert.doesNotMatch(c, /choosePictureMode/); assert.match(c, /chooseJigsawPicture && ns\.JigsawPicture && !this\.customPicture \? this\.offerPicture\(\) : this\.finish\(\)/);
+});

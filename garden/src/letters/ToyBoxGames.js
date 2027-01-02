@@ -160,17 +160,11 @@
       this.boards = this.level >= 2 ? 2 : 1; this.board = 0;
       if (this.pool.length < 2) { this.unavailable(); return; }
       this.playMode='memory';
-      if(ctx.choosePairMode)this.choosePlayMode();else this.deal();
-    }
-    choosePlayMode() {
-      this.playMode = null; this.busy = true;
-      const chars=this.pool.slice(0,2), back=ns.ToyStudioArt?.pairLeaf?.()||CARD_BACK_FALLBACK;
-      const tile=(c,face)=>`<span class="tb-mode-tile is-${face}">${face==='back'?back:F().art(c,{size:76,mode:face==='friend'?'full':'plain'})}</span>`;
-      this.root.innerHTML=`<div class="tb-pair-modes" role="group" aria-label="Choose how to play with your friends"><button type="button" class="tb-pair-mode" data-mode="match" aria-label="Match visible letters to their friends"><span class="tb-mode-sample is-match" aria-hidden="true">${chars.map(c=>tile(c,'friend')).join('')}<span class="tb-mode-arrow">${ns.LettersArt.icon('next',30)}</span>${chars.map(c=>tile(c,'letter')).join('')}</span></button><button type="button" class="tb-pair-mode" data-mode="memory" aria-label="Play hide-and-seek pairs"><span class="tb-mode-sample is-memory" aria-hidden="true">${tile(chars[0],'friend')}${tile(chars[1],'back')}${tile(chars[0],'back')}${tile(chars[1],'letter')}</span></button></div>`;
-      this.root.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
-        if(!this.alive||this.playMode||!inRoot(this.root,button))return;
-        this.playMode=button.dataset.mode;this.deal();
-      });
+      // On the village table a child plays at once: the same friends first
+      // face up, then turned over. It used to open on two small pictures of
+      // the ways to play, which nobody of three could tell apart (2027-01-02).
+      if(ctx.choosePairMode){this.warmUp=true;this.boards=2;}
+      this.deal();
     }
     dealVisible(chars, token) {
       this.matchChars=chars;this.matched=new Set();this.matchMisses=new Set();this.selected=null;this.busy=false;
@@ -230,8 +224,9 @@
       const boardToken = this.boardToken = (this.boardToken || 0) + 1;
       const n = Math.min(this.pairCount, this.pool.length);
       // The second board turns the pool on, so it brings new friends.
-      const start = (this.board * 3) % this.pool.length;
+      const start = this.warmUp ? 0 : (this.board * 3) % this.pool.length;
       const chars = Array.from({ length: n }, (_, i) => this.pool[(start + i) % this.pool.length]);
+      if(this.warmUp)this.playMode=this.board?'memory':'match';
       if(this.playMode==='match')return this.dealVisible(chars,boardToken);
       this.cards = shuffle(chars.flatMap((c) => [{ c, face: "friend" }, { c, face: "letter" }]));
       this.open = []; this.pairs = 0; this.missed = false;
@@ -470,21 +465,26 @@
       if (!this.order.length) { this.unavailable(); return; }
       this.originalOrder=this.order.slice();
       this.pictureItems=practiceItems(ctx,this.known,'construction',4);
-      if(ctx.chooseJigsawPicture&&ns.JigsawPicture)this.choosePictureMode();else this.next();
+      this.next();
     }
-    choosePictureMode(){
+    // After the friends, a child may make a picture puzzle of their own. It used
+    // to be asked before any play, as two pictures nobody could tell apart.
+    offerPicture(){
       this.busy=true;this.customPicture=null;this.editor?.destroy();
+      this.roundToken=(this.roundToken||0)+1;
       this.root.classList.remove('is-picture-puzzle');
-      const a=this.pictureItems[0],b=this.pictureItems[1]||null;
-      this.root.innerHTML=`<div class="jp-modes" role="group" aria-label="Choose your puzzle"><button type="button" class="jp-mode" data-mode="friend" aria-label="Build a friend puzzle"><span>${this.scene(this.originalOrder[0],180)}</span><span class="jp-cuts" aria-hidden="true"></span></button><button type="button" class="jp-mode" data-mode="make" aria-label="Make your own picture puzzle"><span>${ns.JigsawPicture.picture([a,b],180)}</span><span class="jp-make-icon" aria-hidden="true">${ns.LettersArt.icon('paw',30)}</span></button></div>`;
-      this.root.querySelectorAll('.jp-mode').forEach(button=>button.onclick=()=>{if(!this.alive||!this.root.contains(button))return;if(button.dataset.mode==='make')this.editPicture();else{this.order=this.originalOrder.slice();this.round=0;this.next();}});
+      const [a,b=null]=this.pictureItems;
+      this.root.innerHTML=`<div class="jp-after"><button type="button" class="jp-mode" aria-label="Make your own picture puzzle"><span>${ns.JigsawPicture.picture([a,b],180)}</span><span class="jp-make-icon" aria-hidden="true">${ns.LettersArt.icon('paw',30)}</span></button><div class="jp-actions"><button type="button" class="jp-done" aria-label="All done">${ns.LettersArt.icon('check',38)}</button></div></div>`;
+      const make=this.root.querySelector('.jp-mode'),done=this.root.querySelector('.jp-done'),live=b=>this.alive&&this.root.contains(b);
+      make.onclick=()=>{if(live(make))this.editPicture();};
+      done.onclick=()=>{if(!live(done)||done.disabled)return;done.disabled=true;make.disabled=true;this.finish(0);};
     }
     editPicture(){
       this.busy=true;this.roundToken=(this.roundToken||0)+1;this.dragResets.forEach(reset=>reset());this.dragResets=[];
       this.root.classList.add('is-picture-puzzle');
       this.editor=new ns.JigsawPicture(this.ctx,this.root,this.pictureItems,this.customPicture||[],layout=>{
         if(!this.alive)return;this.customPicture=layout;this.order=[layout.find(Boolean).display];this.round=0;this.next();
-      },()=>{if(this.alive)this.choosePictureMode();});
+      },()=>{if(this.alive)this.offerPicture();});
     }
     pictureComplete(){
       if(!this.customRecorded){this.participated(this.c,'construction');this.customRecorded=true;}
@@ -508,7 +508,7 @@
       return this.scene(c, size).replace(/viewBox="[^"]*"/, `viewBox="${x} ${y} ${w} ${h}"`).replace(/width="\d+" height="\d+"/, `width="${Math.round((size * w) / 112)}" height="${Math.round((size * h) / 112)}"`);
     }
     next() {
-      if (this.round >= this.order.length) return this.finish();
+      if (this.round >= this.order.length) return this.ctx.chooseJigsawPicture && ns.JigsawPicture && !this.customPicture ? this.offerPicture() : this.finish();
       const token = this.roundToken = (this.roundToken || 0) + 1;
       const c = this.order[this.round];
       this.c = c; this.missed = false; this.busy = false;

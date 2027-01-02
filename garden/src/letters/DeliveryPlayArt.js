@@ -85,9 +85,9 @@
       ${xs.map((x, index) => `<g class="delivery-soil-pocket"><ellipse cx="${x}" cy="139" rx="22" ry="8" fill="${INK}" opacity=".2"/><ellipse cx="${x}" cy="137" rx="18" ry="5" fill="${SOIL_DARK}"/><path d="M${x - 11} 136Q${x} 132 ${x + 11} 136" fill="none" stroke="${SOIL}" stroke-width="2.4" stroke-linecap="round"/>${index >= count ? `<path d="M${x - 4} 135Q${x} 130 ${x + 4} 135Q${x} 139 ${x - 4} 135Z" fill="${WOOD_LIGHT}"/>` : plant(x, index, index === count - 1, count)}</g>`).join("")}
 
       <!-- Small sign mounted to the bed's right side. The mark stays wordless. -->
-      <g class="delivery-destination-mark" transform="translate(252 43) scale(1.3)">
-        <path d="M0 36V81" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-        <path d="M0 36V80" fill="none" stroke="${WOOD}" stroke-width="3" stroke-linecap="round"/>
+      <g class="delivery-destination-mark" transform="translate(240 55) scale(1.9)">
+        <path d="M0 36V49" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+        <path d="M0 36V48" fill="none" stroke="${WOOD}" stroke-width="3" stroke-linecap="round"/>
         <path d="M-33-21Q-33-28-26-28H26Q33-28 33-21V29Q33 36 26 36H-26Q-33 36-33 29Z" fill="${WOOD_DARK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
         <path d="M-28-21Q-28-24-24-24H24Q28-24 28-20V26Q28 31 24 31H-24Q-28 31-28 26Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M-22-19Q0-23 22-19" fill="none" stroke="${PAPER_LIGHT}" stroke-width="2.4" stroke-linecap="round"/>

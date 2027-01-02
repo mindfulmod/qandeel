@@ -94,11 +94,10 @@
 .lg-app .tb-jigsaw .tb-piece.is-dragging { scale:1.03; }
 
 /* Make a picture, then take the very same picture apart. */
-.jp-modes { display:flex; justify-content:center; gap:20px; width:min(100%,560px); }
+.jp-after { display:grid; justify-items:center; gap:34px; width:100%; }
 .lg-app .jp-mode { position:relative; display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); place-items:center; width:48%; max-width:240px; aspect-ratio:1; padding:12px; background:#fffaf0; border:4px solid #4a3620; border-radius:24px; box-shadow:0 7px 0 #a89478; cursor:pointer; }
 .jp-mode > span:first-child { display:block; width:100%; }
 .jp-mode svg { display:block; width:100%; height:auto; }
-.jp-cuts { position:absolute; inset:12px; pointer-events:none; background:linear-gradient(90deg,transparent 49%,#fffaf0 49% 51%,transparent 51%); }
 .jp-make-icon { position:absolute; right:-6px; bottom:-6px; width:44px; height:44px; display:grid; place-items:center; padding:6px; border:3px solid #4a3620; border-radius:50%; background:#ffe49a; }
 .jp-editor { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:14px; width:min(100%,420px); }
 .jp-picture { position:relative; width:min(100%,310px,39vh); aspect-ratio:1; border:5px solid #4a3620; border-radius:22px; background:#ccfbef; box-shadow:0 7px 0 #a89478; overflow:hidden; }
@@ -124,7 +123,7 @@
 .lg-app .tb-jigsaw.is-picture-puzzle .tb-tray:has(.jp-actions) { border:0; background:none; box-shadow:none; }
 .lg-app .jp-mode:active,.lg-app .jp-actions > button:active { translate:0 3px; box-shadow:0 2px 0 #a89478; }
 @media(max-height:650px) { .jp-editor { gap:10px; }.jp-picture { width:min(100%,230px,35vh); }.lg-app .jp-friend { height:54px; width:54px; }.lg-app .jp-actions > button { height:52px; } }
-@media(max-height:540px) and (orientation:landscape) { .lg-app .lg-play .tb-jigsaw:has(>.jp-editor),.lg-app .lg-play .tb-jigsaw:has(>.jp-modes) { grid-template-columns:minmax(0,1fr); }.jp-editor { width:min(100%,620px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.jp-picture { grid-row:1/3; width:min(100%,62vh); }.jp-friends { grid-column:2; }.jp-actions { grid-column:2; }.jp-mode { max-height:65vh; } }
+@media(max-height:540px) and (orientation:landscape) { .lg-app .lg-play .tb-jigsaw:has(>.jp-editor),.lg-app .lg-play .tb-jigsaw:has(>.jp-after) { grid-template-columns:minmax(0,1fr); }.jp-editor { width:min(100%,620px); grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.jp-picture { grid-row:1/3; width:min(100%,62vh); }.jp-friends { grid-column:2; }.jp-actions { grid-column:2; }.jp-mode { max-height:65vh; } }
 
 /* A child's drawings sit on an easel, with eight large and clearly selected crayons. */
 .lg-app .tb-colour .ts-easel { position:relative; width:min(100%,320px,40vh); aspect-ratio:36/41; }
@@ -245,17 +244,6 @@
 .lg-app .lg-play[data-activity="toy-dotnests"] .lg-action-help { flex:none; }
 
 /* Standalone pairs offers two genuinely different ways to play. */
-.lg-app .tb-pair-modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px,3vw,28px); width:min(650px,100%); }
-.lg-app .tb-pair-mode { padding:14px; border:3px solid #4a3620; border-radius:24px; background:#fffaf0; box-shadow:0 7px 0 #a89478; cursor:pointer; touch-action:manipulation; min-width:0; }
-.tb-mode-sample { display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-.tb-mode-sample.is-match { row-gap:32px; }
-.tb-mode-tile { display:grid; place-items:center; min-width:0; aspect-ratio:1; border-radius:12px; background:#ccfbef; }
-.tb-mode-tile.is-letter { background:#ccfbef; }
-.tb-mode-tile.is-back { background:#b7e779; border:2px solid #4e9677; box-sizing:border-box; }
-.tb-mode-tile > svg { width:100%; height:100%; max-height:100%; }
-.tb-mode-tile.is-back > svg { width:70%; height:70%; }
-.tb-mode-arrow { position:absolute; display:grid; place-items:center; top:50%; left:50%; translate:-50% -50%; rotate:-90deg; }
-.tb-mode-arrow > svg { width:26px; height:26px; }
 .lg-app .tb-visible-pairs { width:min(640px,100%); padding:18px; box-sizing:border-box; border:3px solid #a89478; border-radius:28px; background:#e5dcc8; box-shadow:inset 0 0 0 5px #fffaf0,0 7px 0 #a89478; }
 .tb-pair-homes { display:grid; grid-template-columns:repeat(var(--pair-cols),minmax(0,1fr)); gap:14px; }
 .lg-app .tb-pair-home { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:10px 4px; border:3px solid #4a3620; border-radius:22px; background:#fffaf0; box-shadow:0 4px 0 #a89478; min-width:0; min-height:120px; cursor:pointer; touch-action:manipulation; }
