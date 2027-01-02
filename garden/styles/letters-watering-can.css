@@ -1,0 +1,46 @@
+/* The thirsty flowers (WateringCan.js, 2027-01-02). */
+.lg-app .wc { position:relative; width:100%; height:100%; display:grid; place-items:center; padding:10px 16px 20px; box-sizing:border-box; --wc-green:0; }
+.lg-app .wc-scene { position:relative; width:100%; max-width:640px; height:100%; max-height:560px; border-radius:22px; background:#ccfbef; box-shadow:var(--sb-frame); touch-action:none; }
+.lg-app .wc-land { position:absolute; inset:0; width:100%; height:100%; border-radius:22px; }
+.lg-app .wc-green { opacity:var(--wc-green); transition:opacity .6s ease-out; }
+.lg-app .wc-hill { position:absolute; left:4%; right:4%; bottom:46%; height:17%; display:flex; gap:3%; align-items:flex-end; pointer-events:none; }
+.lg-app .wc-hill i { height:100%; aspect-ratio:100/146; transform-origin:50% 30%; }
+.lg-app .wc-hill svg { display:block; width:100%; height:100%; }
+.lg-app .wc-pots { position:absolute; left:2%; right:2%; bottom:3%; height:64%; display:flex; justify-content:space-evenly; align-items:flex-end; }
+.lg-app .wc-pot { position:relative; flex:0 1 210px; height:100%; min-width:0; padding:0; border:0; background:none; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.lg-app .wc-pot-art { display:block; width:100%; height:100%; overflow:visible; transition:transform .16s ease-out, opacity .3s; transform-origin:50% 100%; }
+.lg-app .wc-pot:active .wc-pot-art, .lg-app .wc-pot.is-near .wc-pot-art { transform:scale(1.05); }
+.lg-app .wc-pot.is-missed .wc-pot-art { opacity:.55; }
+.lg-app .wc-pot.is-gone .wc-up { opacity:0; }
+.lg-app .wc-pot :is(.wc-up,.wc-rise) { opacity:0; transform-box:fill-box; transform-origin:50% 100%; }
+.lg-app .wc-pot .wc-dry { transition:opacity .2s; }
+.lg-app .wc-pot .wc-head { transform-box:fill-box; transform-origin:50% 100%; }
+.lg-app .wc-pot.is-rising .wc-rise { opacity:1; animation:wc-grow .34s ease-out; }
+.lg-app .wc-pot.is-up .wc-up { opacity:1; animation:wc-grow var(--lg-t-enter) var(--lg-out); }
+.lg-app .wc-pot.is-gone .wc-up { opacity:0; animation:none; }
+.lg-app .wc-pot:is(.is-rising,.is-up) .wc-dry { opacity:0; }
+.lg-app .wc-pot.is-help::before { content:""; position:absolute; left:50%; bottom:0; width:min(96%,190px); height:26px; translate:0 9px; border-radius:50%; background:#f3c955; transform:translateX(-50%); }
+.lg-app .wc-pot.is-help .wc-pot-art { position:relative; }
+.lg-app .wc-can { position:absolute; left:0; top:0; z-index:4; width:min(48%,230px); aspect-ratio:190/116; margin:0; padding:0; border:0; background:none; translate:-50% -50%; cursor:grab; touch-action:none; transition:transform var(--lg-t-move) var(--lg-out); -webkit-tap-highlight-color:transparent; }
+.lg-app .wc-can.is-quick { transition:none; }
+.lg-app .wc-can.is-carried { cursor:grabbing; }
+.lg-app .wc-can svg { display:block; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.lg-app .wc-can::after { content:""; position:absolute; inset:-14px -10px; }
+.lg-app .wc-rain { position:absolute; left:0; right:0; bottom:0; pointer-events:none; z-index:5; }
+.lg-app .wc-rain b { position:absolute; top:0; width:13%; opacity:0; animation:wc-fall .5s ease-in both; }
+.lg-app .wc-rain svg { display:block; width:100%; }
+.lg-app .wc-done { position:absolute; right:30px; top:24px; z-index:6; width:64px; height:64px; display:grid; place-items:center; padding:8px; border:3px solid #4a3620; border-radius:20px; background:#b7e779; box-shadow:0 4px 0 #4e9677; }
+.lg-app .wc-done[hidden] { display:none; }
+.lg-app .wc :is(.wc-pot,.wc-can,.wc-done):focus-visible { outline:4px solid var(--lg-focus); outline-offset:3px; border-radius:20px; }
+.lg-app .wc.is-over .wc-hill i { flex:1 1 0; max-width:150px; aspect-ratio:auto; }
+.lg-app .wc.is-over .wc-hill { justify-content:space-evenly; bottom:14%; height:42%; transition:bottom .6s ease-out,height .6s ease-out; }
+@media (min-width:700px) { .lg-app .wc-hill { bottom:48%; height:20%; } }
+@media (max-height:480px) and (orientation:landscape) {
+  .lg-app .wc-can { width:128px; }
+  .lg-app .wc-pots { height:76%; }
+  .lg-app .wc-hill { bottom:56%; height:28%; }
+}
+@keyframes wc-grow { from { transform:scale(.55); } to { transform:none; } }
+@keyframes wc-fall { from { transform:translateY(0); opacity:1; } 85% { opacity:1; } to { transform:translateY(560%); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .lg-app .wc * { transition:none!important; animation:none!important; } }
+.lg-app.lg-reduce-motion .wc * { transition:none!important; animation:none!important; }
