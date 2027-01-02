@@ -478,7 +478,7 @@
     // Measured here rather than with IntersectionObserver: Safari never reports
     // a group inside a drawing as visible.
     const from=path.getBoundingClientRect?.().top;if(from==null)return;
-    const items=[...path.querySelectorAll('.map-node,.map-landmark,.map-boat-landmark,.map-visitor,.map-here,.map-landscape-art > g,.map-trail > g')].map(el=>{
+    const items=[...path.querySelectorAll('.map-node,.mh-friends,.mh-cloud,.map-landmark,.map-boat-landmark,.map-visitor,.map-here,.map-landscape-art > g,.map-trail > g')].map(el=>{
       const r=el.getBoundingClientRect();return {el,top:r.top-from,bottom:r.bottom-from,away:null};}).filter(i=>i.bottom>i.top);
     let last=null;
     const look=()=>{

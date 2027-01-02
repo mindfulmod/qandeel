@@ -3325,14 +3325,14 @@
       // A winding trail read bottom-to-top: world 1 sits at the bottom of
       // the scroll, one bend per world, and when everything is done a door
       // to the island crowns the path. Finished stops grow flower gardens.
-      const GAP = window.innerWidth < 600 ? 170 : 250;
+      const GAP = ns.MapHills?.gap?.() ?? (window.innerWidth < 600 ? 170 : 250);
       const total = worlds.length;
       // Headroom above the last stop: on a phone the stacked header rows
       // cover ~200px, and the pet waiting there must never hide behind them.
       const height = total * GAP + 240 + (window.innerWidth < 600 ? 110 : 0);
       const yOf = (i) => height - 150 - i * GAP;
       const xOf = (i) => (i % 2 === 0 ? 28 : 72); // percent of the path width
-      const side = (i) => (i % 2 === 0 ? 17 : -17); // the pet waits beside its stop
+      const side = (i) => (i % 2 === 0 ? 1 : -1) * (ns.MapHills?.beside ?? 17); // the pet waits beside its stop
       // v64: today's treasure lives in the village now (the map keeps the visitor and balloon).
       const find = ns.VillageArt ? null : this.todaysFind?.(); // today's treasure, if one waits
       // 2026-10-16: once today's find is picked up, a closed bud sleeps where
