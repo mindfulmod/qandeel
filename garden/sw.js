@@ -5,7 +5,7 @@
 //   address, so a page only ever runs the files it was published with.
 // - data/*.json: network-first so rebuilt data lands promptly; cache fallback offline.
 // - Remote recitation audio: deliberately NOT intercepted — see AUDIO_HOSTS below.
-const VERSION = "qandeel-garden-miftah-v435e-letter-garden-sleeping-pet";
+const VERSION = "qandeel-garden-miftah-v435f-letter-garden-sleeping-pet";
 const SHELL_CACHE = `shell-${VERSION}`;
 const DATA_CACHE = `data-${VERSION}`;
 
