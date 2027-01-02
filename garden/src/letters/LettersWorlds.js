@@ -163,7 +163,10 @@
               }))),
           // Every pack writes (trace); the rest of the menu alternates so
           // neighbouring packs never feel like reruns.
-          games: i % 2 === 0 ? ["pop", "trace", "feed"] : ["pairs", "trace", "pop"],
+          // Chapter 6 opens with the things just met (ThingMatch.js). Chapter 4 keeps
+          // pairs: in twelve ten-day runs each way, its letters came back about a
+          // quarter less often after the things.
+          games: i % 2 === 0 ? ["pop", "trace", "feed"] : [pack.id === "strong" ? "match" : "pairs", "trace", "pop"],
         });
       });
 

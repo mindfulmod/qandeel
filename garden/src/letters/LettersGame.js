@@ -15,6 +15,7 @@
     pop: '<ellipse cx="24" cy="29" rx="19" ry="10" fill="#96ecff"/><path d="M9 30Q24 24 39 30" fill="none"/><circle cx="24" cy="17" r="8" fill="#fffaf0"/><path d="M20 14L24 12" stroke="#fffdf7"/>',
     trace: '<path d="M9 32L13 22 31 5 42 16 23 34Z" fill="#4e9677"/><path d="M9 32L13 22 23 34Z" fill="#e5dcc8"/><path d="M9 32L14 28 16 33Z" fill="#4a3620"/><path d="M9 41H36" fill="none"/>',
     pairs: '<rect x="5" y="8" width="23" height="29" rx="6" fill="#e5dcc8"/><rect x="20" y="15" width="23" height="29" rx="6" fill="#fffaf0"/><path d="M25 32Q25 23 36 24Q36 34 25 32" fill="#4e9677"/>',
+    match: '<rect x="9" y="21" width="30" height="24" rx="6" fill="#fffaf0"/><path d="M24 4L27 10L34 11L29 15L30 21H18L19 15L14 11L21 10Z" fill="#f3c955"/>',
     feed: '<path d="M8 23H40L36 40H12Z" fill="#c9bda4"/><path d="M14 24V18A10 10 0 0 1 34 18V24M10 31H38M20 25V38M29 25V38" fill="none"/><path d="M21 17Q10 6 15 5Q26 5 25 17Q26 7 36 9Q37 18 25 19" fill="#4e9677"/>',
     catch: '<g stroke="#4a3620"><path d="M24 17Q18 11 11 16C1 23 11 43 21 41Q24 40 27 41C37 43 47 23 37 16Q30 11 24 17Z" fill="#ee806f"/><path d="M24 17Q21 11 24 5" fill="none"/><path d="M25 12Q26 3 37 6Q34 15 25 12Z" fill="#7fce54"/><path d="M13 24Q12 20 17 20" fill="none" stroke="#fffdf7" stroke-width="3"/></g>',
     build: '<g stroke="#4a3620"><rect x="5" y="7" width="24" height="25" rx="7" fill="#7fce54"/><rect x="20" y="20" width="23" height="23" rx="7" fill="#f3c955"/><path d="M11 13H21M26 26H35" stroke="#fffdf7"/><path d="M12 23H19M27 35H35" stroke="#70501b"/></g>'
@@ -2410,7 +2411,7 @@
       const journey = ns.LettersJourney?.forWorld?.(this.session?.world);
       const craft = journey?.craft && { garland: "petals", harvest: "seeds", jars: "glints", raft: "wood" }[journey.kind];
       if (craft) return craft;
-      return { pop: "water", catch: "seeds", feed: "seeds", build: "wood", chain: "wood", unfuse: "wood", blend: "glints", fuse: "glints", burst: "glints", trace: "glints", pairs: "petals", parade: "petals" }[this.currentActivity] || "petals";
+      return { pop: "water", catch: "seeds", feed: "seeds", build: "wood", chain: "wood", unfuse: "wood", blend: "glints", fuse: "glints", burst: "glints", trace: "glints", pairs: "petals", match: "petals", parade: "petals" }[this.currentActivity] || "petals";
     }
 
     // ---------- chrome ----------
@@ -3956,7 +3957,7 @@
       const world = this.session?.world;
       if (this.isBoatAdventure()) return ns.LettersJourney.route(world, completed);
       if (!this.isReferenceJourney(world) && !this.isGentleDaily()) return '';
-      const labels = {pop:'Pond letters',trace:'Draw letters',feed:'Feed a friend',pairs:'Match letters',catch:'Catch fruit',build:'Build with letters'};
+      const labels = {pop:'Pond letters',trace:'Draw letters',feed:'Feed a friend',pairs:'Match letters',match:'Match the things',catch:'Catch fruit',build:'Build with letters'};
       return `<div class="journey-route" role="list" aria-label="${this.isGentleDaily()?'Daily activities':'Chapter activities'}">${world.games.map((name,i)=>`<span class="journey-stop ${i < completed ? 'is-done' : i === completed ? 'is-now' : ''}" role="listitem" ${i === completed ? 'aria-current="step" ' : ''}aria-label="${labels[name] || name}${i < completed ? ', completed' : ''}">${journeyPicture(name)}${i < completed ? `<i>${Art.icon('check',12)}</i>` : ''}</span>`).join('')}</div>`;
     }
 
@@ -4840,6 +4841,8 @@
         beginner: firstAttempt || easing() || gameName === 'pairs' && gameItems.some(item => (ns.LettersLearning?.matchingProfile?.(item)?.pairCount || 2) < 3),
         onPauseChange: paused => {if(paused && el.isConnected)this.stopSpeech();},
         say: (item) => sayWithPose(item),
+        // Match the things names things, not the question in the bubble.
+        sayWord: (item) => this.sayForLearning(item),
         reportOutcome: (outcome) => {
           reactToOutcome(outcome);
           this.firstMove?.done();
@@ -4853,8 +4856,8 @@
             ...(prompted ? {evidence:presentation.hidden && presentation.heard && presentation.choiceIds.length>1 ? 'independent_listening' : 'supported_visible_matching',
               assisted:outcome.assisted || presentation.choiceIds.length===1} : {}),
           });
-          if(recorded && outcome.correct===true && !recorded.assisted && gameName!=='trace')(s.matchedIds ||= new Set()).add(recorded.itemId || outcome.itemId);
-          if(recorded && (recorded.correct===false||recorded.assisted) && !s.supportedItemIds.includes(recorded.itemId))s.supportedItemIds.push(recorded.itemId);
+          if(recorded && outcome.correct===true && !recorded.assisted && gameName!=='trace' && gameName!=='match')(s.matchedIds ||= new Set()).add(recorded.itemId || outcome.itemId);
+          if(recorded && gameName!=='match' && (recorded.correct===false||recorded.assisted) && !s.supportedItemIds.includes(recorded.itemId))s.supportedItemIds.push(recorded.itemId);
           return recorded;
         },
         clearLearningHint: () => {hint.hidden=true;},
@@ -5728,9 +5731,10 @@
     }
 
     // One picture question on a first trip through a letter chapter, before its
-    // last game (see PictureQuestion.js). Asked by ear, so never with sound off.
+    // last game, unless the chapter opened by matching things to letters.
+    // See PictureQuestion.js. Asked by ear, so never with sound off.
     pictureQuestion(s) {
-      if (s.pictureAsked || s.world.kind !== "letters" || s.daily || s.checkup || s.plan || s.gameIndex !== s.world.games.length - 1
+      if (s.pictureAsked || s.world.kind !== "letters" || s.daily || s.checkup || s.plan || s.world.games.includes("match") || s.gameIndex !== s.world.games.length - 1
         || this.progress.done.includes(s.world.id) || !this.sound.enabled) return null;
       s.pictureAsked = true;
       return ns.PictureQuestion?.pick({ letters: s.items, extras: s.extraItems, matched: [...(s.matchedIds || [])], helped: s.supportedItemIds,

@@ -20,6 +20,12 @@
       Object.freeze({ game: 'trace', label: 'Draw the plant signs', next: 'Water the bed from the pond' }),
       Object.freeze({ game: 'pop', label: 'Water the bed from the pond', next: 'Return to the garden' }),
     ]),
+    // Chapter 6: the things just met come to their letters first.
+    things: Object.freeze([
+      Object.freeze({ game: 'match', label: 'Bring each thing to its letter', next: 'Draw the plant signs' }),
+      Object.freeze({ game: 'trace', label: 'Draw the plant signs', next: 'Water the bed from the pond' }),
+      Object.freeze({ game: 'pop', label: 'Water the bed from the pond', next: 'Return to the garden' }),
+    ]),
   });
   // The later chapters mix activities more freely, so their stories name each
   // activity's part in the project and follow the chapter's own order:
@@ -51,7 +57,7 @@
   const REPLAY = Object.freeze({ bed: 'Plant the seed bed again', garland: 'Hang the lanterns again', harvest: 'Grow the fruit tree again',
     jars: 'Fill the seed jars again', raft: 'Sail the raft again' });
   const journeys = Object.fromEntries(Object.entries(CHAPTERS).map(([id, kind]) =>
-    [id, Object.freeze({ id, kind, craft: !!CRAFT_CHAPTERS[id], steps: CRAFT_CHAPTERS[id] ? craftSteps(kind, CRAFT_CHAPTERS[id][1]) : STORIES[kind] })]));
+    [id, Object.freeze({ id, kind, craft: !!CRAFT_CHAPTERS[id], steps: CRAFT_CHAPTERS[id] ? craftSteps(kind, CRAFT_CHAPTERS[id][1]) : id === 'pack-strong' ? STORIES.things : STORIES[kind] })]));
   const boat = journeys['pack-boat'];
   const escape = text => String(text || '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   function forWorld(world) {
@@ -67,6 +73,7 @@
   }
   // Route pictures for the seed-bed story: seed pairs, a sign being drawn, a watering can.
   const BED_ICONS = {
+    match: '<rect x="14" y="28" width="36" height="28" rx="7" fill="#fffdf7" stroke="#4a3620" stroke-width="3"/><path d="M32 4L36 12L45 13L38 19L40 28H24L26 19L19 13L28 12Z" fill="#f3c955" stroke="#4a3620" stroke-width="2.4" stroke-linejoin="round"/>',
     pairs: '<rect x="6" y="12" width="24" height="32" rx="5" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" transform="rotate(-8 18 28)"/><rect x="33" y="12" width="24" height="32" rx="5" fill="#e5dcc8" stroke="#4a3620" stroke-width="2.4" transform="rotate(8 45 28)"/><path d="M17 33Q12 22 18 18Q24 22 17 33M45 33Q40 22 46 18Q52 22 45 33" fill="#7fce54"/><ellipse cx="32" cy="52" rx="26" ry="4" fill="#4e9677" opacity=".3"/>',
     trace: '<path d="M30 56V30" stroke="#a89478" stroke-width="4" stroke-linecap="round"/><rect x="10" y="8" width="40" height="26" rx="5" fill="#fffdf7" stroke="#4a3620" stroke-width="2.4"/><path d="M18 24Q26 14 34 22" fill="none" stroke="#4e9677" stroke-width="3" stroke-linecap="round"/><path d="M38 34L41 24 56 9 62 15 47 30Z" fill="#7fce54" stroke="#4a3620" stroke-width="2.4"/>',
     pop: '<ellipse cx="32" cy="50" rx="27" ry="7" fill="#96ecff"/><path d="M10 32H40L44 46Q26 52 12 46Z" fill="#62cdf4" stroke="#4a3620" stroke-width="2.4"/><path d="M40 34L56 22" stroke="#4a3620" stroke-width="4" stroke-linecap="round"/><path d="M14 32Q26 14 38 32" fill="none" stroke="#4a3620" stroke-width="3"/><circle cx="58" cy="28" r="2.4" fill="#96ecff"/><circle cx="54" cy="36" r="2.4" fill="#96ecff"/>',

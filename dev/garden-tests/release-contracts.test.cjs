@@ -48,7 +48,7 @@ function assertItem(item, label) {
 
 const activityNames = new Set([
   "pop", "catch", "pairs", "feed", "trace", "burst", "build", "blend",
-  "fuse", "unfuse", "chain", "parade",
+  "fuse", "unfuse", "chain", "parade", "match",
 ]);
 
 test("release contract: every curriculum world has usable generated inputs for each game", async () => {

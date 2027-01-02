@@ -194,6 +194,14 @@
     destroy() { this.alive = false; this.timers.forEach(clearTimeout); this.resets.forEach((r) => r()); this.cue?.destroy?.(); }
   }
 
-  ns.ThingMatch = { plan, ready, thingsFor, apart };
+  // The same game inside a chapter: the chapter's new letters, beside ones met
+  // before. Its own answers never touch what the chapter knows about a letter.
+  function chapterGame(ctx) {
+    let slips = 0;
+    return new ThingMatch({ ...ctx, known: ctx.extraItems, prompt: ctx.setPrompt, say: ctx.sayWord, correct: () => ctx.sfx?.("correct"),
+      reportOutcome: (o) => { if (o.correct === false) slips += 1; return ctx.reportOutcome?.(o); }, done: () => ctx.onDone?.(slips) });
+  }
+
+  ns.ThingMatch = { chapterGame, plan, ready, thingsFor, apart };
   (ns.GardenPractice ||= {}).ThingMatch = ThingMatch;
 })(window.MiftahGame || (window.MiftahGame = {}));

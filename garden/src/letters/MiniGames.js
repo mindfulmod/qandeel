@@ -190,7 +190,7 @@
     const pool = Array.isArray(items) ? items : [];
     const extras = Array.isArray(extraItems) ? extraItems : [];
     if (!pool.length) return false;
-    if (["pop", "catch", "pairs", "feed", "trace", "burst"].includes(game)) return true;
+    if (["pop", "catch", "pairs", "feed", "trace", "burst", "match"].includes(game)) return true;
     if (game === "build") return pool.some((item) => item.parts && item.parts.length >= 2);
     if (["blend", "fuse", "unfuse"].includes(game)) {
       return pool.some((item) => item.parts && item.parts.length === 2);
@@ -3378,5 +3378,7 @@
     unfuse: UnfuseGame,
     chain: ChainGame,
     parade: ParadeGame,
+    // Match the things (v467), as the first game of a letter chapter.
+    match: class { constructor(ctx) { return ns.ThingMatch.chapterGame(ctx); } },
   };
 })(window.MiftahGame || (window.MiftahGame = {}));

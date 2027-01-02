@@ -57,3 +57,14 @@ test("it can be opened, walked to and saved in the walk", () => {
   assert.match(read("src/letters/LettersState.js"), /\|ThingMatch\|/);
   assert.match(read("src/letters/LettersGardenArt.js"), /kind==='ThingMatch'/);
 });
+
+test("chapter 6 opens with it: its letters first, never marked known, helped or asked by picture again", () => {
+  for (const [i, n] of [[3, 3], [5, 4]]) again(() => M.plan({ wanted: packs[i], known: packs.slice(0, i + 1).flat(), sizes: [2, 2, 2] })).forEach((boards) => {
+    const asked = new Set(boards.flat().map((t) => t.char)); assert.ok(packs[i].filter((c) => asked.has(c)).length >= Math.min(3, n), `${packs[i]} met in ${[...asked]}`);
+  });
+  const game = read("src/letters/LettersGame.js");
+  assert.match(read("src/letters/LettersWorlds.js"), /pack\.id === "strong" \? "match" : "pairs"/);
+  assert.match(game, /gameName!=='trace' && gameName!=='match'\)\(s\.matchedIds/);
+  assert.match(game, /recorded && gameName!=='match' && \(recorded\.correct===false/);
+  assert.match(game, /games\.includes\("match"\)/);
+});
