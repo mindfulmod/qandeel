@@ -22,6 +22,10 @@ test("a child who touches once and then waits is shown the way again, and the fi
   assert.equal(points.length, 2, "two hands, then quiet");
   press(); assert.equal(timers[0].ms, 10000); run();
   assert.equal(points.length, 3);
+  // The arrow comes late, after a letter's story: shown soon after, not a whole wait later.
+  const late = target; target = { ...late, hidden: true }; press(); run(); run();
+  assert.equal(points.length, 3); assert.equal(timers[0].ms, 1000);
+  target = late; run(); assert.equal(points.length, 4);
   assert.match(story, /this\.idlePoint\?\.\(el, 6000, "\.sg-next"\)/);
 });
 
