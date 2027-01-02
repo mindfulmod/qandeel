@@ -249,6 +249,25 @@
   // Recorded brush width matches the canvas ink; it is not a prop contour.
   const inkPicture=(strokes,width,height)=>`<svg viewBox="0 0 ${width} ${height}" aria-hidden="true"><svg width="${width}" height="${height}" viewBox="0 0 800 500" preserveAspectRatio="none">${strokes.map(stroke=>`<path d="M${stroke.points.map(point=>point.join(',')).join('L')}" fill="none" stroke="${stroke.color}" style="stroke-width:14px" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg></svg>`;
   const pathUndo=()=>tool('undo');
+  // Where the pen starts and which way it goes: a line that draws itself twice
+  // over the grey letter, then a green dot that waits for the finger. A page with
+  // eleven buttons and a grey letter said neither (2027-01-02).
+  function startMark(letter,color){
+    const model=ns.LettersStrokes?.LETTERS?.[letter],ink=ns.LettersArt?.inkBox?.(letter,{family:"'Amiri Quran',serif"});
+    if(!model||!ink)return '';
+    const xs=[],ys=[];
+    for(const stroke of model){
+      if(stroke.dot){xs.push(stroke.dot[0]);ys.push(stroke.dot[1]);continue;}
+      const n=stroke.match(/-?[\d.]+/g).map(Number);for(let i=0;i<n.length;i+=2){xs.push(n[i]);ys.push(n[i+1]);}
+    }
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    // The same fit as the grey letter's data-fit-box: 78 by 74 around the middle.
+    const w=ink.left+ink.right,h=ink.up+ink.down,size=Math.min(84,78/w,74/h);
+    const kx=x1>x0?w*size*.9/(x1-x0):1,ky=y1>y0?h*size*.9/(y1-y0):1;
+    const first=model.find(s=>typeof s==='string');if(!first)return '';
+    const [sx,sy]=first.match(/-?[\d.]+/g).map(Number),X=x=>50+(x-(x0+x1)/2)*kx,Y=y=>50+(y-(y0+y1)/2)*ky;
+    return `<svg class="path-start" viewBox="0 0 100 100" aria-hidden="true"><path d="${first}" pathLength="1" transform="translate(50 50) scale(${kx.toFixed(3)} ${ky.toFixed(3)}) translate(${-(x0+x1)/2} ${-(y0+y1)/2})" fill="none" stroke="${color||'#62cdf4'}" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(sx).toFixed(1)}" cy="${Y(sy).toFixed(1)}" r="4.6" fill="#7fce54" stroke="#4a3620" stroke-width="1.4"/></svg>`;
+  }
   class GardenPaths{
     constructor(ctx){
       this.ctx=ctx;this.alive=true;this.index=0;this.busy=false;this.drawings=[];this.inkColor=DrawingPalette.startForPet(ctx.petHue);
@@ -260,17 +279,17 @@
       const round=this.rounds[this.index],target=round?.target;if(!target){if(this.drawings.length)this.showGallery();else this.finish();return;}const mode=round.mode;
       this.ctx.prompt?.(target);this.ctx.say?.(target);this.hasInk=false;this.pointer=null;this.busy=false;this.reviewing=false;this.strokes=[];
       const guideShift=ns.LettersArt.inkShift(target.display,84,false);
-      this.ctx.stage.innerHTML=`<div class="garden-paths"><div class="path-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${this.rounds.length}" aria-valuenow="${this.index}" aria-label="Drawing ${this.index+1} of ${this.rounds.length}, ${mode}">${Array.from({length:this.rounds.length},(_,i)=>`<i class="${i<=this.index?'is-on':''}" aria-hidden="true"></i>`).join('')}</div><div class="path-workbook"><div class="path-paper"><div class="path-guide${mode==='partial'?' path-guide-partial':''}"${mode==='partial'?' style="clip-path:inset(0 48% 0 0)"':''}><svg class="path-guide-glyph" viewBox="0 0 100 100" aria-hidden="true"><text data-fit-box="50,50,78,74,84" x="${50+guideShift.dx}" y="${50+guideShift.dy}" text-anchor="middle" font-size="84" font-family="'Amiri Quran',serif" fill="#c9bda4" direction="rtl">${target.display}</text></svg></div><canvas aria-label="Draw ${target.display} here"></canvas></div><span class="path-made" role="status" aria-label="Your drawing is ready" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 29Q5 8 30 7Q36 29 10 29Z" fill="#4e9677"/><path d="M13 25Q14 12 27 10Q22 22 13 25Z" fill="#b7e779"/><path d="M9 33L25 14" stroke="#2f5c46" stroke-width="3" stroke-linecap="round"/></svg></span></div>${DrawingPalette.markup()}<div class="practice-tools path-editing-tools">${button('Undo last stroke',pathUndo(),'path-undo')}${button('Clear drawing',eraser,'path-clear')}${button('Show or hide guide',eye,'path-guide-toggle')}${button('Finish this drawing',tool('check'),'path-next')}</div><div class="practice-tools path-review-tools" hidden>${button('Keep drawing','<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29L27 5L35 11L17 35L6 37Z" fill="#f3c955" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M9 29L17 35L6 37Z" fill="#fffaf0"/><path d="M14 28L28 10" stroke="#ffe49a" stroke-width="3"/></svg>','path-edit')}${button('Turn the page',tool('next'),'path-continue')}</div></div>`;
+      this.ctx.stage.innerHTML=`<div class="garden-paths"><div class="path-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${this.rounds.length}" aria-valuenow="${this.index}" aria-label="Drawing ${this.index+1} of ${this.rounds.length}, ${mode}">${Array.from({length:this.rounds.length},(_,i)=>`<i class="${i<=this.index?'is-on':''}" aria-hidden="true"></i>`).join('')}</div><div class="path-workbook"><div class="path-paper"><div class="path-guide${mode==='partial'?' path-guide-partial':''}"${mode==='partial'?' style="clip-path:inset(0 48% 0 0)"':''}><svg class="path-guide-glyph" viewBox="0 0 100 100" aria-hidden="true"><text data-fit-box="50,50,78,74,84" x="${50+guideShift.dx}" y="${50+guideShift.dy}" text-anchor="middle" font-size="84" font-family="'Amiri Quran',serif" fill="#c9bda4" direction="rtl">${target.display}</text></svg></div>${startMark(target.display,this.inkColor)}<canvas aria-label="Draw ${target.display} here"></canvas></div><span class="path-made" role="status" aria-label="Your drawing is ready" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M10 29Q5 8 30 7Q36 29 10 29Z" fill="#4e9677"/><path d="M13 25Q14 12 27 10Q22 22 13 25Z" fill="#b7e779"/><path d="M9 33L25 14" stroke="#2f5c46" stroke-width="3" stroke-linecap="round"/></svg></span></div>${DrawingPalette.markup()}<div class="practice-tools path-editing-tools">${button('Undo last stroke',pathUndo(),'path-undo')}${button('Clear drawing',eraser,'path-clear')}${button('Show or hide guide',eye,'path-guide-toggle')}${button('Finish this drawing',tool('check'),'path-next')}</div><div class="practice-tools path-review-tools" hidden>${button('Keep drawing','<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 29L27 5L35 11L17 35L6 37Z" fill="#f3c955" stroke="#4a3620" stroke-width="3" stroke-linejoin="round"/><path d="M9 29L17 35L6 37Z" fill="#fffaf0"/><path d="M14 28L28 10" stroke="#ffe49a" stroke-width="3"/></svg>','path-edit')}${button('Turn the page',tool('next'),'path-continue')}</div></div>`;
       ns.LettersArt.fitGlyphs?.(this.ctx.stage);
       const find=s=>this.ctx.stage.querySelector(s),canvas=find('canvas'),guide=find('.path-guide'),next=find('.path-next'),clear=find('.path-clear'),toggle=find('.path-guide-toggle'),undo=find('.path-undo'),g=canvas.getContext('2d');
       canvas.width=800;canvas.height=500;guide.hidden=false;next.disabled=true;clear.disabled=true;if(undo)undo.disabled=true;
-      const sync=()=>{this.hasInk=this.strokes.length>0;next.disabled=clear.disabled=!this.hasInk;if(undo)undo.disabled=!this.hasInk;};
+      const sync=()=>{this.hasInk=this.strokes.length>0;const start=find('.path-start');if(start)start.style.display=this.hasInk||this.reviewing||guide.hidden?'none':'';next.disabled=clear.disabled=!this.hasInk;if(undo)undo.disabled=!this.hasInk;};
       const paint=stroke=>{g.beginPath();g.moveTo(...stroke.points[0]);stroke.points.slice(1).forEach(point=>g.lineTo(...point));g.strokeStyle=stroke.color;g.lineWidth=14;g.lineCap=g.lineJoin='round';g.stroke();};
       const redraw=()=>{g.clearRect?.(0,0,800,500);this.strokes.forEach(paint);sync();};
       const guideId=`path-guide-${view}`;guide.id=guideId;
       const guideState=()=>{toggle.setAttribute('aria-pressed',String(!guide.hidden));toggle.setAttribute('aria-label',guide.hidden?'Show guide':'Hide guide');};
       guideState();toggle.setAttribute('aria-controls',guideId);
-      toggle.onclick=()=>{if(!active()||this.reviewing)return;guide.hidden=!guide.hidden;guideState();toggle.focus?.();};
+      toggle.onclick=()=>{if(!active()||this.reviewing)return;guide.hidden=!guide.hidden;guideState();sync();toggle.focus?.();};
       clear.onclick=()=>{if(!active()||this.reviewing)return;this.release?.();this.strokes=[];redraw();};
       if(undo)undo.onclick=()=>{if(!active()||this.reviewing)return;this.release?.();this.strokes.pop();redraw();};
       const point=e=>{const r=canvas.getBoundingClientRect();if(r.width<=0||r.height<=0)return null;return [Math.max(0,Math.min(800,(e.clientX-r.left)*800/r.width)),Math.max(0,Math.min(500,(e.clientY-r.top)*500/r.height))];};

@@ -656,7 +656,8 @@
       this.wireScrub();
       // The sponge button scrubs a patch too — for a keyboard, a switch, or a
       // child who prefers tapping.
-      this.root.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>{if(this.alive&&token===this.roundToken&&inRoot(this.root,button))this.useTool(button.dataset.tool);}));
+      this.root.querySelectorAll('[data-tool]').forEach(button=>button.addEventListener('click',()=>{if(this.alive&&token===this.roundToken&&inRoot(this.root,button)&&!this.carriedTool)this.useTool(button.dataset.tool);}));
+      this.wireCarry(token);
       this.root.querySelector('.tb-bath-next').onclick=()=>this.continueBath(token);
       this.ctx.beginRound?.(realItem(this.ctx, c), this.ask ? "friend" : "scrubbing");
       this.ctx.sfx?.("splash");
@@ -673,6 +674,34 @@
       });
       svg.addEventListener("pointermove", (e) => { if (active()&&e.pointerId === this.scrubPointer) this.scrubMove(e); });
       for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) svg.addEventListener(type, (e) => { if (active()&&e.pointerId === this.scrubPointer) this.endScrub(); });
+    }
+    // The helping hand shows the sponge being dragged from its tray into the
+    // bath. That drag used to do nothing: only a finger on the bubbles scrubbed
+    // (2027-01-02). Now the tool picked up in the tray scrubs wherever it goes.
+    wireCarry(token){
+      const active=button=>this.alive&&token===this.roundToken&&inRoot(this.root,button);
+      this.root.querySelectorAll('[data-tool]').forEach(button=>{
+        let from=null;
+        button.addEventListener('pointerdown',e=>{
+          if(!active(button)||this.clean||this.scrubPointer!=null||e.button>0||e.isPrimary===false)return;
+          from=[e.clientX,e.clientY];this.carriedTool=false;this.scrubPointer=e.pointerId;this.lastScrub=null;
+          try{button.setPointerCapture(e.pointerId);}catch{}
+        });
+        button.addEventListener('pointermove',e=>{
+          if(!from||!active(button)||e.pointerId!==this.scrubPointer)return;
+          if(!this.carriedTool){
+            if(Math.hypot(e.clientX-from[0],e.clientY-from[1])<8)return;
+            this.carriedTool=true;this.tool=button.dataset.tool;this.updateTool();
+          }
+          this.scrubMove(e);
+        });
+        for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,e=>{
+          if(!from||e.pointerId!==this.scrubPointer)return;
+          from=null;this.endScrub();
+          // The click that follows a drag is not a second press of the tool.
+          if(this.carriedTool)this.later(()=>{this.carriedTool=false;},0);
+        });
+      });
     }
     updateTool(){
       this.root.querySelectorAll('[data-tool]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tool===this.tool)));
